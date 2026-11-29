@@ -76,7 +76,6 @@ pub fn start_supervised_services() -> Vec<(ServiceDef, Child)> {
     running
 }
 
-// #33 Inicjalizacja skompresowanego swapu zram (np. 256MB)
 pub fn enable_zram_swap(size_mb: u32) {
     let _ = Command::new("modprobe").arg("zram").status();
     let disksize = format!("{}M", size_mb);
@@ -86,28 +85,22 @@ pub fn enable_zram_swap(size_mb: u32) {
     }
 }
 
-// #32 Montowanie trwałego systemu plików /overlay lub partycji dyskowej jeśli obecna
 pub fn mount_persistent_storage() {
     let _ = fs::create_dir_all("/etc/vos");
     if !std::path::Path::new("/etc/vos/services.toml").exists() {
-        let default_toml = "# MacroMag OS Service Supervisor (#29)
+        let default_toml = r#"# MacroMag OS Service Supervisor (#29)
 
 [[service]]
 name = "dropbear"
 exec = "/usr/sbin/dropbear -R -F"
 restart = true
-";
+"#;
         let _ = fs::write("/etc/vos/services.toml", default_toml);
     }
 }
 
-// #39 Konfiguracja Wi-Fi oraz podstawowego firewalla
 pub fn connect_wifi(iface: &str, ssid: &str, psk: &str) -> Result<String, String> {
-    let conf = format!("network={{
-	ssid="{}"
-	psk="{}"
-}}
-", ssid, psk);
+    let conf = format!("network={{\n\tssid=\"{}\"\n\tpsk=\"{}\"\n}}\n", ssid, psk);
     fs::write("/tmp/wpa.conf", conf).map_err(|e| e.to_string())?;
     Command::new("ip").args(["link", "set", iface, "up"]).status().map_err(|e| e.to_string())?;
     Command::new("wpa_supplicant")
@@ -119,15 +112,15 @@ pub fn connect_wifi(iface: &str, ssid: &str, psk: &str) -> Result<String, String
 }
 
 pub fn enable_basic_firewall() -> Result<(), String> {
-    let rules = [
-        ["-P", "INPUT", "DROP"],
-        ["-P", "FORWARD", "DROP"],
-        ["-P", "OUTPUT", "ACCEPT"],
-        ["-A", "INPUT", "-i", "lo", "-j", "ACCEPT"],
-        ["-A", "INPUT", "-m", "conntrack", "--ctstate", "ESTABLISHED,RELATED", "-j", "ACCEPT"],
+    let rules: &[&[&str]] = &[
+        &["-P", "INPUT", "DROP"],
+        &["-P", "FORWARD", "DROP"],
+        &["-P", "OUTPUT", "ACCEPT"],
+        &["-A", "INPUT", "-i", "lo", "-j", "ACCEPT"],
+        &["-A", "INPUT", "-m", "conntrack", "--ctstate", "ESTABLISHED,RELATED", "-j", "ACCEPT"],
     ];
     for rule in rules {
-        let _ = Command::new("iptables").args(rule).status();
+        let _ = Command::new("iptables").args(*rule).status();
     }
     Ok(())
 }

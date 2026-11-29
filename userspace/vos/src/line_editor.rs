@@ -23,10 +23,27 @@ const ECHO: u32 = 0o000010;
 const TCSANOW: i32 = 0;
 
 const VOS_COMMANDS: &[&str] = &[
-    "sys.ps()", "sys.mem()", "sys.cpu()", "sys.uptime()", "sys.install("/dev/sda")",
-    "sys.reboot()", "sys.poweroff()", "disk.list()", "net.interfaces()",
-    "fs.ls()", "fs.cat()", "mur sync", "mur list", "mur install ", "mur remove ", "mur upgrade",
-    "where ", "select ", "limit ", "exit", "help"
+    "sys.ps()",
+    "sys.mem()",
+    "sys.cpu()",
+    "sys.uptime()",
+    r#"sys.install("/dev/sda")"#,
+    "sys.reboot()",
+    "sys.poweroff()",
+    "disk.list()",
+    "net.interfaces()",
+    "fs.ls()",
+    "fs.cat()",
+    "mur sync",
+    "mur list",
+    "mur install ",
+    "mur remove ",
+    "mur upgrade",
+    "where ",
+    "select ",
+    "limit ",
+    "exit",
+    "help",
 ];
 
 pub fn read_line_interactive(prompt: &str, history: &mut Vec<String>) -> io::Result<String> {
@@ -51,21 +68,18 @@ pub fn read_line_interactive(prompt: &str, history: &mut Vec<String>) -> io::Res
 
     while stdin.read_exact(&mut byte).is_ok() {
         match byte[0] {
-            b'' | b'
-' => {
+            b'\r' | b'\n' => {
                 println!();
                 break;
             }
             127 | 8 => {
-                // Backspace
                 if !buf.is_empty() {
                     buf.pop();
-                    print!(" ");
+                    print!("\x08 \x08");
                     io::stdout().flush()?;
                 }
             }
-            b'	' => {
-                // Autouzupełnianie Tab (#40)
+            b'\t' => {
                 if let Some(matched) = VOS_COMMANDS.iter().find(|c| c.starts_with(&buf)) {
                     let rest = &matched[buf.len()..];
                     buf.push_str(rest);
@@ -74,13 +88,12 @@ pub fn read_line_interactive(prompt: &str, history: &mut Vec<String>) -> io::Res
                 }
             }
             27 => {
-                // Sekwencje strzałek ESC [ A / B
                 let mut seq = [0u8; 2];
                 if stdin.read_exact(&mut seq).is_ok() && seq[0] == b'[' {
                     if seq[1] == b'A' && hist_idx > 0 {
                         hist_idx -= 1;
                         buf = history[hist_idx].clone();
-                        print!("[2K{}{}", prompt, buf);
+                        print!("\r\x1b[2K{}{}", prompt, buf);
                         io::stdout().flush()?;
                     } else if seq[1] == b'B' {
                         if hist_idx + 1 < history.len() {
@@ -90,13 +103,12 @@ pub fn read_line_interactive(prompt: &str, history: &mut Vec<String>) -> io::Res
                             hist_idx = history.len();
                             buf.clear();
                         }
-                        print!("[2K{}{}", prompt, buf);
+                        print!("\r\x1b[2K{}{}", prompt, buf);
                         io::stdout().flush()?;
                     }
                 }
             }
             3 => {
-                // Ctrl+C
                 buf.clear();
                 println!("^C");
                 break;
