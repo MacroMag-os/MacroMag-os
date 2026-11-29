@@ -1,3 +1,4 @@
+mod installer_uefi;
 mod vos_builtins;
 mod vos_core;
 mod vos_executor;
