@@ -20,7 +20,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/MacroMag-os/MacroMag-32)](https://github.com/MacroMag-os/MacroMag-32/commits/main)
 [![Open Collective](https://img.shields.io/opencollective/all/macromag?label=Open%20Collective)](https://opencollective.com/macromag)
 
-Minimalist, zero-telemetry Linux distribution (`x86_64` & `aarch64`) powered by a stripped-down Linux Kernel and the **Virtualized Object Shell (VOS)**, written in Rust and C to replace legacy GNU/POSIX utilities with typed in-memory object pipelines.
+Minimalist,Linux distribution (`x86_64` & `aarch64`) powered by a stripped-down Linux Kernel and the **Virtualized Object Shell (VOS)**, written in Rust and C to replace legacy GNU/POSIX utilities with typed in-memory object pipelines.
 
 ## Architecture Overview
 
