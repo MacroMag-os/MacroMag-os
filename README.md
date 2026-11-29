@@ -22,6 +22,9 @@
 
 Minimalist,Linux distribution (`x86_64` & `aarch64`) powered by a stripped-down Linux Kernel and the **Virtualized Object Shell (VOS)**, written in Rust and C to replace legacy GNU/POSIX utilities with typed in-memory object pipelines.
 
+## Website of Macromag
+**[Website](https://macromag-os.github.io)**
+
 ## Architecture Overview
 
 - **Init & VOS Runtime (`userspace/vos`):** Statically compiled Rust PID 1 (`/init`, ~400 KB) that mounts virtual filesystems, handles zombie processes, initializes networking, and executes typed object pipelines with a fallback to `/bin/sh`.
@@ -44,21 +47,19 @@ sandbox(net: false) -> sys.ps() | where memory > 256MB && status == "running" | 
 
 ### Build from Source (`x86_64`)
 ```bash
-git clone https://github.com && cd MacroMag-32
+git clone https://github.com/MacroMag-os/MacroMmag-os && cd MacroMag-os
 chmod +x buildiso.sh && ./buildiso.sh
 ```
 
 ### ARM64 (`aarch64`)
-- Boot `MacroMag-x86_64.iso` via Legacy BIOS (>= 512 MB RAM, SATA/IDE) to test queries or run `sys.install("/dev/sda")`.
+- Boot `MacroMag-x86_64.iso` UEFI/BIOS to test queries or run `sys.install("/dev/sda")`.
 - For ARM64, extract `boot/vmlinuz` and `boot/initramfs.img` from `MacroMag-aarch64.iso` and boot via QEMU (`-M virt`, `-cpu cortex-a57`).
 
 ### Download (.iso) File
 x86-64 Bit & arm64 versions in Github Releases Page
-
-## Roadmap & Structure
-
-- **Roadmap:** Service supervisor (`#29`), GPT/UEFI installer support (`#31`), persistent root/swap (`#32/#33`), multi-user login and Wi-Fi (`#34/#37/#39`), and interactive line editing (`#40`).
-- **Structure:** `userspace/vos/` (PID 1 and parser), `userspace/mur/` (package manager), `userspace/login/` (auth), and build scripts.
+**Links**
+[X86-64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-x86_64.iso) 
+[arm64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso) 
 
 ## License
 Licensed under **GNU GPL v3.0**.
@@ -86,7 +87,7 @@ I have always been fascinated by operating systems — from old Nokia Series 40,
 
 ## MUR (MacroMag User Repository) 
 Inspired Arch User Repository, Tools build in system connecting with VOS simple commands, connected with system. 
-visit Repository: **https://github.com/MacroMag-os/mur**
+visit Repository: **[MUR](https://github.com/MacroMag-os/mur)**
 
 
 
