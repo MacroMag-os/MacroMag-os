@@ -1,6 +1,6 @@
 
 fn get_tmp_dir() -> String {
-    std::env::var("TMPDIR").unwrap_or_else(|_| &get_tmp_dir().to_string())
+    std::env::var("TMPDIR").unwrap_or_else(|_| get_tmp_dir())
 }
 
 fn get_mur_root() -> String {
