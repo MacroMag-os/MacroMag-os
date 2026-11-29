@@ -2,6 +2,7 @@
 use std::io::{self, Read, Write};
 
 #[repr(C)]
+#[derive(Clone, Copy)]
 struct Termios {
     c_iflag: u32,
     c_oflag: u32,
