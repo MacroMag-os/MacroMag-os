@@ -1,7 +1,7 @@
 site_name: MacroMag OS Documentation
 site_description: GNU-free Linux distribution written in Rust and C
 site_author: Adrian Morawski
-repo_url: https://github.com/Macromag-os/Macromag-32
+repo_url: https://github.com/Macromag-os/Macromag-os
 
 theme:
   name: material
