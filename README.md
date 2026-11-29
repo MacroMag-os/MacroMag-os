@@ -55,10 +55,56 @@ chmod +x buildiso.sh && ./buildiso.sh
 - Boot `MacroMag-x86_64.iso` UEFI/BIOS to test queries or run `sys.install("/dev/sda")`.
 - For ARM64, extract `boot/vmlinuz` and `boot/initramfs.img` from `MacroMag-aarch64.iso` and boot via QEMU (`-M virt`, `-cpu cortex-a57`).
 
+## Running MacroMag OS on Android (Termux)
+
+You can boot the `aarch64` build of MacroMag OS directly on Android without root access using QEMU inside Termux.
+
+### 1. Install Dependencies
+
+Open Termux and install the headless ARM64 QEMU emulator along with `p7zip` and `wget`:
+
+```bash
+pkg update -y && pkg install -y qemu-system-aarch64-headless p7zip wget
+mkdir -p ~/macromag && cd ~/macromag
+```
+
+### 2. Download ISO and Extract Boot Files
+
+Fetch the `v0.2.0-arm64` ISO image and extract the Linux kernel (`boot/vmlinuz`) and initial RAM filesystem (`boot/initramfs.img`):
+
+```bash
+wget -O MacroMag-aarch64.iso https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso
+7z x MacroMag-aarch64.iso boot/vmlinuz boot/initramfs.img -y
+```
+
+### 3. Boot in QEMU
+
+Start the virtual machine with serial console output (`ttyAMA0`) and user-mode networking enabled (required for `mur sync`):
+
+```bash
+qemu-system-aarch64 \
+  -M virt \
+  -cpu cortex-a57 \
+  -m 512M \
+  -nographic \
+  -netdev user,id=net0 \
+  -device virtio-net-pci,netdev=net0 \
+  -kernel boot/vmlinuz \
+  -initrd boot/initramfs.img \
+  -append "console=ttyAMA0 rdinit=/init"
+```
+
+### Useful Controls & Optional Disk
+
+- **Exit QEMU:** Press `Ctrl+A`, release both keys, then press `X`.
+- **Test Disk Installation (`sys.install`):** Create a virtual disk image (`qemu-img create -f qcow2 disk.qcow2 2G`) and append `-drive file=disk.qcow2,if=virtio,format=qcow2` to the QEMU command.
+
+
 ### Download (.iso) File
 x86-64 Bit & arm64 versions in Github Releases Page
 **Links**
-[X86-64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-x86_64.iso) 
+[X86-64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-x86_64.iso)
+
 [arm64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso) 
 
 ## License
