@@ -129,6 +129,11 @@ fn init_system_environment() {
 }
 
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if !args.iter().any(|a| a == "--shell") && std::path::Path::new("/bin/vos-login").exists() {
+        use std::os::unix::process::CommandExt;
+        let _ = std::process::Command::new("/bin/vos-login").exec();
+    }
     let is_pid1 = std::process::id() == 1;
     if !is_pid1 {
         println!("MacroMag VOS: running in userspace/Android container mode (PID {})", std::process::id());
@@ -305,4 +310,13 @@ fn print_table(rows: &[VosObject]) {
             .collect();
         println!("{}", line.join(" | "));
     }
+}
+
+
+#[allow(dead_code)]
+fn run_uefi_gpt_install(disk: &str) -> Result<(), String> {
+    let is_uefi = crate::installer_uefi::partition_and_mount_gpt(disk, "/mnt/target")?;
+    crate::installer_uefi::prompt_and_create_user("/mnt/target").map_err(|e| e.to_string())?;
+    crate::installer_uefi::install_grub_gpt(disk, "/mnt/target", is_uefi)?;
+    Ok(())
 }

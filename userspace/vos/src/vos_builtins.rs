@@ -181,3 +181,12 @@ fn sys_cpu() -> Vec<VosObject> {
     }
     list
 }
+
+
+#[allow(dead_code)]
+fn run_uefi_gpt_install(disk: &str) -> Result<(), String> {
+    let is_uefi = crate::installer_uefi::partition_and_mount_gpt(disk, "/mnt/target")?;
+    crate::installer_uefi::prompt_and_create_user("/mnt/target").map_err(|e| e.to_string())?;
+    crate::installer_uefi::install_grub_gpt(disk, "/mnt/target", is_uefi)?;
+    Ok(())
+}
