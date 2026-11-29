@@ -1,3 +1,12 @@
+
+fn get_tmp_dir() -> String {
+    std::env::var("TMPDIR").unwrap_or_else(|_| &get_tmp_dir().to_string())
+}
+
+fn get_mur_root() -> String {
+    std::env::var("MUR_ROOT").unwrap_or_else(|_| "".to_string())
+}
+
 use std::collections::HashMap;
 use std::env;
 use std::fs;
@@ -7,7 +16,7 @@ use std::process::Command;
 const MUR_ARCHIVE_URL: &str = "https://github.com";
 const MUR_CACHE_DIR: &str = "/var/cache/mur";
 const MUR_PACKAGES_DIR: &str = "/var/cache/mur/packages";
-const SYSTEM_BIN_DIR: &str = "/usr/bin";
+const SYSTEM_BIN_DIR: &str = &format!("{}/usr/bin", get_mur_root());
 
 struct PkgManifest {
     name: String,
@@ -68,7 +77,7 @@ fn print_help() {
 fn sync_repository() {
     println!("[MUR] Downloading bazy pakietow z GitHuba...");
     let _ = fs::create_dir_all(MUR_CACHE_DIR);
-    let archive_path = "/tmp/mur-main.tar.gz";
+    let archive_path = &format!("{}/mur-main.tar.gz", get_tmp_dir());
     if !download_file(MUR_ARCHIVE_URL, archive_path) {
         eprintln!("[MUR Error]: Blad pobierania bazy.");
         return;
