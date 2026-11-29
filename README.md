@@ -53,7 +53,7 @@ chmod +x buildiso.sh && ./buildiso.sh
 
 ### ARM64 (`aarch64`)
 - Boot `MacroMag-x86_64.iso` UEFI/BIOS to test queries or run `sys.install("/dev/sda")`.
-- For ARM64, extract `boot/vmlinuz` and `boot/initramfs.img` from `MacroMag-aarch64.iso` and boot via QEMU (`-M virt`, `-cpu cortex-a57`).
+- For ARM64, extract `boot/vmlinuz` and `boot/initramfs.img` from `MacroMag-aarch64.iso` and boot via QEMU (`-M virt`, `-cpu cortex-a57`) and set 2 GB of memory. 
 
 ## Running MacroMag OS on Android (Termux)
 
@@ -85,7 +85,7 @@ Start the virtual machine with serial console output (`ttyAMA0`) and user-mode n
 qemu-system-aarch64 \
   -M virt \
   -cpu cortex-a57 \
-  -m 512M \
+  -m 2G \
   -nographic \
   -netdev user,id=net0 \
   -device virtio-net-pci,netdev=net0 \
@@ -98,7 +98,7 @@ qemu-system-aarch64 \
 
 - **Exit QEMU:** Press `Ctrl+A`, release both keys, then press `X`.
 - **Test Disk Installation (`sys.install`):** Create a virtual disk image (`qemu-img create -f qcow2 disk.qcow2 2G`) and append `-drive file=disk.qcow2,if=virtio,format=qcow2` to the QEMU command.
-
+- **Sync Packages** write in terminal `mur sync`
 
 ### Download (.iso) File
 x86-64 Bit & arm64 versions in Github Releases Page
