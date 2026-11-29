@@ -1,3 +1,5 @@
+mod sys_services;
+mod line_editor;
 mod installer_uefi;
 mod vos_builtins;
 mod vos_core;
