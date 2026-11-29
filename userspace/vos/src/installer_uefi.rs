@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 pub fn hash_password(salt: &str, password: &str) -> String {
     let mut h1: u64 = 0xcbf29ce484222325;
     let mut h2: u64 = 0x84222325cbf29ce4;
-    for b in salt.bytes().chain(b":").chain(password.bytes()) {
+    for b in salt.bytes().chain(":".bytes()).chain(password.bytes()) {
         h1 ^= b as u64;
         h1 = h1.wrapping_mul(0x100000001b3);
         h2 = h2.rotate_left(7) ^ (b as u64).wrapping_mul(0x9e3779b97f4a7c15);
