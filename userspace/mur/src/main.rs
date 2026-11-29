@@ -16,7 +16,7 @@ use std::process::Command;
 const MUR_ARCHIVE_URL: &str = "https://github.com";
 const MUR_CACHE_DIR: &str = "/var/cache/mur";
 const MUR_PACKAGES_DIR: &str = "/var/cache/mur/packages";
-const SYSTEM_BIN_DIR: &str = &format!("{}/usr/bin", get_mur_root());
+fn system_bin_dir() -> String { format!("{}/usr/bin", get_mur_root()) }
 
 struct PkgManifest {
     name: String,
@@ -95,7 +95,7 @@ fn list_packages() {
         if entry.path().is_dir() {
             let dir_name = entry.file_name().to_string_lossy().to_string();
             if let Some(m) = parse_manifest(&dir_name) {
-                let inst = if fs::metadata(format!("{}/{}", SYSTEM_BIN_DIR, m.bin)).is_ok() { " [ZAINSTALOWANO]" } else { "" };
+                let inst = if fs::metadata(format!("{}/{}", &system_bin_dir(), m.bin)).is_ok() { " [ZAINSTALOWANO]" } else { "" };
                 println!("  - {} ({}){} — {}", m.name, m.version, inst, m.description);
             }
         }
@@ -104,15 +104,15 @@ fn list_packages() {
 
 fn info_package(pkg_name: &str) {
     match parse_manifest(pkg_name) {
-        Some(m) => println!("Pakiet: {} ({})\nBin: {}/{}\nOpis: {}\nURL: {}", m.name, m.version, SYSTEM_BIN_DIR, m.bin, m.description, m.url),
+        Some(m) => println!("Pakiet: {} ({})\nBin: {}/{}\nOpis: {}\nURL: {}", m.name, m.version, &system_bin_dir(), m.bin, m.description, m.url),
         None => eprintln!("[MUR Error]: Nie znaleziono pakietu {}.", pkg_name),
     }
 }
 
 fn install_package(pkg_name: &str) {
     let Some(m) = parse_manifest(pkg_name) else { eprintln!("[MUR Error]: Package '{}' does not exist.", pkg_name); return; };
-    let _ = fs::create_dir_all(SYSTEM_BIN_DIR);
-    let dst_bin = format!("{}/{}", SYSTEM_BIN_DIR, m.bin);
+    let _ = fs::create_dir_all(&system_bin_dir());
+    let dst_bin = format!("{}/{}", &system_bin_dir(), m.bin);
     println!("[MUR] Downloading {} v{}...", m.name, m.version);
     if !download_file(&m.url, &dst_bin) { eprintln!("[MUR Error]: Downloading nie powiodlo sie."); return; }
     if !m.sha256.is_empty() {
@@ -127,7 +127,7 @@ fn install_package(pkg_name: &str) {
 
 fn remove_package(pkg_name: &str) {
     let bin = parse_manifest(pkg_name).map(|m| m.bin).unwrap_or_else(|| pkg_name.to_string());
-    if fs::remove_file(format!("{}/{}", SYSTEM_BIN_DIR, bin)).is_ok() { println!("[MUR] Usunieto {}.", pkg_name); } else { eprintln!("[MUR Error]: Nie znaleziono."); }
+    if fs::remove_file(format!("{}/{}", &system_bin_dir(), bin)).is_ok() { println!("[MUR] Usunieto {}.", pkg_name); } else { eprintln!("[MUR Error]: Nie znaleziono."); }
 }
 
 
