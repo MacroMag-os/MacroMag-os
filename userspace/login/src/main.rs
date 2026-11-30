@@ -1,8 +1,30 @@
+use std::ffi::{CStr, CString};
 use std::fs;
 use std::io::{self, Write};
+use std::os::raw::c_char;
 use std::os::unix::process::CommandExt;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
+
+extern "C" {
+    fn crypt(phrase: *const c_char, setting: *const c_char) -> *mut c_char;
+}
+
+fn hash_password(pass: &str, salt: &str) -> String {
+    let Ok(c_pass) = CString::new(pass) else { return pass.to_string(); };
+    let Ok(c_salt) = CString::new(salt) else { return pass.to_string(); };
+    unsafe {
+        let res = crypt(c_pass.as_ptr(), c_salt.as_ptr());
+        if !res.is_null() {
+            if let Ok(s) = CStr::from_ptr(res).to_str() {
+                if !s.is_empty() && !s.starts_with('*') {
+                    return s.to_string();
+                }
+            }
+        }
+    }
+    pass.to_string()
+}
 
 fn read_line(prompt: &str) -> String {
     print!("{}", prompt);
@@ -30,7 +52,7 @@ fn setup_first_user() {
     if !Path::new("/etc/passwd").exists() {
         let _ = fs::write("/etc/passwd", "root:x:0:0:root:/root:/bin/vos\n");
         let _ = fs::write("/etc/group", "root:x:0:\nwheel:x:10:\n");
-        let _ = fs::write("/etc/shadow", "root:*:19000:0:99999:7:::\n");
+        let _ = fs::write("/etc/shadow", "root::19000:0:99999:7:::\n");
     }
 
     let username = loop {
@@ -55,16 +77,9 @@ fn setup_first_user() {
     pw.push_str(&passwd_line);
     let _ = fs::write("/etc/passwd", pw);
 
-    let hash_out = Command::new("/bin/busybox")
-        .args(["mkpasswd", "-m", "sha512", &pass])
-        .output()
-        .ok()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .filter(|h| !h.is_empty())
-        .unwrap_or_else(|| pass.clone());
-
+    let hashed = hash_password(&pass, "$6$macromag$");
     let mut sh = fs::read_to_string("/etc/shadow").unwrap_or_default();
-    sh.push_str(&format!("{}:{}:19000:0:99999:7:::\n", username, hash_out));
+    sh.push_str(&format!("{}:{}:19000:0:99999:7:::\n", username, hashed));
     let _ = fs::write("/etc/shadow", sh);
     let _ = fs::write("/etc/macromag_setup_done", &username);
     println!("\n\x1B[1;32m[OK]\x1B[0m Account '{}' created successfully! Proceeding to login...\n", username);
@@ -76,18 +91,13 @@ fn verify_login(user: &str, pass: &str) -> bool {
         let parts: Vec<&str> = line.split(':').collect();
         if parts.len() >= 2 && parts[0] == user {
             let stored = parts[1];
-            if stored.starts_with('$') {
-                if let Ok(out) = Command::new("/bin/busybox")
-                    .args(["mkpasswd", "-m", "sha512", pass, stored])
-                    .stdout(Stdio::piped())
-                    .output()
-                {
-                    let computed = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                    return computed == stored;
-                }
-            } else {
-                return stored == pass;
+            if stored.is_empty() {
+                return pass.is_empty();
             }
+            if stored.starts_with('$') {
+                return hash_password(pass, stored) == stored;
+            }
+            return stored == pass;
         }
     }
     false
