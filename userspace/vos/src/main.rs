@@ -127,7 +127,7 @@ fn init_system_environment() {
             if iface != "lo" {
                 let _ = Command::new("/bin/ip").args(["link", "set", &iface, "up"]).status();
                 let _ = Command::new("/bin/udhcpc")
-                    .args(["-i", &iface, "-s", "/tmp/udhcpc.script", "-b", "-q"])
+                    .args(["-i", &iface, "-s", "/tmp/udhcpc.script", "-n", "-q"])
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
                     .spawn();
