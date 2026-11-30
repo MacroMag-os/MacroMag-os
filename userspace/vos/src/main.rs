@@ -118,7 +118,8 @@ fn init_system_environment() {
     for drv in ["e1000", "e1000e", "vmxnet3", "virtio_net", "r8169", "igb"] {
         let _ = Command::new("modprobe").arg(drv).status();
     }
-    for _ in 0..15 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); } let _ = fs::write("/tmp/udhcpc.script", "#!/bin/sh\n[ \"$1\" = \"bound\" -o \"$1\" = \"renew\" ] && ip addr add $ip/$mask dev $interface && [ -n \"$router\" ] && ip route add default via $router dev $interface\n");
+    for _ in 0..25 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); }
+    let _ = fs::write("/tmp/udhcpc.script", "#!/bin/sh\nif [ \"$1\" = \"bound\" ] || [ \"$1\" = \"renew\" ]; then\n  ip addr add $ip/$mask dev $interface\n  [ -n \"$router\" ] && ip route add default via $router dev $interface\nfi\n");
     let _ = Command::new("/bin/chmod").args(["+x", "/tmp/udhcpc.script"]).status();
     let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]); for _ in 0..15 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); } let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]).status();
     if let Ok(entries) = fs::read_dir("/sys/class/net") {
@@ -126,7 +127,7 @@ fn init_system_environment() {
             let iface = entry.file_name().to_string_lossy().to_string();
             if iface != "lo" {
                 let _ = Command::new("/bin/ip").args(["link", "set", &iface, "up"]).status();
-                let _ = Command::new("/bin/udhcpc")
+                let _ = Command::new("udhcpc")
                     .args(["-i", &iface, "-s", "/tmp/udhcpc.script", "-n", "-q"])
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
