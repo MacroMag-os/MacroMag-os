@@ -116,8 +116,20 @@ fn init_system_environment() {
 
     // 6. Podnosimy karty sieciowe i DHCP w tle
     let _ = Command::new("depmod").status();
-    for drv in ["e1000", "e1000e", "vmxnet3", "virtio_net", "r8169", "igb"] {
-        let _ = Command::new("modprobe").arg(drv).status();
+    for bus in ["/sys/bus/pci/devices", "/sys/bus/usb/devices"] {
+        if let Ok(devs) = fs::read_dir(bus) {
+            for dev in devs.flatten() {
+                if let Ok(alias) = fs::read_to_string(dev.path().join("modalias")) {
+                    let alias = alias.trim();
+                    if !alias.is_empty() {
+                        let _ = Command::new("/sbin/modprobe").arg(alias).status();
+                    }
+                }
+            }
+        }
+    }
+    for drv in ["pcnet32", "e1000", "e1000e", "vmxnet3", "virtio_net", "r8169", "igb", "tg3"] {
+        let _ = Command::new("/sbin/modprobe").arg(drv).status();
     }
     for _ in 0..25 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); }
     let _ = fs::write("/tmp/udhcpc.script", "#!/bin/sh\nif [ \"$1\" = \"bound\" ] || [ \"$1\" = \"renew\" ]; then\n  ip addr add $ip/$mask dev $interface\n  [ -n \"$router\" ] && ip route add default via $router dev $interface\nfi\n");
