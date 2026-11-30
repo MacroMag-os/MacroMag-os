@@ -181,6 +181,22 @@ If you find this architecture interesting or want to support infrastructure cost
 
 If you have any questions about a specific file or want to verify a build, feel free to open an Issue or check the source directories!
 
+## Team 
+(Start a discussion to find yourself here.) 
+
+MacroMag OS is built and maintained by an active team of core developers and community contributors:
+
+* **Adrian Morawski** – Lead Architect, VOS & Kernel Integration
+
+* **Alan Morawski** – Core Admin, MUR & Userspace Tools
+
+* **Maldyrek** – Testing, ISO Builds & Documentation
+
+* **Juliusz87** – Website Editor
+
+* **Sychosid** – Idea Creator & Feature Design
+
+
 
 We especially welcome help with:
 1. **Linux Distribution Creators:**
