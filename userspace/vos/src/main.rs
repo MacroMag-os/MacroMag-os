@@ -95,7 +95,7 @@ fn init_system_environment() {
     env::set_var("HOME", "/root");
     env::set_var("TERM", "linux");
     env::set_var("USER", "root");
-    env::set_var("HOSTNAME", "macromag");
+    env::set_var("HOSTNAME", "macromag"); env::set_var("TMPDIR", "/tmp");
 
     let _ = fs::create_dir_all("/root");
     let _ = fs::create_dir_all("/etc");

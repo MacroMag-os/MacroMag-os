@@ -1,6 +1,6 @@
 
 fn get_tmp_dir() -> String {
-    std::env::var("TMPDIR").unwrap_or_else(|_| get_tmp_dir())
+    std::env::var("TMPDIR").unwrap_or_else(|_| "/tmp".to_string())
 }
 
 fn get_mur_root() -> String {
@@ -77,7 +77,7 @@ fn print_help() {
 fn sync_repository() {
     println!("[MUR] Downloading package index from GitHub...");
     let _ = fs::create_dir_all(MUR_CACHE_DIR);
-    let archive_path = &format!("{}/mur-main.tar.gz", get_tmp_dir());
+    let archive_path = &format!("{}/mur-main.tar.gz", "/tmp".to_string());
     if !download_file(MUR_ARCHIVE_URL, archive_path) {
         eprintln!("[MUR Error]: Failed to download package index.");
         return;
