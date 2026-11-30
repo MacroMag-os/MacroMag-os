@@ -21,7 +21,7 @@ pub fn execute_builtin(module: &str, action: &str, args: &[VosValue]) -> Result<
         ("disk", "list") => Ok(disk_list()),
         ("net", "interfaces") => Ok(net_interfaces()),
         ("sys", "install") => {
-            let Some(VosValue::Text(disk)) = args.first() else { return Err("Podaj dysk, np. sys.install(\"/dev/sda\")".into()); };
+            let Some(VosValue::Text(disk)) = args.first() else { return Err("Specify a disk, e.g. sys.install(\"/dev/sda\")".into()); };
             sys_install(disk)
         }
         ("sys", "reboot") => {
@@ -33,10 +33,10 @@ pub fn execute_builtin(module: &str, action: &str, args: &[VosValue]) -> Result<
             Ok(Vec::new())
         }
         ("fs", "ls") => fs_ls(match args.first() { Some(VosValue::Text(p)) => p.as_str(), None => "/", _ => return Err("Zla sciezka".into()) }),
-        ("fs", "cat") => { let Some(VosValue::Text(p)) = args.first() else { return Err("Podaj plik".into()); }; fs_cat(p) }
+        ("fs", "cat") => { let Some(VosValue::Text(p)) = args.first() else { return Err("Specify a file".into()); }; fs_cat(p) }
         ("mur", "sync") => run_external("/usr/bin/mur", &["sync"]),
         ("mur", "list") => run_external("/usr/bin/mur", &["list"]),
-        ("mur", "install") => { let Some(VosValue::Text(p)) = args.first() else { return Err("Podaj pakiet".into()); }; run_external("/usr/bin/mur", &["install", p.as_str()]) }
+        ("mur", "install") => { let Some(VosValue::Text(p)) = args.first() else { return Err("Specify a package".into()); }; run_external("/usr/bin/mur", &["install", p.as_str()]) }
         _ => Err(format!("Unknown komenda: {}.{}()", module, action)),
     }
 }

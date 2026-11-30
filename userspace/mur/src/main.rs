@@ -98,8 +98,8 @@ fn sync_repository() {
 }
 
 fn list_packages() {
-    println!("Dostepne pakiety w MUR:");
-    let Ok(entries) = fs::read_dir(MUR_PACKAGES_DIR) else { println!("  (Uruchom najpierw: mur sync)"); return; };
+    println!("Available packages in MUR:");
+    let Ok(entries) = fs::read_dir(MUR_PACKAGES_DIR) else { println!("  (Run 'mur sync' first)"); return; };
     for entry in entries.flatten() {
         if entry.path().is_dir() {
             let dir_name = entry.file_name().to_string_lossy().to_string();
@@ -136,7 +136,7 @@ fn install_package(pkg_name: &str) {
 
 fn remove_package(pkg_name: &str) {
     let bin = parse_manifest(pkg_name).map(|m| m.bin).unwrap_or_else(|| pkg_name.to_string());
-    if fs::remove_file(format!("{}/{}", &system_bin_dir(), bin)).is_ok() { println!("[MUR] Removed {}.", pkg_name); } else { eprintln!("[MUR Error]: Nie znaleziono."); }
+    if fs::remove_file(format!("{}/{}", &system_bin_dir(), bin)).is_ok() { println!("[MUR] Removed {}.", pkg_name); } else { eprintln!("[MUR Error]: Package not found."); }
 }
 
 

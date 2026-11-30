@@ -7,5 +7,5 @@ description = "MUR (MacroMag User Repository) - Package Manager for MacroMag OS"
 license = "GPL-3.0"
 
 # MUR - https://github.com/MacroMag-os/mur
-# Zero zewnętrznych zależności = czysta kompilacja na x86_64 i RISC-V
+# Zero zewnętrznych zależności = czysta kompilacja na x86_64 and ARM64
 [dependencies]

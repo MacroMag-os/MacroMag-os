@@ -120,13 +120,13 @@ fn init_system_environment() {
     }
     for _ in 0..25 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); }
     let _ = fs::write("/tmp/udhcpc.script", "#!/bin/sh\nif [ \"$1\" = \"bound\" ] || [ \"$1\" = \"renew\" ]; then\n  ip addr add $ip/$mask dev $interface\n  [ -n \"$router\" ] && ip route add default via $router dev $interface\nfi\n");
-    let _ = Command::new("/bin/chmod").args(["+x", "/tmp/udhcpc.script"]).status();
-    let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]); for _ in 0..15 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); } let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]).status();
+    let _ = Command::new("chmod").args(["+x", "/tmp/udhcpc.script"]).status();
+    let _ = Command::new("ip").args(["link", "set", "lo", "up"]); for _ in 0..15 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); } let _ = Command::new("ip").args(["link", "set", "lo", "up"]).status();
     if let Ok(entries) = fs::read_dir("/sys/class/net") {
         for entry in entries.flatten() {
             let iface = entry.file_name().to_string_lossy().to_string();
             if iface != "lo" {
-                let _ = Command::new("/bin/ip").args(["link", "set", &iface, "up"]).status();
+                let _ = Command::new("ip").args(["link", "set", &iface, "up"]).status();
                 let _ = Command::new("udhcpc")
                     .args(["-i", &iface, "-s", "/tmp/udhcpc.script", "-n", "-q"])
                     .stdout(Stdio::null())
@@ -139,10 +139,9 @@ fn init_system_environment() {
 
 fn main() {
     let is_pid1 = std::process::id() == 1;
-    if is_pid1 {
+    if is_pid1 || !std::path::Path::new("/tmp/.vos_boot_done").exists() {
+        let _ = std::fs::write("/tmp/.vos_boot_done", "1");
         init_system_environment();
-    } else {
-        println!("MacroMag VOS: running in userspace/Android container mode (PID {})", std::process::id());
     }
     let args: Vec<String> = std::env::args().collect();
     if !args.iter().any(|a| a == "--shell") && std::path::Path::new("/bin/vos-login").exists() {
@@ -197,7 +196,7 @@ fn main() {
             println!("MacroMag OS supports two execution modes:");
             println!("  1. Standard Linux commands: ls, cd, cat, dmesg | grep ..., mur");
             println!("  2. VOS object pipelines:      sys.ps() | where memory > 10MB | select pid, name");
-            println!("  3. Zarzadzanie systemem:      sys.install(\"/dev/sda\"), sys.reboot(), sys.poweroff()");
+            println!("  3. System management:         sys.install(\"/dev/sda\"), sys.reboot(), sys.poweroff()");
             continue;
         }
 
@@ -273,7 +272,7 @@ fn format_value(val: &VosValue) -> String {
 
 fn print_table(rows: &[VosObject]) {
     if rows.is_empty() {
-        println!("\x1B[0;90m(brak wynikow)\x1B[0m");
+        println!("\x1B[0;90m(no results)\x1B[0m");
         return;
     }
 
