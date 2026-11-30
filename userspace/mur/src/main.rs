@@ -46,7 +46,7 @@ fn parse_manifest(pkg_name: &str) -> Option<PkgManifest> {
             let alt_key = if cfg!(target_arch = "aarch64") { "url_arm64" } else { "url_amd64" };
             map.get(arch_key)
                 .or_else(|| map.get(alt_key))
-                .or_else(|| map.get("url"))
+                .or_else(|| map.get("source_archive").or_else(|| map.get("url")).or_else(|| map.get("source")))
                 .or_else(|| map.get("source"))
                 .cloned()
                 .unwrap_or_default()
