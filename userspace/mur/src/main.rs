@@ -85,7 +85,7 @@ fn sync_repository() {
     let _ = fs::remove_dir_all(MUR_PACKAGES_DIR);
     let tar_ok = Command::new("/bin/tar").args(["-xzf", archive_path, "-C", MUR_CACHE_DIR, "--strip-components=1"]).status().map(|s| s.success()).unwrap_or(false);
     let _ = fs::remove_file(archive_path);
-    if tar_ok { println!("[MUR] Baza pakietow zaktualizowana!"); } else { eprintln!("[MUR Error]: Blad rozpakowywania."); }
+    if tar_ok { println!("[MUR] Package index updated!"); } else { eprintln!("[MUR Error]: Error rozpakowywania."); }
 }
 
 fn list_packages() {
@@ -127,7 +127,7 @@ fn install_package(pkg_name: &str) {
 
 fn remove_package(pkg_name: &str) {
     let bin = parse_manifest(pkg_name).map(|m| m.bin).unwrap_or_else(|| pkg_name.to_string());
-    if fs::remove_file(format!("{}/{}", &system_bin_dir(), bin)).is_ok() { println!("[MUR] Usunieto {}.", pkg_name); } else { eprintln!("[MUR Error]: Nie znaleziono."); }
+    if fs::remove_file(format!("{}/{}", &system_bin_dir(), bin)).is_ok() { println!("[MUR] Removed {}.", pkg_name); } else { eprintln!("[MUR Error]: Nie znaleziono."); }
 }
 
 
