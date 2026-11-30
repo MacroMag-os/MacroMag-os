@@ -54,7 +54,7 @@ chmod +x "$ROOTFS/init" "$ROOTFS/usr/bin/mur"
 mkdir -p "$ROOTFS/etc/vos" "$ROOTFS/var/lib/mur"
 
 echo "=== [7/7] Pakowanie initramfs i generowanie hybrydowego ISO (BIOS + UEFI) ==="
-wget -q https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/netboot/modloop-lts -O /tmp/modloop-lts && unsquashfs -no-progress -f -d "$ROOTFS/lib" /tmp/modloop-lts
+wget -q https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/netboot/modloop-lts -O /tmp/modloop-lts && unsquashfs -no-progress -f -d "$ROOTFS/lib" /tmp/modloop-lts && KVER=$(ls "$ROOTFS/lib/modules" | head -n 1) && [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
 wget -q https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/dropbear-2024.85-r0.apk -O /tmp/db.apk && tar -xzf /tmp/db.apk -C "$ROOTFS" usr/sbin/dropbear
 cp kernel/vmlinuz "$ISO_DIR/boot/vmlinuz"
 (cd "$ROOTFS" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -9 > "../$ISO_DIR/boot/initramfs.img")
