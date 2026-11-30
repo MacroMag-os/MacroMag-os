@@ -123,12 +123,40 @@ fn install_package(pkg_name: &str) {
     let _ = fs::create_dir_all(&system_bin_dir());
     let dst_bin = format!("{}/{}", &system_bin_dir(), m.bin);
     println!("[MUR] Downloading {} v{}...", m.name, m.version);
-    if !download_file(&m.url, &dst_bin) { eprintln!("[MUR Error]: Download failed."); return; }
+    let tmp_dl = "/tmp/mur_pkg_dl";
+    let tmp_ext = "/tmp/mur_pkg_ext";
+    let _ = fs::remove_file(tmp_dl);
+    let _ = fs::remove_dir_all(tmp_ext);
+    if !download_file(&m.url, tmp_dl) { eprintln!("[MUR Error]: Download failed."); return; }
     if !m.sha256.is_empty() {
-        if let Ok(out) = Command::new("/bin/sha256sum").arg(&dst_bin).output() {
+        if let Ok(out) = Command::new("/bin/sha256sum").arg(tmp_dl).output() {
             let actual = String::from_utf8_lossy(&out.stdout).split_whitespace().next().unwrap_or("").to_string();
-            if actual != m.sha256 { let _ = fs::remove_file(&dst_bin); eprintln!("[MUR Security Error]: SHA256 mismatch!"); return; }
+            if actual != m.sha256 { let _ = fs::remove_file(tmp_dl); eprintln!("[MUR Security Error]: SHA256 mismatch!"); return; }
         }
+    }
+    let is_gzip = fs::read(tmp_dl).map(|b| b.starts_with(&[0x1f, 0x8b])).unwrap_or(false);
+    if is_gzip || m.url.ends_with(".tar.gz") || m.url.ends_with(".tgz") || m.url.ends_with(".apk") {
+        let _ = fs::create_dir_all(tmp_ext);
+        let tar_ok = Command::new("/bin/tar").args(["-xzf", tmp_dl, "-C", tmp_ext]).status().map(|st| st.success()).unwrap_or(false);
+        let _ = fs::remove_file(tmp_dl);
+        if !tar_ok { eprintln!("[MUR Error]: Extraction failed."); return; }
+        let find_cmd = format!("find {} -path '*/bin/{}' -type f | head -n 1", tmp_ext, m.bin);
+        let mut found = Command::new("/bin/sh").args(["-c", &find_cmd]).output().ok()
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+        if found.is_empty() {
+            let find_any = format!("find {} -name '{}' -type f | head -n 1", tmp_ext, m.bin);
+            found = Command::new("/bin/sh").args(["-c", &find_any]).output().ok()
+                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+        }
+        if found.is_empty() || fs::copy(&found, &dst_bin).is_err() {
+            let _ = fs::remove_dir_all(tmp_ext);
+            eprintln!("[MUR Error]: Binary '{}' not found in archive.", m.bin);
+            return;
+        }
+        let _ = fs::remove_dir_all(tmp_ext);
+    } else if fs::rename(tmp_dl, &dst_bin).is_err() {
+        let _ = fs::copy(tmp_dl, &dst_bin);
+        let _ = fs::remove_file(tmp_dl);
     }
     if let Ok(meta) = fs::metadata(&dst_bin) { let mut p = meta.permissions(); p.set_mode(0o755); let _ = fs::set_permissions(&dst_bin, p); }
     println!("[MUR] Installed {} to {}!", m.name, dst_bin);
