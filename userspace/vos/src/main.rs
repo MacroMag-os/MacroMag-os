@@ -114,6 +114,11 @@ fn init_system_environment() {
     let _ = fs::write("/etc/resolv.conf", "nameserver 1.1.1.1\nnameserver 8.8.8.8\n");
 
     // 6. Podnosimy karty sieciowe i DHCP w tle
+    for drv in ["e1000", "e1000e", "vmxnet3", "virtio_net", "r8169", "igb"] {
+        let _ = Command::new("/bin/modprobe").arg(drv).status();
+    }
+    let _ = fs::write("/tmp/udhcpc.script", "#!/bin/sh\n[ \"$1\" = \"bound\" -o \"$1\" = \"renew\" ] && ip addr add $ip/$mask dev $interface && [ -n \"$router\" ] && ip route add default via $router dev $interface\n");
+    let _ = Command::new("/bin/chmod").args(["+x", "/tmp/udhcpc.script"]).status();
     let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]).status();
     if let Ok(entries) = fs::read_dir("/sys/class/net") {
         for entry in entries.flatten() {
@@ -121,7 +126,7 @@ fn init_system_environment() {
             if iface != "lo" {
                 let _ = Command::new("/bin/ip").args(["link", "set", &iface, "up"]).status();
                 let _ = Command::new("/bin/udhcpc")
-                    .args(["-i", &iface, "-b", "-q"])
+                    .args(["-i", &iface, "-s", "/tmp/udhcpc.script", "-b", "-q"])
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
                     .spawn();
