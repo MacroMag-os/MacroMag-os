@@ -41,7 +41,16 @@ fn parse_manifest(pkg_name: &str) -> Option<PkgManifest> {
         name: map.get("name").cloned().unwrap_or_else(|| pkg_name.to_string()),
         version: map.get("version").cloned().unwrap_or_else(|| "unknown".to_string()),
         description: map.get("description").cloned().unwrap_or_else(|| "Missing opisu".to_string()),
-        url: map.get("url").cloned().unwrap_or_default(),
+        url: {
+            let arch_key = if cfg!(target_arch = "aarch64") { "url_aarch64" } else { "url_x86_64" };
+            let alt_key = if cfg!(target_arch = "aarch64") { "url_arm64" } else { "url_amd64" };
+            map.get(arch_key)
+                .or_else(|| map.get(alt_key))
+                .or_else(|| map.get("url"))
+                .or_else(|| map.get("source"))
+                .cloned()
+                .unwrap_or_default()
+        },
         bin: map.get("bin").cloned().unwrap_or_else(|| pkg_name.to_string()),
         sha256: map.get("sha256").cloned().unwrap_or_default(),
         archive: map.get("archive").cloned().unwrap_or_default(),
@@ -61,11 +70,11 @@ fn main() {
     match args.get(1).map(|s| s.as_str()).unwrap_or("") {
         "sync" => sync_repository(),
         "list" => list_packages(),
-        "info" => if let Some(pkg) = args.get(2) { info_package(pkg); } else { eprintln!("[MUR Error]: Podaj nazwe pakietu"); },
-        "install" => if let Some(pkg) = args.get(2) { install_package(pkg); } else { eprintln!("[MUR Error]: Podaj nazwe pakietu"); },
+        "info" => if let Some(pkg) = args.get(2) { info_package(pkg); } else { eprintln!("[MUR Error]: Specify a package name"); },
+        "install" => if let Some(pkg) = args.get(2) { install_package(pkg); } else { eprintln!("[MUR Error]: Specify a package name"); },
         "sys-check" => sys_check(),
         "sys-upgrade" => sys_upgrade(),
-        "remove" => if let Some(pkg) = args.get(2) { remove_package(pkg); } else { eprintln!("[MUR Error]: Podaj nazwe pakietu"); },
+        "remove" => if let Some(pkg) = args.get(2) { remove_package(pkg); } else { eprintln!("[MUR Error]: Specify a package name"); },
         _ => print_help(),
     }
 }
@@ -85,7 +94,7 @@ fn sync_repository() {
     let _ = fs::remove_dir_all(MUR_PACKAGES_DIR);
     let tar_ok = Command::new("/bin/tar").args(["-xzf", archive_path, "-C", MUR_CACHE_DIR, "--strip-components=1"]).status().map(|s| s.success()).unwrap_or(false);
     let _ = fs::remove_file(archive_path);
-    if tar_ok { println!("[MUR] Package index updated!"); } else { eprintln!("[MUR Error]: Error rozpakowywania."); }
+    if tar_ok { println!("[MUR] Package index updated!"); } else { eprintln!("[MUR Error]: Extraction failed."); }
 }
 
 fn list_packages() {
@@ -104,7 +113,7 @@ fn list_packages() {
 
 fn info_package(pkg_name: &str) {
     match parse_manifest(pkg_name) {
-        Some(m) => println!("Pakiet: {} ({})\nBin: {}/{}\nOpis: {}\nURL: {}", m.name, m.version, &system_bin_dir(), m.bin, m.description, m.url),
+        Some(m) => println!("Package: {} ({})\nBin: {}/{}\nDescription: {}\nURL: {}", m.name, m.version, &system_bin_dir(), m.bin, m.description, m.url),
         None => eprintln!("[MUR Error]: Package not found {}.", pkg_name),
     }
 }
@@ -114,15 +123,15 @@ fn install_package(pkg_name: &str) {
     let _ = fs::create_dir_all(&system_bin_dir());
     let dst_bin = format!("{}/{}", &system_bin_dir(), m.bin);
     println!("[MUR] Downloading {} v{}...", m.name, m.version);
-    if !download_file(&m.url, &dst_bin) { eprintln!("[MUR Error]: Downloading nie powiodlo sie."); return; }
+    if !download_file(&m.url, &dst_bin) { eprintln!("[MUR Error]: Download failed."); return; }
     if !m.sha256.is_empty() {
         if let Ok(out) = Command::new("/bin/sha256sum").arg(&dst_bin).output() {
             let actual = String::from_utf8_lossy(&out.stdout).split_whitespace().next().unwrap_or("").to_string();
-            if actual != m.sha256 { let _ = fs::remove_file(&dst_bin); eprintln!("[MUR Security Error]: Zly SHA256!"); return; }
+            if actual != m.sha256 { let _ = fs::remove_file(&dst_bin); eprintln!("[MUR Security Error]: SHA256 mismatch!"); return; }
         }
     }
     if let Ok(meta) = fs::metadata(&dst_bin) { let mut p = meta.permissions(); p.set_mode(0o755); let _ = fs::set_permissions(&dst_bin, p); }
-    println!("[MUR] Installed {} w {}!", m.name, dst_bin);
+    println!("[MUR] Installed {} to {}!", m.name, dst_bin);
 }
 
 fn remove_package(pkg_name: &str) {
@@ -158,31 +167,31 @@ fn fetch_latest_release_info() -> Option<(String, String, String)> {
 
 fn sys_check() {
     let local = get_local_os_version();
-    println!("[MUR OTA] Lokalna wersja MacroMag OS: {}", local);
+    println!("[MUR OTA] Local MacroMag OS version: {}", local);
     match fetch_latest_release_info() {
         Some((latest, vos_u, _)) => {
-            println!("[MUR OTA] Najnowsze wydanie na GitHub: {}", latest);
+            println!("[MUR OTA] Latest release on GitHub: {}", latest);
             if local != latest {
-                println!("\x1B[1;33m[DOSTEPNA AKTUALIZACJA]\x1B[0m Wpisz: mur sys-upgrade");
+                println!("\x1B[1;33m[UPDATE AVAILABLE]\x1B[0m Run: mur sys-upgrade");
                 if vos_u.is_empty() { println!("(Uwaga: to wydanie zawiera tylko ISO — pobierz je z GitHub Releases)"); }
             } else {
-                println!("\x1B[1;32m[OK]\x1B[0m Masz najnowsza wersje systemu!");
+                println!("\x1B[1;32m[OK]\x1B[0m Your system is up to date!");
             }
         }
-        None => eprintln!("[MUR Error]: Failed to polaczyc z GitHub Releases API."),
+        None => eprintln!("[MUR Error]: Failed to connect to GitHub Releases API."),
     }
 }
 
 fn sys_upgrade() {
     let Some((latest, vos_url, mur_url)) = fetch_latest_release_info() else {
-        eprintln!("[MUR Error]: Brak polaczenia z GitHub Releases.");
+        eprintln!("[MUR Error]: No connection to GitHub Releases.");
         return;
     };
     if vos_url.is_empty() || mur_url.is_empty() {
         eprintln!("[MUR OTA]: Wydanie {} nie zawiera samodzielnych binarek vos/mur (wymaga nowego ISO).", latest);
         return;
     }
-    println!("[MUR OTA] Aktualizacja komponentow bazowych do {}...", latest);
+    println!("[MUR OTA] Updating base components to {}...", latest);
     if download_file(&vos_url, "/bin/vos.new") && download_file(&mur_url, "/usr/bin/mur.new") {
         let _ = fs::set_permissions("/bin/vos.new", fs::Permissions::from_mode(0o755));
         let _ = fs::set_permissions("/usr/bin/mur.new", fs::Permissions::from_mode(0o755));
@@ -190,8 +199,8 @@ fn sys_upgrade() {
         let _ = fs::copy("/bin/vos", "/init");
         let _ = fs::rename("/usr/bin/mur.new", "/usr/bin/mur");
         let _ = fs::write(VERSION_FILE, format!("{}\n", latest));
-        println!("\x1B[1;32m[SUKCES]\x1B[0m Zaktualizowano system do {}! Wpisz sys.reboot().", latest);
+        println!("\x1B[1;32m[SUKCES]\x1B[0m System updated to {}! Run sys.reboot().", latest);
     } else {
-        eprintln!("[MUR Error]: Failed to pobrac plikow aktualizacji.");
+        eprintln!("[MUR Error]: Failed to download update files.");
     }
 }
