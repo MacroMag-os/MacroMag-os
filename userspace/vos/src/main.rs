@@ -114,7 +114,7 @@ fn init_system_environment() {
     let _ = fs::write("/etc/resolv.conf", "nameserver 1.1.1.1\nnameserver 8.8.8.8\n");
 
     // 6. Podnosimy karty sieciowe i DHCP w tle
-    let _ = Command::new("/bin/depmod").arg("-a").status();
+    let _ = Command::new("/bin/depmod").status();
     for drv in ["e1000", "e1000e", "vmxnet3", "virtio_net", "r8169", "igb"] {
         let _ = Command::new("/bin/modprobe").arg(drv).status();
     }
