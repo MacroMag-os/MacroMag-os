@@ -118,9 +118,9 @@ fn init_system_environment() {
     for drv in ["e1000", "e1000e", "vmxnet3", "virtio_net", "r8169", "igb"] {
         let _ = Command::new("modprobe").arg(drv).status();
     }
-    std::thread::sleep(std::time::Duration::from_millis(1000)); let _ = fs::write("/tmp/udhcpc.script", "#!/bin/sh\n[ \"$1\" = \"bound\" -o \"$1\" = \"renew\" ] && ip addr add $ip/$mask dev $interface && [ -n \"$router\" ] && ip route add default via $router dev $interface\n");
+    for _ in 0..15 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); } let _ = fs::write("/tmp/udhcpc.script", "#!/bin/sh\n[ \"$1\" = \"bound\" -o \"$1\" = \"renew\" ] && ip addr add $ip/$mask dev $interface && [ -n \"$router\" ] && ip route add default via $router dev $interface\n");
     let _ = Command::new("/bin/chmod").args(["+x", "/tmp/udhcpc.script"]).status();
-    let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]); std::thread::sleep(std::time::Duration::from_millis(1000)); let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]).status();
+    let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]); for _ in 0..15 { if std::fs::read_dir("/sys/class/net").map(|d| d.flatten().any(|e| e.file_name() != "lo")).unwrap_or(false) { break; } std::thread::sleep(std::time::Duration::from_millis(200)); } let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]).status();
     if let Ok(entries) = fs::read_dir("/sys/class/net") {
         for entry in entries.flatten() {
             let iface = entry.file_name().to_string_lossy().to_string();
