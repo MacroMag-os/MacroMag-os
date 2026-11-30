@@ -111,7 +111,7 @@ fn init_system_environment() {
     }
 
     // 5. Konfigurujemy DNS (Cloudflare + Google)
-    let _ = fs::write("/etc/resolv.conf", "nameserver 1.1.1.1\nnameserver 8.8.8.8\n");
+    let _ = fs::write("/etc/resolv.conf", "nameserver 1.1.1.1\nnameserver 8.8.8.8\n"); let _ = fs::write("/etc/shells", "/bin/vos\n/bin/sh\n"); let _ = fs::create_dir_all("/etc/dropbear"); let _ = Command::new("/usr/sbin/dropbear").args(["-R", "-B"]).spawn();
 
     // 6. Podnosimy karty sieciowe i DHCP w tle
     let _ = Command::new("/bin/depmod").status();
