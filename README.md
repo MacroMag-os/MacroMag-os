@@ -25,6 +25,11 @@ Minimalist,Linux distribution (`x86_64` & `aarch64`) powered by a stripped-down 
 ## Website of Macromag
 **[Website](https://macromag-os.github.io)**
 
+## How to install tools
+
+**mur sync**    **mur install <pkg>**         **mur list**
+
+
 ## Architecture Overview
 
 - **Init & VOS Runtime (`userspace/vos`):** Statically compiled Rust PID 1 (`/init`, ~400 KB) that mounts virtual filesystems, handles zombie processes, initializes networking, and executes typed object pipelines with a fallback to `/bin/sh`.
@@ -151,15 +156,10 @@ By eliminating the computational overhead of text serialization, stream parsing,
 
 
 
-## 🦊 GitLab Copy
+## GitLab Copy
 [GitLab](https://gitlab.com/maldyrek/macro-mag-32)
 
-## 🤝 Project Leadership & Team
-
-* **Adrian Morawski (@adrianmorawski713) -**
-* **Founder** (Project Creator, Lead Architet & Vision)
-* **Alan Morawski (@sxalanek)** — **Core Administrator** (Code, Legal Compliance & Security)
-* **Maldyrek (@maldyrek)** — **Core Administrator** (Operations & Community Management)
+### Project Leader: Adrian Morawski with alan
 
 ## Support the Project
 
@@ -170,14 +170,12 @@ If you find this architecture interesting or want to support infrastructure cost
 
 ---
 
-## 🛠️ Current Status & Roadmap
-
-We are currently in the **Minimalist Value Product (MVP — Bare-Metal x86_64)** phase. Honest engineering comes first:
+## Current Status & Roadmap
 
 - [x] **Phase 1: Architectural Concept & Python Prototype** (`powershell32.py`, basic assembler & simulation scripts).
 - [X] **Phase 2: Create MUR (MacroMag User Repository)** — Write The Arch inspired user Repository with tools build in system MacroMag **Rust / C** for deterministic performance.
 - [X] **Phase 3: Minimalist Value Product** — Linux Based system graphic with new "linux-os" for all and enterprise model
-- [ ] **Phase 4: Get full working system** — With MUR connect, working commands, VOS. 
+- [X] **Phase 4: Get full working system** — With MUR connect, working commands, VOS. 
 - [ ] **Phase 5: Get working GUI added to system** - Graphical interface and most powerful tools with VOS
 ---
 
