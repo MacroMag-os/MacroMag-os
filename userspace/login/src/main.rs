@@ -1,121 +1,117 @@
 use std::fs;
 use std::io::{self, Write};
 use std::os::unix::process::CommandExt;
-use std::process::Command;
+use std::path::Path;
+use std::process::{Command, Stdio};
 
-#[repr(C)]
-struct Termios {
-    c_iflag: u32,
-    c_oflag: u32,
-    c_cflag: u32,
-    c_lflag: u32,
-    c_line: u8,
-    c_cc: [u8; 32],
-    c_ispeed: u32,
-    c_ospeed: u32,
+fn read_line(prompt: &str) -> String {
+    print!("{}", prompt);
+    let _ = io::stdout().flush();
+    let mut s = String::new();
+    let _ = io::stdin().read_line(&mut s);
+    s.trim().to_string()
 }
 
-extern "C" {
-    fn tcgetattr(fd: i32, termios_p: *mut Termios) -> i32;
-    fn tcsetattr(fd: i32, optional_actions: i32, termios_p: *const Termios) -> i32;
-    fn setgid(gid: u32) -> i32;
-    fn setuid(uid: u32) -> i32;
-}
-
-const ECHO: u32 = 0o000010;
-const TCSANOW: i32 = 0;
-
-fn read_password() -> io::Result<String> {
-    let mut term: Termios = unsafe { std::mem::zeroed() };
-    unsafe { tcgetattr(0, &mut term) };
-    let orig_lflag = term.c_lflag;
-    term.c_lflag &= !ECHO;
-    unsafe { tcsetattr(0, TCSANOW, &term) };
-
-    let mut pass = String::new();
-    let res = io::stdin().read_line(&mut pass);
-
-    term.c_lflag = orig_lflag;
-    unsafe { tcsetattr(0, TCSANOW, &term) };
+fn read_password(prompt: &str) -> String {
+    print!("{}", prompt);
+    let _ = io::stdout().flush();
+    let _ = Command::new("/bin/stty").arg("-echo").status();
+    let mut s = String::new();
+    let _ = io::stdin().read_line(&mut s);
+    let _ = Command::new("/bin/stty").arg("echo").status();
     println!();
-    res?;
-    Ok(pass.trim_end().to_string())
+    s.trim().to_string()
 }
 
-pub fn hash_password(salt: &str, password: &str) -> String {
-    let mut h1: u64 = 0xcbf29ce484222325;
-    let mut h2: u64 = 0x84222325cbf29ce4;
-    for b in salt.bytes().chain(":".bytes()).chain(password.bytes()) {
-        h1 ^= b as u64;
-        h1 = h1.wrapping_mul(0x100000001b3);
-        h2 = h2.rotate_left(7) ^ (b as u64).wrapping_mul(0x9e3779b97f4a7c15);
+fn setup_first_user() {
+    println!("\x1B[2J\x1B[1;1H\x1B[1;36m=== MacroMag OS — Initial System Setup ===\x1B[0m\n");
+    let _ = fs::create_dir_all("/etc");
+    let _ = fs::create_dir_all("/home");
+    if !Path::new("/etc/passwd").exists() {
+        let _ = fs::write("/etc/passwd", "root:x:0:0:root:/root:/bin/vos\n");
+        let _ = fs::write("/etc/group", "root:x:0:\nwheel:x:10:\n");
+        let _ = fs::write("/etc/shadow", "root:*:19000:0:99999:7:::\n");
     }
-    format!("{:016x}{:016x}", h1, h2)
+
+    let username = loop {
+        let u = read_line("Enter new username (e.g. adrian): ");
+        if !u.is_empty() && u != "root" && u.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') {
+            break u;
+        }
+        println!("Invalid username (use lowercase letters, digits, or underscores).");
+    };
+
+    let pass = loop {
+        let p1 = read_password("New password: ");
+        let p2 = read_password("Retype new password: ");
+        if !p1.is_empty() && p1 == p2 { break p1; }
+        println!("Passwords do not match or are empty. Please try again.");
+    };
+
+    let home = format!("/home/{}", username);
+    let _ = fs::create_dir_all(&home);
+    let passwd_line = format!("{}:x:1000:1000:{}:{}:/bin/vos\n", username, username, home);
+    let mut pw = fs::read_to_string("/etc/passwd").unwrap_or_default();
+    pw.push_str(&passwd_line);
+    let _ = fs::write("/etc/passwd", pw);
+
+    let hash_out = Command::new("/bin/busybox")
+        .args(["mkpasswd", "-m", "sha512", &pass])
+        .output()
+        .ok()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|h| !h.is_empty())
+        .unwrap_or_else(|| pass.clone());
+
+    let mut sh = fs::read_to_string("/etc/shadow").unwrap_or_default();
+    sh.push_str(&format!("{}:{}:19000:0:99999:7:::\n", username, hash_out));
+    let _ = fs::write("/etc/shadow", sh);
+    let _ = fs::write("/etc/macromag_setup_done", &username);
+    println!("\n\x1B[1;32m[OK]\x1B[0m Account '{}' created successfully! Proceeding to login...\n", username);
+}
+
+fn verify_login(user: &str, pass: &str) -> bool {
+    let Ok(shadow) = fs::read_to_string("/etc/shadow") else { return false; };
+    for line in shadow.lines() {
+        let parts: Vec<&str> = line.split(':').collect();
+        if parts.len() >= 2 && parts[0] == user {
+            let stored = parts[1];
+            if stored.starts_with('$') {
+                if let Ok(out) = Command::new("/bin/busybox")
+                    .args(["mkpasswd", "-m", "sha512", pass, stored])
+                    .stdout(Stdio::piped())
+                    .output()
+                {
+                    let computed = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                    return computed == stored;
+                }
+            } else {
+                return stored == pass;
+            }
+        }
+    }
+    false
 }
 
 fn main() {
-    let db = match fs::read_to_string("/etc/vos/users.db") {
-        Ok(content) if !content.trim().is_empty() => content,
-        _ => {
-            let err = Command::new("/init").arg("--shell").exec();
-            eprintln!("Live shell fallback error: {}", err);
-            std::process::exit(1);
-        }
-    };
+    if !Path::new("/etc/macromag_setup_done").exists() {
+        setup_first_user();
+    }
 
     loop {
-        print!("MacroMag OS login: ");
-        io::stdout().flush().unwrap();
-        let mut user = String::new();
-        if io::stdin().read_line(&mut user).is_err() {
-            continue;
-        }
-        let user = user.trim();
-        if user.is_empty() {
-            continue;
-        }
+        let user = read_line("macromag login: ");
+        if user.is_empty() { continue; }
+        let pass = read_password("Password: ");
 
-        print!("Password: ");
-        io::stdout().flush().unwrap();
-        let pass = match read_password() {
-            Ok(p) => p,
-            Err(_) => continue,
-        };
-
-        let mut authenticated = None;
-        for line in db.lines() {
-            let parts: Vec<&str> = line.split(':').collect();
-            if parts.len() == 6 && parts[0] == user {
-                let uid: u32 = parts[1].parse().unwrap_or(1000);
-                let gid: u32 = parts[2].parse().unwrap_or(1000);
-                let salt = parts[3];
-                let expected_hash = parts[4];
-                let home = parts[5];
-
-                if hash_password(salt, &pass) == expected_hash {
-                    authenticated = Some((uid, gid, home.to_string()));
-                    break;
-                }
-            }
-        }
-
-        if let Some((uid, gid, home)) = authenticated {
-            let _ = fs::create_dir_all(&home);
-            std::env::set_var("USER", user);
+        if verify_login(&user, &pass) {
+            std::env::set_var("USER", &user);
+            let home = if user == "root" { "/root".to_string() } else { format!("/home/{}", user) };
             std::env::set_var("HOME", &home);
             let _ = std::env::set_current_dir(&home);
-
-            unsafe {
-                setgid(gid);
-                setuid(uid);
-            }
-
-            let err = Command::new("/init").arg("--shell").exec();
-            eprintln!("Failed to exec VOS: {}", err);
-            std::process::exit(1);
+            let _ = Command::new("/bin/vos").arg("--shell").exec();
+            break;
         } else {
-            println!("Login incorrect
-");
+            println!("Login incorrect\n");
         }
     }
 }

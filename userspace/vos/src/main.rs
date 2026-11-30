@@ -136,16 +136,17 @@ fn init_system_environment() {
 }
 
 fn main() {
+    let is_pid1 = std::process::id() == 1;
+    if is_pid1 {
+        init_system_environment();
+    } else {
+        println!("MacroMag VOS: running in userspace/Android container mode (PID {})", std::process::id());
+    }
     let args: Vec<String> = std::env::args().collect();
     if !args.iter().any(|a| a == "--shell") && std::path::Path::new("/bin/vos-login").exists() {
         use std::os::unix::process::CommandExt;
         let _ = std::process::Command::new("/bin/vos-login").exec();
     }
-    let is_pid1 = std::process::id() == 1;
-    if !is_pid1 {
-        println!("MacroMag VOS: running in userspace/Android container mode (PID {})", std::process::id());
-    }
-    init_system_environment();
 
     print!("\x1B[2J\x1B[1;1H");
     println!("\x1B[1;36mMacroMag OS 0.1 LTS (x86_64) tty1\x1B[0m");

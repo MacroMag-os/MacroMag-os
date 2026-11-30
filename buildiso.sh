@@ -45,7 +45,7 @@ for pkg in linux-firmware-rtl_nic linux-firmware-rtlwifi linux-firmware-iwlwifi;
 done
 
 echo "=== [6/7] Instalacja binarek MacroMag VOS i MUR ==="
-cp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/init"
+cp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/init"\ncp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/bin/vos"\ncp target/x86_64-unknown-linux-musl/release/login "$ROOTFS/bin/vos-login"
 cp target/x86_64-unknown-linux-musl/release/mur "$ROOTFS/usr/bin/mur"
 chmod +x "$ROOTFS/init" "$ROOTFS/usr/bin/mur"
 mkdir -p "$ROOTFS/etc/vos" "$ROOTFS/var/lib/mur"
