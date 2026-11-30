@@ -13,7 +13,7 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::process::Command;
 
-const MUR_ARCHIVE_URL: &str = "https://github.com";
+const MUR_ARCHIVE_URL: &str = "https://github.com/MacroMag-os/mur/archive/refs/heads/main.tar.gz";
 const MUR_CACHE_DIR: &str = "/var/cache/mur";
 const MUR_PACKAGES_DIR: &str = "/var/cache/mur/packages";
 fn system_bin_dir() -> String { format!("{}/usr/bin", get_mur_root()) }
@@ -75,11 +75,11 @@ fn print_help() {
 }
 
 fn sync_repository() {
-    println!("[MUR] Downloading bazy pakietow z GitHuba...");
+    println!("[MUR] Downloading package index from GitHub...");
     let _ = fs::create_dir_all(MUR_CACHE_DIR);
     let archive_path = &format!("{}/mur-main.tar.gz", get_tmp_dir());
     if !download_file(MUR_ARCHIVE_URL, archive_path) {
-        eprintln!("[MUR Error]: Blad pobierania bazy.");
+        eprintln!("[MUR Error]: Failed to download package index.");
         return;
     }
     let _ = fs::remove_dir_all(MUR_PACKAGES_DIR);
@@ -105,7 +105,7 @@ fn list_packages() {
 fn info_package(pkg_name: &str) {
     match parse_manifest(pkg_name) {
         Some(m) => println!("Pakiet: {} ({})\nBin: {}/{}\nOpis: {}\nURL: {}", m.name, m.version, &system_bin_dir(), m.bin, m.description, m.url),
-        None => eprintln!("[MUR Error]: Nie znaleziono pakietu {}.", pkg_name),
+        None => eprintln!("[MUR Error]: Package not found {}.", pkg_name),
     }
 }
 
@@ -131,7 +131,7 @@ fn remove_package(pkg_name: &str) {
 }
 
 
-const OS_RELEASE_API: &str = "https://github.com";
+const OS_RELEASE_API: &str = "https://github.com/MacroMag-os/mur/archive/refs/heads/main.tar.gz";
 const VERSION_FILE: &str = "/etc/macromag_version";
 
 fn get_local_os_version() -> String {
