@@ -114,13 +114,13 @@ fn init_system_environment() {
     let _ = fs::write("/etc/resolv.conf", "nameserver 1.1.1.1\nnameserver 8.8.8.8\n"); let _ = fs::write("/etc/shells", "/bin/vos\n/bin/sh\n"); let _ = fs::create_dir_all("/etc/dropbear"); let _ = Command::new("/usr/sbin/dropbear").args(["-R", "-B"]).spawn();
 
     // 6. Podnosimy karty sieciowe i DHCP w tle
-    let _ = Command::new("/bin/depmod").status();
+    let _ = Command::new("depmod").status();
     for drv in ["e1000", "e1000e", "vmxnet3", "virtio_net", "r8169", "igb"] {
-        let _ = Command::new("/bin/modprobe").arg(drv).status();
+        let _ = Command::new("modprobe").arg(drv).status();
     }
     let _ = fs::write("/tmp/udhcpc.script", "#!/bin/sh\n[ \"$1\" = \"bound\" -o \"$1\" = \"renew\" ] && ip addr add $ip/$mask dev $interface && [ -n \"$router\" ] && ip route add default via $router dev $interface\n");
     let _ = Command::new("/bin/chmod").args(["+x", "/tmp/udhcpc.script"]).status();
-    let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]).status();
+    let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]); std::thread::sleep(std::time::Duration::from_millis(1000)); let _ = Command::new("/bin/ip").args(["link", "set", "lo", "up"]).status();
     if let Ok(entries) = fs::read_dir("/sys/class/net") {
         for entry in entries.flatten() {
             let iface = entry.file_name().to_string_lossy().to_string();
