@@ -89,6 +89,7 @@ fn init_system_environment() {
     mount_kernel_fs("proc", "/proc", "proc");
     mount_kernel_fs("sysfs", "/sys", "sysfs");
     mount_kernel_fs("tmpfs", "/tmp", "tmpfs");
+    let _ = std::fs::write("/tmp/.vos_boot_done", "1");
 
     // 3. Ustawiamy standardowe zmienne srodowiskowe jak w Ubuntu Server
     env::set_var("PATH", "/bin:/sbin:/usr/bin:/usr/sbin");
@@ -128,7 +129,7 @@ fn init_system_environment() {
             if iface != "lo" {
                 let _ = Command::new("ip").args(["link", "set", &iface, "up"]).status();
                 let _ = Command::new("udhcpc")
-                    .args(["-i", &iface, "-s", "/tmp/udhcpc.script", "-n", "-q"])
+                    .args(["-i", &iface, "-n", "-q"])
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
                     .spawn();
@@ -140,7 +141,6 @@ fn init_system_environment() {
 fn main() {
     let is_pid1 = std::process::id() == 1;
     if is_pid1 || !std::path::Path::new("/tmp/.vos_boot_done").exists() {
-        let _ = std::fs::write("/tmp/.vos_boot_done", "1");
         init_system_environment();
     }
     let args: Vec<String> = std::env::args().collect();
