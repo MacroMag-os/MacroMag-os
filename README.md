@@ -1,7 +1,7 @@
  # MacroMag OS: Modular Linux Distribution New Architecture by Adrian Morawski
 
 <p align="center">
-  <img src="screenshot.png" alt="MacroMag OS Demo" width="100%">
+  <img src="hero.jpg" alt="MacroMag OS Demo" width="100%">
 </p>
 
 
@@ -159,7 +159,7 @@ By eliminating the computational overhead of text serialization, stream parsing,
 ## GitLab Copy
 [GitLab](https://gitlab.com/maldyrek/macro-mag-32)
 
-### Project Leader: Adrian Morawski with alan
+### Project Leader: Adrian Morawski
 
 ## Support the Project
 
