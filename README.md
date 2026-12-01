@@ -11,7 +11,7 @@
 
 [![MacroMag OS | AlternativeTo](https://alternativeto.net/static/badges/badge-compact-color.svg)](https://alternativeto.net/software/macromag-os/about/?utm_source=badge&utm_medium=referral)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Status: Experimental](https://img.shields.io/badge/Status-Released-orange.svg)](#)
+[![Status: Active](https://img.shields.io/badge/Status-Released-orange.svg)](#)
 [![Language: Rust & C](https://img.shields.io/badge/Language-Rust%20%26%20C-dea584.svg)](#)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero-brightgreen.svg)](#)
 [![Build MacroMag ISO](https://github.com/MacroMag-os/MacroMag-32/actions/workflows/release.yml/badge.svg)](https://github.com/MacroMag-os/MacroMag-32/actions/workflows/release.yml)
@@ -21,6 +21,15 @@
 [![Last Commit](https://img.shields.io/github/last-commit/MacroMag-os/MacroMag-32)](https://github.com/MacroMag-os/MacroMag-32/commits/main)
 [![Open Collective](https://img.shields.io/opencollective/all/macromag?label=Open%20Collective)](https://opencollective.com/macromag)
 
+**MacroMag OS** is a lightweight, modular Linux distribution built from the ground up in Rust and C, featuring the Virtualized Object Shell (**VOS**) and the MacroMag User Repository (**MUR**). Designed to eliminate legacy GNU bloat, it delivers deterministic performance and gives older hardware a second life to fight e-waste.
+
+## Download ISO Images & Official Mirrors
+
+Bootable `.iso` images (tested on real hardware and virtual machines) are available through our official channels:
+
+* **Official Website:** [macromag.org](https://macromag.org)
+* **Primary Releases (GitHub):** [Download Latest ISO (x86_64 & ARM64)](https://github.com/Macromag-os/Macromag-os)
+* **European Mirror (Codeberg):** [codeberg.org/Macromag-os/MacroMag-os](https://codeberg.org/Macromag-os/Macromag-os)
 Minimalist,Linux distribution (`x86_64` & `aarch64`) powered by a stripped-down Linux Kernel and the **Virtualized Object Shell (VOS)**, written in Rust and C to replace legacy GNU/POSIX utilities with typed in-memory object pipelines.
 
 ## Website of Macromag
