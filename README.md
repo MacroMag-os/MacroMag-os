@@ -1,4 +1,4 @@
- # MacroMag OS: Modular Linux Distribution New Architecture by Adrian Morawski
+ # MacroMag OS: Modular Linux Distribution by Adrian Morawski
 
 <p align="center">
   <img src="hero.jpg" alt="MacroMag OS Demo" width="100%">
@@ -24,7 +24,7 @@
 Minimalist,Linux distribution (`x86_64` & `aarch64`) powered by a stripped-down Linux Kernel and the **Virtualized Object Shell (VOS)**, written in Rust and C to replace legacy GNU/POSIX utilities with typed in-memory object pipelines.
 
 ## Website of Macromag
-**[Website](https://macromag-os.github.io)**
+**[Website](https://macromag.org)**
 
 ## How to install tools
 
