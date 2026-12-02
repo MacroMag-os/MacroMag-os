@@ -32,7 +32,7 @@ jobs:
           wget -q "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/netboot/modloop-lts" -O "$GITHUB_WORKSPACE/kernel/modloop-lts"
 
       - name: Compile Rust Workspace (as runner user)
-        run: cargo build --release --target x86_64-unknown-linux-musl
+        run: cargo build --manifest-path userspace/Cargo.toml --release --target x86_64-unknown-linux-musl
 
       - name: Build Full MacroMag ISO (PC)
         run: chmod +x buildiso.sh && sudo ./buildiso.sh
