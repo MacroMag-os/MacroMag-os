@@ -64,6 +64,8 @@ cp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/bin/vos"
 cp target/x86_64-unknown-linux-musl/release/login "$ROOTFS/bin/vos-login"
 cp target/x86_64-unknown-linux-musl/release/mur "$ROOTFS/usr/bin/mur"
 cp target/x86_64-unknown-linux-musl/release/sudo "$ROOTFS/usr/bin/sudo"
+cp target/x86_64-unknown-linux-musl/release/splash "$ROOTFS/bin/splash"
+chmod +x "$ROOTFS/bin/splash"
 
 chmod +x "$ROOTFS/init" "$ROOTFS/bin/vos" "$ROOTFS/bin/vos-login" "$ROOTFS/usr/bin/mur"
 chown 0:0 "$ROOTFS/usr/bin/sudo"
@@ -95,7 +97,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-    linux /boot/vmlinuz console=ttyS0 console=tty0 rw
+    linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 rw
     initrd /boot/initramfs.img
 }
 GRUBEOF

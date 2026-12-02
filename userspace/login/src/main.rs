@@ -146,6 +146,7 @@ fn start_system_gui_services() {
 }
 
 fn main() {
+    let _ = std::process::Command::new("/usr/bin/pkill").args(["-x", "splash"]).status();
     if !Path::new("/etc/macromag_setup_done").exists() {
         setup_first_user();
     }
