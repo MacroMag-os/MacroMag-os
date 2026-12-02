@@ -137,6 +137,14 @@ fn verify_login(user: &str, pass: &str) -> bool {
     false
 }
 
+fn start_system_gui_services() {
+    let _ = Command::new("/sbin/udevd").arg("--daemon").status();
+    let _ = Command::new("/sbin/udevadm").args(["trigger", "--action=add"]).status();
+    let _ = Command::new("/sbin/udevadm").arg("settle").status();
+    let _ = fs::create_dir_all("/run/dbus");
+    let _ = Command::new("/usr/bin/dbus-daemon").args(["--system", "--fork"]).status();
+}
+
 fn main() {
     if !Path::new("/etc/macromag_setup_done").exists() {
         setup_first_user();
@@ -155,6 +163,11 @@ fn main() {
             let _ = fs::set_permissions(&runtime_dir, fs::Permissions::from_mode(0o700));
             if let Ok(c_run) = CString::new(runtime_dir.clone()) {
                 unsafe { chown(c_run.as_ptr(), uid, gid); }
+            }
+
+            let has_gui = Path::new("/usr/bin/startxfce4").exists() && Path::new("/usr/bin/startx").exists();
+            if uid != 0 && has_gui {
+                start_system_gui_services();
             }
 
             if uid != 0 {
@@ -176,6 +189,14 @@ fn main() {
             std::env::set_var("XDG_RUNTIME_DIR", &runtime_dir);
 
             let _ = std::env::set_current_dir(&home);
+
+            if uid != 0 && has_gui {
+                println!("Starting MacroMag Desktop Environment...");
+                let _ = Command::new("/bin/sh")
+                    .args(["-c", "cp -rn /etc/skel/. "$HOME/" 2>/dev/null || true; exec startx"])
+                    .exec();
+            }
+
             let _ = Command::new("/bin/vos").arg("--shell").exec();
             break;
         } else {
