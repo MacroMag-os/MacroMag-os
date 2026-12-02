@@ -157,7 +157,7 @@ fn verify_login(user: &str, pass: &str) -> bool {
             let stored = parts[1];
             if stored == "!" || stored == "*" { return false; }
             if stored.is_empty() { return pass.is_empty(); }
-            if stored.starts_with('$') {
+            if stored.starts_with('$') && stored != pass {
                 let h = hash_password(pass, stored);
                 return !h.is_empty() && h == stored;
             }
