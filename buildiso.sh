@@ -42,7 +42,7 @@ chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
     eudev dbus libinput mesa-dri-gallium mesa-egl mesa-gl \
     xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-input-libinput xinit \
-    xfce4 xfce4-terminal font-dejavu adwaita-icon-theme dropbear
+    xfce4 xfce4-terminal lightdm lightdm-gtk-greeter zenity font-dejavu adwaita-icon-theme dropbear
 
 chroot "$ROOTFS" /sbin/setup-udev -n 2>/dev/null || true
 
@@ -56,6 +56,13 @@ EOF
 
 echo "exec startxfce4" > "$ROOTFS/etc/skel/.xinitrc"
 chmod +x "$ROOTFS/etc/skel/.xinitrc"
+
+
+mkdir -p "$ROOTFS/etc" "$ROOTFS/var/lib/lightdm" "$ROOTFS/run/dbus"
+grep -q "^root:" "$ROOTFS/etc/passwd" || echo "root:x:0:0:root:/root:/bin/vos" >> "$ROOTFS/etc/passwd"
+grep -q "^lightdm:" "$ROOTFS/etc/passwd" || echo "lightdm:x:101:101:LightDM:/var/lib/lightdm:/sbin/nologin" >> "$ROOTFS/etc/passwd"
+grep -q "^lightdm:" "$ROOTFS/etc/group" || echo "lightdm:x:101:" >> "$ROOTFS/etc/group"
+chown -R 101:101 "$ROOTFS/var/lib/lightdm"
 
 echo "=== [6/8] Instalacja binarek MacroMag VOS, MUR, Login i Sudo ==="
 cp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/init"
