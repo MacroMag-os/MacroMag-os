@@ -2,7 +2,7 @@
 set -e
 
 echo "=== [1/8] Sprawdzanie skompilowanych binarek Rust (VOS + MUR + Login + Sudo) ==="
-if [ ! -f userspace/target/x86_64-unknown-linux-musl/release/vos ]; then
+if [ ! -f target/x86_64-unknown-linux-musl/release/vos ]; then
     cargo build --release --target x86_64-unknown-linux-musl
 fi
 
@@ -58,13 +58,13 @@ echo "exec startxfce4" > "$ROOTFS/etc/skel/.xinitrc"
 chmod +x "$ROOTFS/etc/skel/.xinitrc"
 
 echo "=== [6/8] Instalacja binarek MacroMag VOS, MUR, Login i Sudo ==="
-cp userspace/target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/init"
+cp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/init"
 mkdir -p "$ROOTFS/bin" "$ROOTFS/usr/bin"
-cp userspace/target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/bin/vos"
-cp userspace/target/x86_64-unknown-linux-musl/release/login "$ROOTFS/bin/vos-login"
-cp userspace/target/x86_64-unknown-linux-musl/release/mur "$ROOTFS/usr/bin/mur"
-cp userspace/target/x86_64-unknown-linux-musl/release/sudo "$ROOTFS/usr/bin/sudo"
-cp userspace/target/x86_64-unknown-linux-musl/release/splash "$ROOTFS/bin/splash"
+cp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/bin/vos"
+cp target/x86_64-unknown-linux-musl/release/login "$ROOTFS/bin/vos-login"
+cp target/x86_64-unknown-linux-musl/release/mur "$ROOTFS/usr/bin/mur"
+cp target/x86_64-unknown-linux-musl/release/sudo "$ROOTFS/usr/bin/sudo"
+cp target/x86_64-unknown-linux-musl/release/splash "$ROOTFS/bin/splash"
 chmod +x "$ROOTFS/bin/splash"
 
 chmod +x "$ROOTFS/init" "$ROOTFS/bin/vos" "$ROOTFS/bin/vos-login" "$ROOTFS/usr/bin/mur"

@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "userspace/vos", "userspace/login",
+    "userspace/vos", "userspace/sudo", "userspace/splash", "userspace/login",
     "userspace/mur",
 ]
 
