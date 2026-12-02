@@ -3,7 +3,6 @@ name: Build and Release MacroMag ISO
 on:
   push:
     branches: [ "main", "feat/desktop" ]
-    tags: [ "v*" ]
   workflow_dispatch:
 
 permissions:
