@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -e
 
-echo "=== [1/8] Kompilacja Rust workspace (VOS + MUR + Login + Sudo) ==="
-cargo build --release --target x86_64-unknown-linux-musl
+echo "=== [1/8] Sprawdzanie skompilowanych binarek Rust (VOS + MUR + Login + Sudo) ==="
+if [ ! -f target/x86_64-unknown-linux-musl/release/vos ]; then
+    cargo build --release --target x86_64-unknown-linux-musl
+fi
 
 ROOTFS="build_rootfs"
 ISO_DIR="build_iso"
