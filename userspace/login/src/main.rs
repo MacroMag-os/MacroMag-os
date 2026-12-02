@@ -192,9 +192,11 @@ fn main() {
 
             if uid != 0 && has_gui {
                 println!("Starting MacroMag Desktop Environment...");
-                let _ = Command::new("/bin/sh")
-                    .args(["-c", "cp -rn /etc/skel/. "$HOME/" 2>/dev/null || true; exec startx"])
-                    .exec();
+                let cmd_str = r#"cp -rn /etc/skel/. "$HOME/" 2>/dev/null || true; exec startx"#;
+let _ = Command::new("/bin/sh")
+    .args(["-c", cmd_str])
+    .exec();
+
             }
 
             let _ = Command::new("/bin/vos").arg("--shell").exec();
