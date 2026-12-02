@@ -1,13 +1,18 @@
 use std::ffi::{CStr, CString};
 use std::fs;
 use std::io::{self, Write};
-use std::os::raw::c_char;
+use std::os::raw::{c_char, c_int};
+use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::Command;
 
 extern "C" {
     fn crypt(phrase: *const c_char, setting: *const c_char) -> *mut c_char;
+    fn chown(pathname: *const c_char, owner: u32, group: u32) -> c_int;
+    fn setgid(gid: u32) -> c_int;
+    fn setuid(uid: u32) -> c_int;
+    fn initgroups(user: *const c_char, group: u32) -> c_int;
 }
 
 fn hash_password(pass: &str, salt: &str) -> String {
@@ -49,11 +54,6 @@ fn setup_first_user() {
     println!("\x1B[2J\x1B[1;1H\x1B[1;36m=== MacroMag OS — Initial System Setup ===\x1B[0m\n");
     let _ = fs::create_dir_all("/etc");
     let _ = fs::create_dir_all("/home");
-    if !Path::new("/etc/passwd").exists() {
-        let _ = fs::write("/etc/passwd", "root:x:0:0:root:/root:/bin/vos\n");
-        let _ = fs::write("/etc/group", "root:x:0:\nwheel:x:10:\n");
-        let _ = fs::write("/etc/shadow", "root::19000:0:99999:7:::\n");
-    }
 
     let username = loop {
         let u = read_line("Enter new username (e.g. adrian): ");
@@ -70,8 +70,23 @@ fn setup_first_user() {
         println!("Passwords do not match or are empty. Please try again.");
     };
 
+    if !Path::new("/etc/passwd").exists() {
+        let _ = fs::write("/etc/passwd", "root:x:0:0:root:/root:/bin/vos\n");
+        let _ = fs::write("/etc/shadow", "root::19000:0:99999:7:::\n");
+        // Tworzymy grupy sprzętowe niezbędne dla GUI (Xorg, Wayland, dźwięk, mysz/klawiatura)
+        let groups = format!(
+            "root:x:0:\nwheel:x:10:{0}\naudio:x:18:{0}\nvideo:x:27:{0}\ninput:x:97:{0}\n{0}:x:1000:\n",
+            username
+        );
+        let _ = fs::write("/etc/group", groups);
+    }
+
     let home = format!("/home/{}", username);
     let _ = fs::create_dir_all(&home);
+    if let Ok(c_home) = CString::new(home.clone()) {
+        unsafe { chown(c_home.as_ptr(), 1000, 1000); }
+    }
+
     let passwd_line = format!("{}:x:1000:1000:{}:{}:/bin/vos\n", username, username, home);
     let mut pw = fs::read_to_string("/etc/passwd").unwrap_or_default();
     pw.push_str(&passwd_line);
@@ -81,8 +96,30 @@ fn setup_first_user() {
     let mut sh = fs::read_to_string("/etc/shadow").unwrap_or_default();
     sh.push_str(&format!("{}:{}:19000:0:99999:7:::\n", username, hashed));
     let _ = fs::write("/etc/shadow", sh);
+
+    // Zabezpieczenie /etc/shadow przed odczytem przez zwykłych użytkowników
+    let _ = fs::set_permissions("/etc/shadow", fs::Permissions::from_mode(0o600));
+    // Upewnienie się, że DNS (/etc/resolv.conf) jest czytelny dla wszystkich (brak błędu curl 6!)
+    if Path::new("/etc/resolv.conf").exists() {
+        let _ = fs::set_permissions("/etc/resolv.conf", fs::Permissions::from_mode(0o644));
+    }
+
     let _ = fs::write("/etc/macromag_setup_done", &username);
     println!("\n\x1B[1;32m[OK]\x1B[0m Account '{}' created successfully! Proceeding to login...\n", username);
+}
+
+fn get_user_ids(user: &str) -> Option<(u32, u32, String)> {
+    let passwd = fs::read_to_string("/etc/passwd").ok()?;
+    for line in passwd.lines() {
+        let parts: Vec<&str> = line.split(':').collect();
+        if parts.len() >= 6 && parts[0] == user {
+            let uid = parts[2].parse::<u32>().ok()?;
+            let gid = parts[3].parse::<u32>().ok()?;
+            let home = parts[5].to_string();
+            return Some((uid, gid, home));
+        }
+    }
+    None
 }
 
 fn verify_login(user: &str, pass: &str) -> bool {
@@ -114,9 +151,35 @@ fn main() {
         let pass = read_password("Password: ");
 
         if verify_login(&user, &pass) {
+            let (uid, gid, home) = get_user_ids(&user).unwrap_or((0, 0, "/root".to_string()));
+            let runtime_dir = format!("/run/user/{}", uid);
+
+            // Przygotowanie katalogu sesji graficznej XDG_RUNTIME_DIR
+            let _ = fs::create_dir_all(&runtime_dir);
+            let _ = fs::set_permissions(&runtime_dir, fs::Permissions::from_mode(0o700));
+            if let Ok(c_run) = CString::new(runtime_dir.clone()) {
+                unsafe { chown(c_run.as_ptr(), uid, gid); }
+            }
+
+            // Zrzucenie uprawnień roota dla zwykłego użytkownika
+            if uid != 0 {
+                if let Ok(c_user) = CString::new(user.clone()) {
+                    unsafe {
+                        initgroups(c_user.as_ptr(), gid);
+                        if setgid(gid) != 0 || setuid(uid) != 0 {
+                            println!("Critical error: failed to drop root privileges!");
+                            continue;
+                        }
+                    }
+                }
+            }
+
             std::env::set_var("USER", &user);
-            let home = if user == "root" { "/root".to_string() } else { format!("/home/{}", user) };
+            std::env::set_var("LOGNAME", &user);
             std::env::set_var("HOME", &home);
+            std::env::set_var("SHELL", "/bin/vos");
+            std::env::set_var("XDG_RUNTIME_DIR", &runtime_dir);
+
             let _ = std::env::set_current_dir(&home);
             let _ = Command::new("/bin/vos").arg("--shell").exec();
             break;
