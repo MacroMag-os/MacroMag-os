@@ -5,7 +5,7 @@ use std::os::raw::{c_char, c_int};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 extern "C" {
     fn crypt(phrase: *const c_char, setting: *const c_char) -> *mut c_char;
@@ -16,8 +16,8 @@ extern "C" {
 }
 
 fn hash_password(pass: &str, salt: &str) -> String {
-    let Ok(c_pass) = CString::new(pass) else { return pass.to_string(); };
-    let Ok(c_salt) = CString::new(salt) else { return pass.to_string(); };
+    let Ok(c_pass) = CString::new(pass) else { return String::new(); };
+    let Ok(c_salt) = CString::new(salt) else { return String::new(); };
     unsafe {
         let res = crypt(c_pass.as_ptr(), c_salt.as_ptr());
         if !res.is_null() {
@@ -28,7 +28,7 @@ fn hash_password(pass: &str, salt: &str) -> String {
             }
         }
     }
-    pass.to_string()
+    String::new()
 }
 
 fn read_line(prompt: &str) -> String {
@@ -48,6 +48,18 @@ fn read_password(prompt: &str) -> String {
     let _ = Command::new("/bin/stty").arg("echo").status();
     println!();
     s.trim().to_string()
+}
+
+fn set_system_password(user: &str, pass: &str) {
+    if let Ok(mut child) = Command::new("/usr/sbin/chpasswd")
+        .stdin(Stdio::piped())
+        .spawn()
+    {
+        if let Some(mut stdin) = child.stdin.take() {
+            let _ = writeln!(stdin, "{}:{}", user, pass);
+        }
+        let _ = child.wait();
+    }
 }
 
 fn setup_first_user() {
@@ -70,15 +82,26 @@ fn setup_first_user() {
         println!("Passwords do not match or are empty. Please try again.");
     };
 
-    if !Path::new("/etc/passwd").exists() {
-        let _ = fs::write("/etc/passwd", "root:x:0:0:root:/root:/bin/vos\n");
-        let _ = fs::write("/etc/shadow", "root::19000:0:99999:7:::\n");
-        let groups = format!(
-            "root:x:0:\nwheel:x:10:{0}\naudio:x:18:{0}\nvideo:x:27:{0}\ninput:x:97:{0}\n{0}:x:1000:\n",
-            username
-        );
-        let _ = fs::write("/etc/group", groups);
+    // Dodajemy grupy sprzetowe niezbedne dla GUI
+    let mut grp = fs::read_to_string("/etc/group").unwrap_or_default();
+    for g in ["wheel", "audio", "video", "input"] {
+        if !grp.lines().any(|l| l.starts_with(&format!("{}:", g))) {
+            let gid = match g { "wheel" => 10, "audio" => 18, "video" => 27, _ => 97 };
+            grp.push_str(&format!("{}:x:{}:{}\n", g, gid, username));
+        } else {
+            grp = grp.lines().map(|l| {
+                if l.starts_with(&format!("{}:", g)) && !l.contains(&username) {
+                    if l.ends_with(':') { format!("{}{}", l, username) } else { format!("{},{}", l, username) }
+                } else {
+                    l.to_string()
+                }
+            }).collect::<Vec<_>>().join("\n") + "\n";
+        }
     }
+    if !grp.lines().any(|l| l.starts_with(&format!("{}:", username))) {
+        grp.push_str(&format!("{}:x:1000:\n", username));
+    }
+    let _ = fs::write("/etc/group", grp);
 
     let home = format!("/home/{}", username);
     let _ = fs::create_dir_all(&home);
@@ -86,15 +109,22 @@ fn setup_first_user() {
         unsafe { chown(c_home.as_ptr(), 1000, 1000); }
     }
 
-    let passwd_line = format!("{}:x:1000:1000:{}:{}:/bin/vos\n", username, username, home);
+    // Dopisujemy uzytkownika do /etc/passwd oraz /etc/shadow
     let mut pw = fs::read_to_string("/etc/passwd").unwrap_or_default();
-    pw.push_str(&passwd_line);
-    let _ = fs::write("/etc/passwd", pw);
+    if !pw.lines().any(|l| l.starts_with(&format!("{}:", username))) {
+        pw.push_str(&format!("{}:x:1000:1000:{}:{}:/bin/vos\n", username, username, home));
+        let _ = fs::write("/etc/passwd", pw);
+    }
 
-    let hashed = hash_password(&pass, "$6$macromag$");
     let mut sh = fs::read_to_string("/etc/shadow").unwrap_or_default();
-    sh.push_str(&format!("{}:{}:19000:0:99999:7:::\n", username, hashed));
-    let _ = fs::write("/etc/shadow", sh);
+    if !sh.lines().any(|l| l.starts_with(&format!("{}:", username))) {
+        sh.push_str(&format!("{}:!:19000:0:99999:7:::\n", username));
+        let _ = fs::write("/etc/shadow", sh);
+    }
+
+    // Uzywamy systemowego chpasswd z Alpine (gwarantuje 100% zgodnosci z musl!)
+    set_system_password(&username, &pass);
+    set_system_password("root", &pass);
 
     let _ = fs::set_permissions("/etc/shadow", fs::Permissions::from_mode(0o600));
     if Path::new("/etc/resolv.conf").exists() {
@@ -125,11 +155,11 @@ fn verify_login(user: &str, pass: &str) -> bool {
         let parts: Vec<&str> = line.split(':').collect();
         if parts.len() >= 2 && parts[0] == user {
             let stored = parts[1];
-            if stored.is_empty() {
-                return pass.is_empty();
-            }
+            if stored == "!" || stored == "*" { return false; }
+            if stored.is_empty() { return pass.is_empty(); }
             if stored.starts_with('$') {
-                return hash_password(pass, stored) == stored;
+                let h = hash_password(pass, stored);
+                return !h.is_empty() && h == stored;
             }
             return stored == pass;
         }
@@ -137,16 +167,9 @@ fn verify_login(user: &str, pass: &str) -> bool {
     false
 }
 
-fn start_system_gui_services() {
-    let _ = Command::new("/sbin/udevd").arg("--daemon").status();
-    let _ = Command::new("/sbin/udevadm").args(["trigger", "--action=add"]).status();
-    let _ = Command::new("/sbin/udevadm").arg("settle").status();
-    let _ = fs::create_dir_all("/run/dbus");
-    let _ = Command::new("/usr/bin/dbus-daemon").args(["--system", "--fork"]).status();
-}
-
 fn main() {
-    let _ = std::process::Command::new("/usr/bin/pkill").args(["-x", "splash"]).status();
+    let _ = Command::new("/usr/bin/pkill").args(["-x", "splash"]).status();
+
     if !Path::new("/etc/macromag_setup_done").exists() {
         setup_first_user();
     }
@@ -166,9 +189,13 @@ fn main() {
                 unsafe { chown(c_run.as_ptr(), uid, gid); }
             }
 
-            let has_gui = Path::new("/usr/bin/startxfce4").exists() && Path::new("/usr/bin/startx").exists();
-            if uid != 0 && has_gui {
-                start_system_gui_services();
+            let has_gui = Path::new("/usr/bin/startxfce4").exists();
+            if has_gui {
+                let _ = Command::new("/sbin/udevd").arg("--daemon").status();
+                let _ = Command::new("/sbin/udevadm").args(["trigger", "--action=add"]).status();
+                let _ = Command::new("/sbin/udevadm").arg("settle").status();
+                let _ = fs::create_dir_all("/run/dbus");
+                let _ = Command::new("/usr/bin/dbus-daemon").args(["--system", "--fork"]).status();
             }
 
             if uid != 0 {
@@ -188,19 +215,15 @@ fn main() {
             std::env::set_var("HOME", &home);
             std::env::set_var("SHELL", "/bin/vos");
             std::env::set_var("XDG_RUNTIME_DIR", &runtime_dir);
-
             let _ = std::env::set_current_dir(&home);
 
             if uid != 0 && has_gui {
-                println!("Starting MacroMag Desktop Environment...");
+                println!("Starting MacroMag Desktop (Xfce)...");
                 let cmd_str = r#"cp -rn /etc/skel/. "$HOME/" 2>/dev/null || true; exec startx"#;
-let _ = Command::new("/bin/sh")
-    .args(["-c", cmd_str])
-    .exec();
-
+                let _ = Command::new("/bin/sh").args(["-c", cmd_str]).exec();
+            } else {
+                let _ = Command::new("/bin/vos").arg("--shell").exec();
             }
-
-            let _ = Command::new("/bin/vos").arg("--shell").exec();
             break;
         } else {
             println!("Login incorrect\n");
