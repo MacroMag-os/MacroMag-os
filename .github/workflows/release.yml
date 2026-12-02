@@ -32,7 +32,7 @@ jobs:
           wget -q "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/netboot/modloop-lts" -O "$GITHUB_WORKSPACE/kernel/modloop-lts"
 
       - name: Build Full MacroMag ISO (PC)
-        run: chmod +x buildiso.sh && sudo ./buildiso.sh
+        run: chmod +x buildiso.sh && sudo -E env "PATH=$PATH" ./buildiso.sh
 
       - name: Package ISO to ZIP
         run: |
