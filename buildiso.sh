@@ -42,7 +42,7 @@ chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
     eudev dbus libinput mesa-dri-gallium mesa-egl mesa-gl \
     xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-input-libinput xinit \
-    xfce4 xfce4-terminal lightdm lightdm-gtk-greeter zenity font-dejavu adwaita-icon-theme dropbear
+    xfce4 xfce4-terminal lightdm lightdm-gtk-greeter zenity shadow font-dejavu adwaita-icon-theme dropbear
 
 chroot "$ROOTFS" /sbin/setup-udev -n 2>/dev/null || true
 
@@ -92,6 +92,21 @@ chmod +x "$ROOTFS/usr/bin/startgui"
 
 mkdir -p "$ROOTFS/etc/vos" "$ROOTFS/var/lib/mur"
 
+
+rm -rf "$ROOTFS/var/cache/apk/"* "$ROOTFS/usr/share/man" "$ROOTFS/usr/share/doc" "$ROOTFS/usr/share/gtk-doc"
+mkdir -p "$ROOTFS/home/macromag" "$ROOTFS/usr/local/bin" "$ROOTFS/var/lib/lightdm" "$ROOTFS/run/dbus"
+grep -q "^root:" "$ROOTFS/etc/passwd" || echo "root:x:0:0:root:/root:/bin/sh" >> "$ROOTFS/etc/passwd"
+grep -q "^lightdm:" "$ROOTFS/etc/passwd" || echo "lightdm:x:101:101:LightDM:/var/lib/lightdm:/sbin/nologin" >> "$ROOTFS/etc/passwd"
+grep -q "^macromag:" "$ROOTFS/etc/passwd" || echo "macromag:x:1000:1000:MacroMag User:/home/macromag:/bin/sh" >> "$ROOTFS/etc/passwd"
+grep -q "^lightdm:" "$ROOTFS/etc/group" || echo "lightdm:x:101:" >> "$ROOTFS/etc/group"
+grep -q "^macromag:" "$ROOTFS/etc/group" || echo "macromag:x:1000:" >> "$ROOTFS/etc/group"
+grep -q "^wheel:" "$ROOTFS/etc/group" && sed -i "s/^wheel:.*/wheel:x:10:macromag/" "$ROOTFS/etc/group" || echo "wheel:x:10:macromag" >> "$ROOTFS/etc/group"
+echo "macromag:macromag" | chroot "$ROOTFS" /usr/sbin/chpasswd
+echo "root:macromag" | chroot "$ROOTFS" /usr/sbin/chpasswd
+cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
+chown -R 101:101 "$ROOTFS/var/lib/lightdm"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
@@ -104,7 +119,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-    linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 rw
+    linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 rootflags=size=2500M rw
     initrd /boot/initramfs.img
 }
 GRUBEOF
