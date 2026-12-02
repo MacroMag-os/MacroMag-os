@@ -1,31 +1,23 @@
-================================================================================
-MACROMAG OS DESKTOP — PEŁNA ROADMAPA OD DZIŚ DO PREMIERY 1.0 (WRZESIEŃ 2027)
-Stan na: 2 grudnia 2026, godz. 20:20 CET | Gałąź: feat/desktop ('main' zamrożona)
-================================================================================
+=== MACROMAG OS DESKTOP ROADMAP (2026-12-02 -> 2027-09) ===
+Branch: feat/desktop (main CLI is FROZEN)
 
-1. CO DZIŚ SKOŃCZYLIŚMY (2 GRUDNIA 2026):
-- Zbudowano na zielono pierwsze ISO edycji graficznej (MacroMag-Desktop-x86_64.iso).
-- Rozdzielono kompilację Rust od sudo ./buildiso.sh w .github/workflows/release.yml.
-- Naprawiono logowanie w userspace/login (zwykły user UID 1000, grupy video/audio/input/wheel,
-  XDG_RUNTIME_DIR, resolv.conf 644 bez błędu curl 6, weryfikacja hasła zgodna z musl, startx).
-- Napisano własne sudo w Rust (userspace/sudo, SUID 4755).
-- Dodano szkielet Xorg + Mesa + D-Bus + udev + Xfce4 + terminal podpięty pod /bin/vos.
-- Stworzono czarny ekran powitalny Boot Splash na /dev/fb0 z logo MM (userspace/splash).
+DONE (2026-12-02):
+- Built first MacroMag-Desktop-x86_64.iso in GitHub Actions (split cargo build from sudo buildiso.sh).
+- Added graphical login manager (LightDM + lightdm-gtk-greeter) and graphical first-boot OOBE wizard (Zenity) on non-root user UID 1000.
+- Created custom Rust sudo (SUID 4755), black framebuffer boot splash (/dev/fb0 MM logo), Xorg + Mesa + D-Bus + udev + Xfce4 + VOS terminal.
 
-2. CO ZROBIĆ JUTRO (3 GRUDNIA 2026):
-- Pobrać gotowe ISO z najnowszego zielonego buildu (#202+) i odpalić w Termuxie + VNC.
-- Zweryfikować logowanie na utworzone konto, działanie pulpitu Xfce, VOS i 'sudo mur sync'.
-- Dodać uruchomienie '/bin/splash' na samym początku PID 1 (/init) po zamontowaniu /dev.
+TOMORROW (2026-12-03):
+- Download latest ISO from GitHub Actions and test in Termux (QEMU + VNC 127.0.0.1:5901).
+- Login via LightDM (macromag/macromag), finish Zenity OOBE account wizard, verify Xfce, VOS and 'sudo mur sync' (resolv.conf 644).
+- Add 'shadow' package to buildiso.sh (for usermod) and spawn /bin/splash at start of PID 1 (/init).
 
-3. PLAN NA NASTĘPNY MIESIĄC (GRUDZIEŃ 2026):
-- Tydzień 1: Chromium z wyłączonymi blokadami pobierania (DownloadRestrictions: 0),
-  menedżer plików Thunar oraz dźwięk PipeWire.
-- Tydzień 2: Graficzny ekran logowania LightDM (jak w Ubuntu/macOS) + graficzne OOBE.
-- Tydzień 3: Stylizacja Xfce na macOS (górny pasek z menu i zegarem, dolny pływający dock,
-  pełnoekranowa siatka aplikacji xfdashboard).
-- Tydzień 4: Nowoczesne motywy GTK, ikony Papirus i zapisanie układu w /etc/skel/.config/.
+NEXT MONTH (DECEMBER 2026):
+- Week 1: Add Chromium with disabled download blocks (/etc/chromium/policies/managed/macromag_no_blocks.json -> DownloadRestrictions: 0), Thunar, PipeWire audio.
+- Week 2: Style LightDM login screen (dark theme, MM logo, top clock).
+- Week 3: macOS-style Xfce layout (top bar with menu & clock, bottom floating dock, full-screen app grid xfdashboard).
+- Week 4: Modern GTK/window themes + Papirus icons saved permanently in /etc/skel/.config/.
 
-4. PLAN DO KOŃCA (STYCZEŃ – WRZESIEŃ 2027):
-- Sty–Lut 2027: Integracja Flatpak/Flathub z MUR ('mur app install') + preinstalacja GIMP, VLC.
-- Mar–Lip 2027: Flagowe "MacroMag Control Center" w Rust spięte z obiektami VOS i sandboxami.
-- Sie–Wrz 2027: Graficzny instalator systemu na dysk (BIOS/UEFI) i premiera Desktop 1.0.
+2027 MILESTONES:
+- Jan-Feb 2027: Flatpak/Flathub + MUR integration ('mur app install') + preinstalled GIMP, VLC, editor.
+- Mar-Jul 2027: Flagship "MacroMag Control Center" in Rust (Slint/GTK4-rs) linked to VOS objects, sandboxes, DNS switcher, and block-free app installer.
+- Aug-Sep 2027: Graphical disk installer (BIOS/UEFI), hardware tests, and MacroMag OS Desktop 1.0 release on macromag.org.
