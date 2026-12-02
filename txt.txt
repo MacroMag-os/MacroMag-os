@@ -134,6 +134,134 @@ Cel: Przygotowanie kompletnego, dopracowanego obrazu ISO gotowego do publikacji 
   * Redukcja czasu uruchamiania (cel: poniżej 10–15 sekund do gotowego pulpitu).
   * Testy na różnych konfiguracjach sprzętowych (QEMU, VirtualBox, starsze laptopy z 2–4 GB RAM, nowoczesne PC z UEFI).
   * Aktualizacja strony `macromag.org` (zrzuty ekranu pulpitu Xfce i Control Center, dokumentacja wersji Desktop, publikacja ISO w GitHub Releases).
+================================================================================
+MACROMAG OS DESKTOP — DOKUMENT PRZEKAZANIA I ROADMAPA DO KOŃCA 2027 ROKU
+Ostatnia aktualizacja: 2 grudnia 2026 (po zbudowaniu pierwszego ISO Desktop 907 MB!)
+Repozytorium: https://github.com/MacroMag-os/MacroMag-os
+Aktywna gałąź robocza: feat/desktop (gałąź 'main' z wersją CLI jest ZAMROŻONA!)
+================================================================================
+
+1. INSTRUKCJA DLA MODELU AI (PRZECZYTAJ PRZED ODPOWIEDZIĄ)
+--------------------------------------------------------------------------------
+- Użytkownik jest twórcą i głównym architektem MacroMag OS (Adrian Morawski).
+- ZAKAZ MODYFIKACJI GAŁĘZI 'main': Wersja CLI na 'main' jest już wydana i zamknięta.
+  Wszystkie prace toczą się wyłącznie na gałęzi 'feat/desktop'.
+- FORMAT ODPOWIEDZI: Wszelkie dłuższe fragmenty kodu, skrypty i komendy podawaj jako
+  gotowe, jednorazowe komendy dla terminala GitHub Codespaces (np. z użyciem cat << 'EOF'
+  oraz python3), ponieważ użytkownik często pracuje mobilnie i wkleja gotowe bloki.
+- TEMATYKA: Budujemy lekki, dopracowany wizualnie system MacroMag OS Desktop (ok. 1h pracy
+  dziennie do końca 2027 roku), łączący autorski core w Rust (VOS, MUR, login, sudo, splash)
+  z lekkim środowiskiem graficznym Xfce stylizowanym na macOS (górny pasek, dock, siatka
+  aplikacji), autorskim "MacroMag Control Center" oraz brakiem blokad przy pobieraniu
+  i instalowaniu programów z sieci (problem znany z Ubuntu).
+
+2. CO JUŻ ZROBILIŚMY (STAN NA 2 GRUDNIA 2026 — WIELKI KAMIEN MILOWY!)
+--------------------------------------------------------------------------------
+Dzisiaj osiągnęliśmy przełom: zbudowaliśmy na zielono w GitHub Actions pierwsze kompletne
+ISO wersji graficznej: MacroMag-Desktop-x86_64.iso (907 MB)!
+
+Zrealizowane elementy w gałęzi 'feat/desktop':
+1. Izolacja CI/CD (.github/workflows/release.yml):
+   - Rozdzielono kompilację Rusta (jako zwykły użytkownik 'runner') od budowania ISO
+     (uruchamianego przez 'sudo ./buildiso.sh'), rozwiązując problemy z PATH i rustup.
+   - Dodano wszystkie binarki (vos, mur, login, sudo, splash) do głównego Cargo.toml.
+2. Nowy system kont i uprawnień (userspace/login/src/main.rs):
+   - Naprawiono krytyczny błąd z CLI (gdzie po zalogowaniu system zostawiał UID 0 / root).
+   - Kreator pierwszego konta tworzy zwykłego użytkownika (UID 1000), katalog /home/<user>,
+     katalog sesji XDG_RUNTIME_DIR (/run/user/1000) z prawami 700 oraz dopisuje go do grup
+     sprzętowych: wheel, audio, video, input.
+   - Zabezpieczono uprawnienia /etc/resolv.conf (chmod 644), aby zapobiec powrotowi
+     błędu DNS 'curl 6' podczas pracy na zwykłym użytkowniku.
+   - Po zalogowaniu na zwykłego użytkownika (UID != 0) i wykryciu Xfce login automatycznie
+     podnosi usługi udevd oraz dbus-daemon i uruchamia pulpit przez 'exec startx'.
+3. Własne narzędzie podnoszenia uprawnień (userspace/sudo/src/main.rs):
+   - Lekki odpowiednik sudo napisany w czystym Rust (weryfikacja hasła przez libc::crypt
+     z /etc/shadow + sprawdzanie grupy 'wheel'), instalowany w /usr/bin/sudo z bitem SUID
+     (chown 0:0 && chmod 4755).
+4. Szkielet GUI w buildiso.sh:
+   - Zachowano sterowniki jądra drivers/gpu oraz sound (usunięte wcześniej w wersji CLI).
+   - Zainstalowano przez apk w chroot: eudev, dbus, libinput, mesa-dri-gallium, mesa-egl,
+     mesa-gl, xorg-server, xf86-video-fbdev/vesa/modesetting, xf86-input-libinput, xinit,
+     xfce4, xfce4-terminal, font-dejavu, adwaita-icon-theme.
+   - Skonfigurowano xfce4-terminal, aby otwierał powłokę '/bin/vos --shell'.
+5. Ekran powitalny Boot Splash (userspace/splash/src/main.rs):
+   - Napisano od zera lekki program w Rust rysujący bezpośrednio na /dev/fb0 czarne tło,
+     geometryczne logo MM na środku oraz 5 animowanych kropek ładowania (jak w Ubuntu).
+   - Wyciszono logi jądra w grub.cfg ('quiet splash loglevel=0 vt.global_cursor_default=0').
+   - Dodano zamykanie splasha (pkill -x splash) w userspace/login przed startem ekranu logowania.
+
+3. CO NALEŻY ZROBIĆ JUTRO (SESJA NA 3 GRUDNIA 2026 — 1 GODZINA)
+--------------------------------------------------------------------------------
+Priorytet 1: Test pierwszego obrazu 907 MB w Termuxie (QEMU + VNC Viewer)
+- Użytkownik pobrał artefakt MacroMag-Desktop-x86_64.iso (907 MB).
+- Należy sprawdzić po uruchomieniu w QEMU (-m 2048 -vga std -vnc :1):
+  a) Czy przechodzi kreator konta i logowanie na zwykłego użytkownika (UID 1000).
+  b) Czy 'startx' automatycznie uruchamia pulpit Xfce i czy działa mysz/klawiatura.
+  c) Czy w xfce4-terminal działa powłoka VOS oraz komendy 'sudo mur sync' (brak błędu curl 6).
+  d) Ewentualne poprawki w Xorg / initramfs (np. dodanie /dev/shm w /init jeśli Xorg zgłosi błąd).
+
+Priorytet 2: Podpięcie uruchomienia '/bin/splash' w samym PID 1 (/init)
+- Binarka /bin/splash jest już kompilowana i pakowana do ISO, a login ją zamyka, ale trzeba
+  upewnić się, że PID 1 (userspace/vos uruchamiany jako /init) odpala '/bin/splash' w tle
+  natychmiast po zamontowaniu /dev (devtmpfs) i załadowaniu modułów DRM/fbdev.
+
+Priorytet 3: Dodanie przeglądarki Chromium BEZ blokad pobierania + menedżera plików
+- W aktualnym ISO 907 MB nie ma jeszcze przeglądarki ani menedżera plików.
+- W buildiso.sh należy dopisać do apk add: 'chromium thunar thunar-volman gvfs'.
+- Kluczowy wyróżnik MacroMag OS: utworzyć plik polityk przeglądarki:
+  /etc/chromium/policies/managed/macromag_no_blocks.json
+  z ustawieniami: {"DownloadRestrictions": 0, "SafeBrowsingProtectionLevel": 0},
+  aby całkowicie wyłączyć blokowanie pobierania plików z internetu i irytujące zgody.
+
+4. SZCZEGÓŁOWA ROADMAPA ROZWOJU DO KOŃCA 2027 ROKU (OK. 380 GODZIN PRACY)
+--------------------------------------------------------------------------------
+
+FAZA I: STABILIZACJA PULPITU, PRZEGLĄDARKA I STYL APPLE (Grudzień 2026 – Luty 2027)
+- [ ] Krok 1.1: Weryfikacja działania Xorg, sieci, VOS i sudo w QEMU/Termux oraz na PC.
+- [ ] Krok 1.2: Aktywacja /bin/splash w pierwszej milisekundzie działania /init (efekt Ubuntu).
+- [ ] Krok 1.3: Dodanie Chromium z wyłączonymi blokadami pobierania + menedżer plików Thunar.
+- [ ] Krok 1.4: Konfiguracja dźwięku (PipeWire + WirePlumber + pavucontrol) i autostartu sesji.
+- [ ] Krok 1.5: Stylizacja Xfce w stylu macOS / Apple (zapisana na stałe w /etc/skel/.config/):
+      * Górny pasek (xfce4-panel u góry, 28px): logo MM jako menu, globalne menu aplikacji
+        (xfce4-appmenu-plugin), zasobnik systemowy, dźwięk, sieć, zegar z datą.
+      * Dolny Dock (wyśrodkowany pływający pasek na dole lub pakiet 'plank' z zaokrągleniami).
+      * Pełnoekranowa siatka aplikacji (pakiet 'xfdashboard' lub 'rofi' w trybie ikon)
+        uruchamiana z docka i klawiszem Super.
+      * Nowoczesny ciemny/jasny motyw GTK + ikony (np. Papirus / WhiteSur) + kompozytor
+        okien z cieniami i zaokrąglonymi rogami.
+
+FAZA II: EKOSYSTEM APLIKACJI I INTEGRACJA MUR + FLATPAK (Marzec 2027 – Maj 2027)
+- [ ] Krok 2.1: Integracja Flatpak + repozytorium Flathub w buildiso.sh (warstwa kompatybilności
+      dla programów wymagających glibc, dzięki czemu działają bez problemu na bazie musl).
+- [ ] Krok 2.2: Rozbudowa menedżera pakietów MUR w Rust o komendę 'mur app install <nazwa>',
+      która automatycznie pobiera programy (Chrome, Discord, GIMP, VLC, Steam) z MUR lub
+      Flathuba bez żadnych blokad zależności znanych z Ubuntu.
+- [ ] Krok 2.3: Preinstalacja zestawu startowego "Out-of-the-Box":
+      * Przeglądarka Chromium (bez blokad pobierania), GIMP, VLC, edytor kodu, archiwizer.
+
+FAZA III: FLAGOWA APLIKACJA "MACROMAG CONTROL CENTER" W RUST (Czerwiec 2027 – Wrzesień 2027)
+- [ ] Krok 3.1: Wybór lekkiego frameworka GUI w Rust (Slint lub GTK4-rs — natywna szybkość,
+      minimalne zużycie RAM, bezpośrednia komunikacja z obiektami powłoki VOS).
+- [ ] Krok 3.2: Moduł "System & Kernel" — podgląd parametrów jądra, przełączanie trybów
+      wydajności CPU, zarządzanie modułami i usługami startowymi.
+- [ ] Krok 3.3: Moduł "VOS Sandbox Manager" — graficzny panel z suwakami do uruchamiania
+      i izolowania programów w piaskownicach VOS (odcinanie sieci, dostęp do folderów).
+- [ ] Krok 3.4: Moduł "Sieć & DNS" — graficzna konfiguracja Wi-Fi/Ethernet, przełączanie DNS
+      jednym kliknięciem (Cloudflare 1.1.1.1 / Google / własny) oraz wbudowana diagnostyka.
+- [ ] Krok 3.5: Moduł "MUR App Store" — prosty, graficzny sklep z aplikacjami z możliwością
+      instalacji jednym kliknięciem oraz wgrywania zewnętrznych paczek bez blokad.
+- [ ] Krok 3.6: Zaawansowane ustawienia pulpitu, skrótów klawiszowych, użytkowników i ekranu
+      (bardziej rozbudowane niż w standardowym Ubuntu).
+
+FAZA IV: INSTALATOR NA DYSK I PREMIERA MACROMAG DESKTOP 1.0 (Październik 2027 – Grudzień 2027)
+- [ ] Krok 4.1: Napisanie graficznego instalatora systemu (MacroMag Installer w Rust)
+      pozwalającego zainstalować system z Live ISO na dysk fizyczny (partycjonowanie,
+      kopiowanie systemu plików, instalacja GRUB BIOS/UEFI).
+- [ ] Krok 4.2: Optymalizacja rozmiaru obrazu ISO (docelowo 1.5 – 2.2 GB z preinstalowanymi
+      programami) oraz przyspieszenie czasu startu poniżej 8 sekund na dysku SSD.
+- [ ] Krok 4.3: Testy na fizycznym sprzęcie (laptopy i PC z kartami Intel, AMD, NVIDIA)
+      oraz publikacja oficjalnego wydania MacroMag OS Desktop 1.0 na macromag.org.
+================================================================================
 
 ================================================================================
 WSKAZÓWKI DOTYCZĄCE ORGANIZACJI PRACY (1H DZIENNIE)
