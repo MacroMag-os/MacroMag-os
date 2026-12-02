@@ -2,7 +2,7 @@ name: Build and Release MacroMag ISO
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "feat/desktop" ]
     tags: [ "v*" ]
   workflow_dispatch:
 
@@ -19,7 +19,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y grub-pc-bin squashfs-tools grub-efi-amd64-bin xorriso mtools dosfstools musl-tools wget cpio zip squashfs-tools
+          sudo apt-get install -y grub-pc-bin squashfs-tools grub-efi-amd64-bin xorriso mtools dosfstools musl-tools wget cpio zip
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -32,18 +32,27 @@ jobs:
           wget -q "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/netboot/modloop-lts" -O "$GITHUB_WORKSPACE/kernel/modloop-lts"
 
       - name: Build Full MacroMag ISO (PC)
-        run: chmod +x buildiso.sh && ./buildiso.sh
+        run: chmod +x buildiso.sh && sudo ./buildiso.sh
+
+      - name: Package ISO to ZIP
+        run: |
+          if [ -f MacroMag-Desktop-x86_64.iso ]; then
+            zip -9 MacroMag-Desktop-x86_64-ISO.zip MacroMag-Desktop-x86_64.iso
+          elif [ -f MacroMag-x86_64.iso ]; then
+            zip -9 MacroMag-x86_64-ISO.zip MacroMag-x86_64.iso
+          fi
 
       - name: Upload x86_64 ISO Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MacroMag-x86_64-ISO
           path: |
-            MacroMag-x86_64.iso
-            MacroMag-x86_64-ISO.zip
+            *.iso
+            *.zip
 
   build-iso-aarch64:
     name: Build ARM64 ISO (aarch64)
+    if: github.ref != 'refs/heads/feat/desktop'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -99,9 +108,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/MacroMag-x86_64-ISO.zip
-            dist/MacroMag-x86_64.iso
-            dist/MacroMag-aarch64-ISO.zip
-            dist/MacroMag-aarch64.iso
+            dist/*.zip
+            dist/*.iso
             dist/SHA256SUMS.txt
           generate_release_notes: true
