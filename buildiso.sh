@@ -39,7 +39,7 @@ chmod 644 "$ROOTFS/etc/resolv.conf"
 
 chroot "$ROOTFS" /sbin/apk update
 chroot "$ROOTFS" /sbin/apk add --no-cache \
-    linux-firmware-rtl_nic linux-firmware-rtlwifi linux-firmware-iwlwifi \
+    linux-firmware-rtl_nic linux-firmware-rtlwifi \
     eudev dbus libinput mesa-dri-gallium mesa-egl mesa-gl \
     xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-input-libinput xinit \
     xfce4 xfce4-terminal font-dejavu adwaita-icon-theme dropbear
