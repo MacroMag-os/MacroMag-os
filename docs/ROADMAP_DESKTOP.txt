@@ -1,0 +1,31 @@
+================================================================================
+MACROMAG OS DESKTOP — PEŁNA ROADMAPA OD DZIŚ DO PREMIERY 1.0 (WRZESIEŃ 2027)
+Stan na: 2 grudnia 2026, godz. 20:20 CET | Gałąź: feat/desktop ('main' zamrożona)
+================================================================================
+
+1. CO DZIŚ SKOŃCZYLIŚMY (2 GRUDNIA 2026):
+- Zbudowano na zielono pierwsze ISO edycji graficznej (MacroMag-Desktop-x86_64.iso).
+- Rozdzielono kompilację Rust od sudo ./buildiso.sh w .github/workflows/release.yml.
+- Naprawiono logowanie w userspace/login (zwykły user UID 1000, grupy video/audio/input/wheel,
+  XDG_RUNTIME_DIR, resolv.conf 644 bez błędu curl 6, weryfikacja hasła zgodna z musl, startx).
+- Napisano własne sudo w Rust (userspace/sudo, SUID 4755).
+- Dodano szkielet Xorg + Mesa + D-Bus + udev + Xfce4 + terminal podpięty pod /bin/vos.
+- Stworzono czarny ekran powitalny Boot Splash na /dev/fb0 z logo MM (userspace/splash).
+
+2. CO ZROBIĆ JUTRO (3 GRUDNIA 2026):
+- Pobrać gotowe ISO z najnowszego zielonego buildu (#202+) i odpalić w Termuxie + VNC.
+- Zweryfikować logowanie na utworzone konto, działanie pulpitu Xfce, VOS i 'sudo mur sync'.
+- Dodać uruchomienie '/bin/splash' na samym początku PID 1 (/init) po zamontowaniu /dev.
+
+3. PLAN NA NASTĘPNY MIESIĄC (GRUDZIEŃ 2026):
+- Tydzień 1: Chromium z wyłączonymi blokadami pobierania (DownloadRestrictions: 0),
+  menedżer plików Thunar oraz dźwięk PipeWire.
+- Tydzień 2: Graficzny ekran logowania LightDM (jak w Ubuntu/macOS) + graficzne OOBE.
+- Tydzień 3: Stylizacja Xfce na macOS (górny pasek z menu i zegarem, dolny pływający dock,
+  pełnoekranowa siatka aplikacji xfdashboard).
+- Tydzień 4: Nowoczesne motywy GTK, ikony Papirus i zapisanie układu w /etc/skel/.config/.
+
+4. PLAN DO KOŃCA (STYCZEŃ – WRZESIEŃ 2027):
+- Sty–Lut 2027: Integracja Flatpak/Flathub z MUR ('mur app install') + preinstalacja GIMP, VLC.
+- Mar–Lip 2027: Flagowe "MacroMag Control Center" w Rust spięte z obiektami VOS i sandboxami.
+- Sie–Wrz 2027: Graficzny instalator systemu na dysk (BIOS/UEFI) i premiera Desktop 1.0.
