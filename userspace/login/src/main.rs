@@ -73,7 +73,6 @@ fn setup_first_user() {
     if !Path::new("/etc/passwd").exists() {
         let _ = fs::write("/etc/passwd", "root:x:0:0:root:/root:/bin/vos\n");
         let _ = fs::write("/etc/shadow", "root::19000:0:99999:7:::\n");
-        // Tworzymy grupy sprzętowe niezbędne dla GUI (Xorg, Wayland, dźwięk, mysz/klawiatura)
         let groups = format!(
             "root:x:0:\nwheel:x:10:{0}\naudio:x:18:{0}\nvideo:x:27:{0}\ninput:x:97:{0}\n{0}:x:1000:\n",
             username
@@ -97,9 +96,7 @@ fn setup_first_user() {
     sh.push_str(&format!("{}:{}:19000:0:99999:7:::\n", username, hashed));
     let _ = fs::write("/etc/shadow", sh);
 
-    // Zabezpieczenie /etc/shadow przed odczytem przez zwykłych użytkowników
     let _ = fs::set_permissions("/etc/shadow", fs::Permissions::from_mode(0o600));
-    // Upewnienie się, że DNS (/etc/resolv.conf) jest czytelny dla wszystkich (brak błędu curl 6!)
     if Path::new("/etc/resolv.conf").exists() {
         let _ = fs::set_permissions("/etc/resolv.conf", fs::Permissions::from_mode(0o644));
     }
@@ -154,14 +151,12 @@ fn main() {
             let (uid, gid, home) = get_user_ids(&user).unwrap_or((0, 0, "/root".to_string()));
             let runtime_dir = format!("/run/user/{}", uid);
 
-            // Przygotowanie katalogu sesji graficznej XDG_RUNTIME_DIR
             let _ = fs::create_dir_all(&runtime_dir);
             let _ = fs::set_permissions(&runtime_dir, fs::Permissions::from_mode(0o700));
             if let Ok(c_run) = CString::new(runtime_dir.clone()) {
                 unsafe { chown(c_run.as_ptr(), uid, gid); }
             }
 
-            // Zrzucenie uprawnień roota dla zwykłego użytkownika
             if uid != 0 {
                 if let Ok(c_user) = CString::new(user.clone()) {
                     unsafe {
