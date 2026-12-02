@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-echo "=== [1/7] Kompilacja Rust workspace (VOS + MUR) ==="
+echo "=== [1/8] Kompilacja Rust workspace (VOS + MUR + Login + Sudo) ==="
 cargo build --release --target x86_64-unknown-linux-musl
 
 ROOTFS="build_rootfs"
@@ -9,7 +9,7 @@ ISO_DIR="build_iso"
 rm -rf "$ROOTFS" "$ISO_DIR"
 mkdir -p "$ROOTFS" "$ISO_DIR/boot/grub"
 
-echo "=== [2/7] Pobieranie bazy musl + dynamicznego linkera (Alpine minirootfs) ==="
+echo "=== [2/8] Pobieranie bazy musl + dynamicznego linkera (Alpine minirootfs) ==="
 ALPINE_REL="https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64"
 ROOTFS_TAR=$(wget -qO- "$ALPINE_REL/" | grep -oE 'alpine-minirootfs-[0-9]+\.[0-9]+\.[0-9]+-x86_64\.tar\.gz' | head -n 1)
 echo "Pobieranie: $ROOTFS_TAR"
@@ -17,55 +17,85 @@ wget -q "$ALPINE_REL/$ROOTFS_TAR" -O /tmp/alpine.tar.gz
 tar -xzf /tmp/alpine.tar.gz -C "$ROOTFS"
 rm -f /tmp/alpine.tar.gz
 
-echo "=== [3/7] Instalacja statycznego curl (HTTPS) i certyfikatow SSL dla MUR ==="
+echo "=== [3/8] Instalacja statycznego curl (HTTPS) i certyfikatow SSL dla MUR ==="
 mkdir -p "$ROOTFS/etc/ssl/certs" "$ROOTFS/usr/bin"
 wget -q "https://curl.se/ca/cacert.pem" -O "$ROOTFS/etc/ssl/certs/ca-certificates.crt"
 wget -q "https://github.com/moparisthebest/static-curl/releases/latest/download/curl-amd64" -O "$ROOTFS/usr/bin/curl"
 chmod +x "$ROOTFS/usr/bin/curl"
 
-echo "=== [4/7] Wypakowanie niezbednych modulow jadra Linux LTS (modloop-lts) ==="
+echo "=== [4/8] Wypakowanie modulow jadra Linux LTS (ZACHOWUJEMY GPU I SOUND!) ==="
 mkdir -p "$ROOTFS/lib"
 unsquashfs -f -d /tmp/modloop kernel/modloop-lts
-rm -rf /tmp/modloop/modules/*/kernel/drivers/gpu \
-       /tmp/modloop/modules/*/kernel/drivers/media \
-       /tmp/modloop/modules/*/kernel/drivers/infiniband \
-       /tmp/modloop/modules/*/kernel/sound
+rm -rf /tmp/modloop/modules/*/kernel/drivers/media \
+       /tmp/modloop/modules/*/kernel/drivers/infiniband
 cp -r /tmp/modloop/modules "$ROOTFS/lib/"
 rm -rf /tmp/modloop
 
-echo "=== [5/7] Pobieranie lekkiego firmware sieciowego z Alpine ==="
-ALPINE_MAIN="https://dl-cdn.alpinelinux.org/alpine/latest-stable/main/x86_64"
-for pkg in linux-firmware-rtl_nic linux-firmware-rtlwifi linux-firmware-iwlwifi; do
-    PKG_FILE=$(wget -qO- "$ALPINE_MAIN/" | grep -oE "${pkg}-[0-9][^\"]*\.apk" | head -n 1)
-    if [ -n "$PKG_FILE" ]; then
-        wget -q "$ALPINE_MAIN/$PKG_FILE" -O "/tmp/$PKG_FILE"
-        tar -xzf "/tmp/$PKG_FILE" -C "$ROOTFS" --exclude=".PKGINFO" --exclude=".SIGN*" 2>/dev/null || true
-        rm -f "/tmp/$PKG_FILE"
-    fi
-done
+echo "=== [5/8] Instalacja szkieletu GUI (Xorg + Mesa + Xfce + D-Bus + udev) ==="
+cp /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
+chmod 644 "$ROOTFS/etc/resolv.conf"
 
-echo "=== [6/7] Instalacja binarek MacroMag VOS i MUR ==="
+chroot "$ROOTFS" /sbin/apk update
+chroot "$ROOTFS" /sbin/apk add --no-cache \
+    linux-firmware-rtl_nic linux-firmware-rtlwifi linux-firmware-iwlwifi \
+    eudev dbus libinput mesa-dri-gallium mesa-egl mesa-gl \
+    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-input-libinput xinit \
+    xfce4 xfce4-terminal font-dejavu adwaita-icon-theme dropbear
+
+chroot "$ROOTFS" /sbin/setup-udev -n 2>/dev/null || true
+
+mkdir -p "$ROOTFS/etc/skel/.config/xfce4/terminal"
+cat << 'EOF' > "$ROOTFS/etc/skel/.config/xfce4/terminal/terminalrc"
+[Configuration]
+CommandLoginShell=TRUE
+CustomCommand=/bin/vos --shell
+UseCustomCommand=TRUE
+EOF
+
+echo "exec startxfce4" > "$ROOTFS/etc/skel/.xinitrc"
+chmod +x "$ROOTFS/etc/skel/.xinitrc"
+
+echo "=== [6/8] Instalacja binarek MacroMag VOS, MUR, Login i Sudo ==="
 cp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/init"
-mkdir -p "$ROOTFS/bin"
+mkdir -p "$ROOTFS/bin" "$ROOTFS/usr/bin"
 cp target/x86_64-unknown-linux-musl/release/vos "$ROOTFS/bin/vos"
 cp target/x86_64-unknown-linux-musl/release/login "$ROOTFS/bin/vos-login"
 cp target/x86_64-unknown-linux-musl/release/mur "$ROOTFS/usr/bin/mur"
-chmod +x "$ROOTFS/init" "$ROOTFS/usr/bin/mur"
+cp target/x86_64-unknown-linux-musl/release/sudo "$ROOTFS/usr/bin/sudo"
+
+chmod +x "$ROOTFS/init" "$ROOTFS/bin/vos" "$ROOTFS/bin/vos-login" "$ROOTFS/usr/bin/mur"
+chown 0:0 "$ROOTFS/usr/bin/sudo"
+chmod 4755 "$ROOTFS/usr/bin/sudo"
+
+cat << 'EOF' > "$ROOTFS/usr/bin/startgui"
+#!/bin/sh
+sudo /sbin/udevd --daemon 2>/dev/null || true
+sudo /sbin/udevadm trigger --action=add 2>/dev/null || true
+sudo /sbin/udevadm settle 2>/dev/null || true
+sudo mkdir -p /run/dbus
+sudo /usr/bin/dbus-daemon --system --fork 2>/dev/null || true
+cp -rn /etc/skel/. "$HOME/" 2>/dev/null || true
+exec startx
+EOF
+chmod +x "$ROOTFS/usr/bin/startgui"
+
 mkdir -p "$ROOTFS/etc/vos" "$ROOTFS/var/lib/mur"
 
-echo "=== [7/7] Pakowanie initramfs i generowanie hybrydowego ISO (BIOS + UEFI) ==="
-wget -q https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/netboot/modloop-lts -O /tmp/modloop-lts && unsquashfs -no-progress -f -d "$ROOTFS/lib" /tmp/modloop-lts && KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1) && [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
-wget -q https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/dropbear-2024.85-r0.apk -O /tmp/db.apk && tar -xzf /tmp/db.apk -C "$ROOTFS" usr/sbin/dropbear
+echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
+KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
+[ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
+
+echo "=== [8/8] Pakowanie initramfs i generowanie hybrydowego ISO (BIOS + UEFI) ==="
 cp kernel/vmlinuz "$ISO_DIR/boot/vmlinuz"
 (cd "$ROOTFS" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -9 > "../$ISO_DIR/boot/initramfs.img")
 
 cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
-menuentry "MacroMag OS (Full Server Edition x86_64)" {
+menuentry "MacroMag OS Desktop (x86_64)" {
     linux /boot/vmlinuz console=ttyS0 console=tty0 rw
     initrd /boot/initramfs.img
 }
 GRUBEOF
 
-grub-mkrescue -o MacroMag-x86_64.iso "$ISO_DIR"
+grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
