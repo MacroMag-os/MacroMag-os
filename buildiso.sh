@@ -472,6 +472,14 @@ done
 EOMI
 chmod +x "$ROOTFS/sbin/macromag-init"
 
+
+mkdir -p "$ROOTFS/run/lightdm" "$ROOTFS/var/log/lightdm" "$ROOTFS/var/lib/lightdm"
+chown -R lightdm:lightdm "$ROOTFS/run/lightdm" "$ROOTFS/var/log/lightdm" "$ROOTFS/var/lib/lightdm" 2>/dev/null || chown -R 101:101 "$ROOTFS/run/lightdm" "$ROOTFS/var/log/lightdm" "$ROOTFS/var/lib/lightdm"
+for svc in dbus elogind networkmanager bluetooth lightdm; do
+    [ -f "$ROOTFS/etc/init.d/$svc" ] && ln -sf "/etc/init.d/$svc" "$ROOTFS/etc/runlevels/default/$svc"
+done
+sed -i 's|^tty[123]::|#&|' "$ROOTFS/etc/inittab" 2>/dev/null || true
+
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
@@ -552,7 +560,7 @@ mount --move /mnt/iso /mnt/newroot/mnt/iso 2>/dev/null || true
 mount --move /proc /mnt/newroot/proc
 mount --move /sys /mnt/newroot/sys
 mount --move /dev /mnt/newroot/dev
-exec switch_root /mnt/newroot /sbin/macromag-init
+exec switch_root /mnt/newroot /sbin/openrc-init
 EOINIT
 chmod +x "$MINI_INIT/init"
 (cd "$MINI_INIT" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -6 > "$OLDPWD/$ISO_DIR/boot/initramfs.img")

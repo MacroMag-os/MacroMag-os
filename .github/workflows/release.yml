@@ -87,7 +87,6 @@ jobs:
           name: MacroMag-aarch64-ISO
           path: |
             MacroMag-aarch64.iso
-            MacroMag-aarch64-ISO.zip
 
   publish-release:
     name: Publish to GitHub Releases
