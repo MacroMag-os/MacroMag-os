@@ -341,6 +341,34 @@ cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 chown -R 101:101 "$ROOTFS/var/lib/lightdm"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+mkdir -p "$ROOTFS/var/log/lightdm" "$ROOTFS/etc/lightdm" "$ROOTFS/run/user/1000"
+chown -R 101:101 "$ROOTFS/var/log/lightdm" "$ROOTFS/var/lib/lightdm"
+chown -R 1000:1000 "$ROOTFS/run/user/1000"
+chmod 700 "$ROOTFS/run/user/1000"
+
+cat << 'EOL' > "$ROOTFS/etc/lightdm/lightdm.conf"
+[LightDM]
+run-directory=/run/lightdm
+
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=xfce
+session-wrapper=/etc/lightdm/Xsession
+EOL
+
+cat << 'EOG' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+[greeter]
+theme-name=Adwaita-dark
+icon-theme-name=Papirus
+font-name=DejaVu Sans 11
+EOG
+
+echo "exec startxfce4" > "$ROOTFS/home/macromag/.xinitrc"
+echo "exec startxfce4" > "$ROOTFS/root/.xinitrc"
+chmod +x "$ROOTFS/home/macromag/.xinitrc" "$ROOTFS/root/.xinitrc"
+chown 1000:1000 "$ROOTFS/home/macromag/.xinitrc"
+
+
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
