@@ -365,15 +365,25 @@ cat << 'EOINIT' > "$MINI_INIT/init"
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev
-for m in loop squashfs overlay isofs sr_mod cdrom sd_mod ahci nvme virtio_blk virtio_pci; do
+for m in loop squashfs overlay isofs sr_mod cdrom sd_mod ata_piix ahci libahci mptspi vmw_pvscsi nvme virtio_blk virtio_pci usb_storage; do
     modprobe "$m" 2>/dev/null || true
 done
-sleep 2
-for dev in /dev/sr0 /dev/sr1 /dev/cdrom /dev/sda /dev/sda1 /dev/sdb1 /dev/vda /dev/nvme0n1p1; do
-    if [ -b "$dev" ] && mount -o ro "$dev" /mnt/iso 2>/dev/null; then
-        if [ -f /mnt/iso/boot/filesystem.squashfs ]; then break; fi
-        umount /mnt/iso 2>/dev/null || true
-    fi
+FOUND=0
+for i in 1 2 3 4 5 6 7 8 9 10; do
+    for bdev in /sys/block/sr* /sys/block/sd* /sys/block/vd* /sys/block/nvme*; do
+        [ -e "$bdev" ] || continue
+        name=$(basename "$bdev")
+        for dev in "/dev/$name" "/dev/${name}1" "/dev/${name}2" "/dev/${name}p1"; do
+            if [ -b "$dev" ] && mount -o ro "$dev" /mnt/iso 2>/dev/null; then
+                if [ -f /mnt/iso/boot/filesystem.squashfs ]; then
+                    FOUND=1
+                    break 3
+                fi
+                umount /mnt/iso 2>/dev/null || true
+            fi
+        done
+    done
+    sleep 1
 done
 mount -t squashfs -o loop,ro /mnt/iso/boot/filesystem.squashfs /mnt/ro
 mount -t tmpfs -o size=1500M tmpfs /mnt/rw
