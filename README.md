@@ -1,4 +1,4 @@
- # MacroMag OS: Modular Linux Distribution by Adrian Morawski
+ # MacroMag OS: Modular Linux Distribution with Xfce by Adrian Morawski
 
 <p align="center">
   <img src="hero.jpg" alt="MacroMag OS Demo" width="100%">
@@ -21,7 +21,18 @@
 [![Last Commit](https://img.shields.io/github/last-commit/MacroMag-os/MacroMag-32)](https://github.com/MacroMag-os/MacroMag-32/commits/main)
 [![Open Collective](https://img.shields.io/opencollective/all/macromag?label=Open%20Collective)](https://opencollective.com/macromag)
 
-**MacroMag OS** is a lightweight, modular Linux distribution built from the ground up in Rust and C, featuring the Virtualized Object Shell (**VOS**) and the MacroMag User Repository (**MUR**). Designed to eliminate legacy GNU bloat, it delivers deterministic performance and gives older hardware a second life to fight e-waste.
+## MacroMag OS 3.0 – Xfce Graphical Interface (GUI)
+
+MacroMag OS is now an official, lightweight Linux distribution featuring the Xfce desktop environment alongside the Virtual Object Shell (VOS).
+
+### What's New in Version 3.0
+* **Graphical User Interface (GUI):** Ships with the Xfce desktop environment, dock, login screen, file manager, and settings panel.
+* **Pre-installed Software:** Includes Chromium Browser, LibreOffice, GIMP, Text Editor, Validrive, and MUR & VOS terminals.
+* **Hardware & Connectivity:** Adds support for UEFI mode, Wi-Fi, and Bluetooth.
+* **Supported Architectures:** Available as ISO images for PC (`x86-64`) and Mobile (`arm64`).
+
+[Download MacroMag OS 3.0 Xfce ISO](https://macromag.org/iso.html)
+
 
 ## Download ISO Images & Official Mirrors
 
