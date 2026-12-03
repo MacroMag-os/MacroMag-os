@@ -631,15 +631,27 @@ EOXP
 cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
 
 
+
 USER_MM=$(find . -maxdepth 3 -iname "mm.png" -o -iname "logo.png" | head -n 1)
 if [ -n "$USER_MM" ] && [ -f "$USER_MM" ]; then
     cp "$USER_MM" "$ROOTFS/tmp/user_mm.png"
-    chroot "$ROOTFS" convert /tmp/user_mm.png -resize 128x128 /usr/share/pixmaps/macromag-logo.png
-    chroot "$ROOTFS" convert -size 1920x1080 xc:"#07090e" \( /tmp/user_mm.png -resize 300x300 \) -gravity center -geometry +0-30 -composite /usr/share/backgrounds/macromag/default.png
-    chroot "$ROOTFS" convert -size 1024x768 xc:"#07090e" \( /tmp/user_mm.png -resize 240x240 \) -gravity center -composite /tmp/grub_mm.png
+    chroot "$ROOTFS" python3 -c "
+from PIL import Image
+im = Image.open("/tmp/user_mm.png").convert("RGBA")
+im.resize((128, 128), Image.LANCZOS).save("/usr/share/pixmaps/macromag-logo.png")
+bg = Image.new("RGB", (1920, 1080), (7, 9, 14))
+lg = im.resize((300, 300), Image.LANCZOS)
+bg.paste(lg, (810, 360), lg)
+bg.save("/usr/share/backgrounds/macromag/default.png")
+gr = Image.new("RGB", (1024, 768), (7, 9, 14))
+glg = im.resize((240, 240), Image.LANCZOS)
+gr.paste(glg, (392, 264), glg)
+gr.save("/tmp/grub_mm.png")
+"
     mv "$ROOTFS/tmp/grub_mm.png" "$ISO_DIR/boot/grub/splash.png"
     rm -f "$ROOTFS/tmp/user_mm.png"
 fi
+
 
 cat << 'EOPMXML' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml"
 <?xml version="1.0" encoding="UTF-8"?>
