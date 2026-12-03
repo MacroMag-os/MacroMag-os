@@ -430,6 +430,13 @@ EOVDD
 sed -i 's/VERSION_ID=1.0/VERSION_ID=2.1v/' "$ROOTFS/etc/os-release"
 sed -i 's/Desktop 1.0/Desktop 2.1v/' "$ROOTFS/etc/os-release" "$ROOTFS/etc/issue"
 
+
+cat << 'EOXI' > "$ROOTFS/etc/skel/.xinitrc"
+#!/bin/sh
+exec dbus-launch --exit-with-session startxfce4
+EOXI
+chmod +x "$ROOTFS/etc/skel/.xinitrc"
+
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/root/" 2>/dev/null || true
 chown -R 101:101 "$ROOTFS/var/lib/lightdm" "$ROOTFS/var/log/lightdm"
@@ -458,7 +465,7 @@ while true; do
     if [ -n "$LDM" ]; then
         "$LDM"
     else
-        su - macromag -c "startx"
+        su - macromag -c "xinit /usr/bin/dbus-launch --exit-with-session /usr/bin/startxfce4 -- :0 vt1"
     fi
     sleep 1
 done
