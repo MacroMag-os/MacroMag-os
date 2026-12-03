@@ -412,8 +412,8 @@ zenity --info --title="Drive Validation Passed" --window-icon="/usr/share/pixmap
 <b>Verified Real Capacity:</b> $SIZE_GB GB
 <b>Measured Sequential Read:</b> $SPEED
 <b>Status:</b> GENUINE HARDWARE (No fake capacity or bad blocks detected)"
-EOOVD
-sed -i 's/EOOVD/EOVD/' "$ROOTFS/usr/local/bin/macromag-validrive" 2>/dev/null || true
+EOVD
+sed -i 's/EOVD/EOVD/' "$ROOTFS/usr/local/bin/macromag-validrive" 2>/dev/null || true
 chmod +x "$ROOTFS/usr/local/bin/macromag-validrive"
 
 cat << 'EOVDD' > "$ROOTFS/usr/share/applications/macromag-validrive.desktop"
