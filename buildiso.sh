@@ -44,7 +44,7 @@ chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
     eudev dbus libinput mesa-dri-gallium mesa-egl mesa-gl \
     xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware kmod xf86-input-libinput xinit \
-    xfce4 xfce4-terminal lightdm lightdm-gtk-greeter zenity shadow font-dejavu adwaita-icon-theme dropbear
+    xfce4 xfce4-terminal xfce4-power-manager xfce4-pulseaudio-plugin xfdashboard lightdm lightdm-gtk-greeter zenity shadow bash flatpak chromium gimp libreoffice mousepad thunar thunar-volman gvfs networkmanager network-manager-applet pipewire wireplumber pavucontrol xf86-video-nouveau xf86-video-amdgpu xf86-video-ati linux-firmware-amdgpu linux-firmware-i915 papirus-icon-theme parted e2fsprogs dosfstools grub-bios font-dejavu adwaita-icon-theme dropbear
 
 chroot "$ROOTFS" /sbin/setup-udev -n 2>/dev/null || true
 
@@ -105,6 +105,122 @@ grep -q "^macromag:" "$ROOTFS/etc/group" || echo "macromag:x:1000:" >> "$ROOTFS/
 grep -q "^wheel:" "$ROOTFS/etc/group" && sed -i "s/^wheel:.*/wheel:x:10:macromag/" "$ROOTFS/etc/group" || echo "wheel:x:10:macromag" >> "$ROOTFS/etc/group"
 echo "macromag:macromag" | chroot "$ROOTFS" /usr/sbin/chpasswd
 echo "root:macromag" | chroot "$ROOTFS" /usr/sbin/chpasswd
+
+mkdir -p "$ROOTFS/etc/chromium/policies/managed"
+cat << "EOP" > "$ROOTFS/etc/chromium/policies/managed/macromag_no_blocks.json"
+{
+  "DownloadRestrictions": 0,
+  "SafeBrowsingProtectionLevel": 0
+}
+EOP
+
+mkdir -p "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml" "$ROOTFS/etc/skel/Desktop"
+cat << "EOX" > "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <value type="int" value="2"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="28"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="2"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="5"/>
+        <value type="int" value="6"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=10;x=512;y=740"/>
+      <property name="length" type="uint" value="1"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="48"/>
+      <property name="autohide-behavior" type="uint" value="1"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="10"/>
+        <value type="int" value="11"/>
+        <value type="int" value="12"/>
+        <value type="int" value="13"/>
+        <value type="int" value="14"/>
+        <value type="int" value="15"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="applicationsmenu">
+      <property name="button-title" type="string" value="MacroMag"/>
+    </property>
+    <property name="plugin-2" type="string" value="windowmenu"/>
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="systray"/>
+    <property name="plugin-5" type="string" value="pulseaudio"/>
+    <property name="plugin-6" type="string" value="clock"/>
+    <property name="plugin-10" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="xfdashboard.desktop"/></property>
+    </property>
+    <property name="plugin-11" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="xfce4-terminal.desktop"/></property>
+    </property>
+    <property name="plugin-12" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="chromium.desktop"/></property>
+    </property>
+    <property name="plugin-13" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="thunar.desktop"/></property>
+    </property>
+    <property name="plugin-14" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="gimp.desktop"/></property>
+    </property>
+    <property name="plugin-15" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="xfce-settings-manager.desktop"/></property>
+    </property>
+  </property>
+</channel>
+EOX
+
+cat << "EOI" > "$ROOTFS/usr/local/bin/macromag-installer"
+#!/bin/sh
+DISK=$(zenity --entry --title="MacroMag OS Installer" --text="Enter target disk device (e.g. /dev/sda or /dev/nvme0n1):" --entry-text="/dev/sda")
+[ -z "$DISK" ] && exit 0
+zenity --question --title="Confirm Disk Wipe" --text="WARNING: All data on $DISK will be erased and MacroMag OS will be installed permanently. Continue?" || exit 0
+(
+  echo "10"; echo "# Partitioning $DISK..."
+  sudo parted -s "$DISK" mklabel msdos mkpart primary ext4 1MiB 100% set 1 boot on
+  PART="${DISK}1"; [ -b "${DISK}p1" ] && PART="${DISK}p1"
+  echo "30"; echo "# Formatting $PART..."
+  sudo mkfs.ext4 -F "$PART"
+  sudo mkdir -p /mnt/target && sudo mount "$PART" /mnt/target
+  echo "55"; echo "# Copying MacroMag OS system files..."
+  sudo cp -ax /bin /etc /home /lib /opt /root /sbin /usr /var /mnt/target/
+  sudo mkdir -p /mnt/target/dev /mnt/target/proc /mnt/target/sys /mnt/target/run /mnt/target/tmp /mnt/target/boot
+  sudo cp -a /boot/* /mnt/target/boot/ 2>/dev/null || true
+  echo "85"; echo "# Installing GRUB bootloader..."
+  sudo grub-install --boot-directory=/mnt/target/boot "$DISK"
+  echo "100"; echo "# Done!"
+) | zenity --progress --title="Installing MacroMag OS" --auto-close
+zenity --info --title="Installation Complete" --text="MacroMag OS has been installed to $DISK! You can now reboot and remove the ISO."
+EOI
+chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
+
+cat << "EOD" > "$ROOTFS/etc/skel/Desktop/Install-MacroMag.desktop"
+[Desktop Entry]
+Type=Application
+Name=Install MacroMag OS
+Comment=Install MacroMag OS permanently to disk
+Exec=/usr/local/bin/macromag-installer
+Icon=system-software-install
+Terminal=false
+EOD
+chmod +x "$ROOTFS/etc/skel/Desktop/Install-MacroMag.desktop"
+
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 chown -R 101:101 "$ROOTFS/var/lib/lightdm"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
@@ -121,7 +237,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-    linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 rootflags=size=2500M rw
+    linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 rootflags=size=3500M rw
     initrd /boot/initramfs.img
 }
 GRUBEOF

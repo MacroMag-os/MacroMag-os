@@ -13,19 +13,20 @@ fn main() {
     let _ = Command::new("/sbin/udevadm").arg("settle").status();
     let _ = fs::create_dir_all("/run/dbus");
     let _ = Command::new("/usr/bin/dbus-daemon").args(["--system", "--fork"]).status();
+    let _ = Command::new("/usr/sbin/NetworkManager").spawn();
 
     // Tworzymy graficzny kreator pierwszego konta (OOBE) dla sesji Xfce
     let oobe_script = r#"#!/bin/sh
 if [ ! -f /etc/macromag_setup_done ] && [ "$(id -u)" = "1000" ]; then
-    U=$(zenity --entry --title="Witaj w MacroMag OS" --text="Podaj nazwe nowego uzytkownika (np. adrian):" --entry-text="adrian")
+    U=$(zenity --entry --title="Welcome to MacroMag OS" --text="Enter your new username (e.g. adrian):" --entry-text="adrian")
     [ -z "$U" ] && U="adrian"
-    P=$(zenity --password --title="Ustaw haslo dla $U")
+    P=$(zenity --password --title="Set password for $U")
     [ -z "$P" ] && P="1234"
     sudo /usr/sbin/usermod -l "$U" -d "/home/$U" -m macromag 2>/dev/null || true
     echo "$U:$P" | sudo /usr/sbin/chpasswd
     echo "root:$P" | sudo /usr/sbin/chpasswd
     sudo touch /etc/macromag_setup_done
-    zenity --info --title="Gotowe!" --text="Konto $U zostalo utworzone. Milej pracy w MacroMag OS!"
+    zenity --info --title="Setup Complete!" --text="Account $U created! Welcome to MacroMag OS."
 fi
 "#;
     let _ = fs::create_dir_all("/usr/local/bin");
