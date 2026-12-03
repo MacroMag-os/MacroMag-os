@@ -24,9 +24,9 @@ rm -f /tmp/alpine.tar.gz
 
 echo "=== [3/8] Instalacja statycznego curl (HTTPS) i certyfikatow SSL dla MUR ==="
 mkdir -p "$ROOTFS/etc/ssl/certs" "$ROOTFS/usr/bin"
-wget -q "${PROTO_S}//curl.se/ca/cacert.pem" -O "$ROOTFS/etc/ssl/certs/ca-certificates.crt"
-wget -q "${PROTO_S}//://github.com" -O "$ROOTFS/usr/bin/curl"
-chmod +x "$ROOTFS/usr/bin/curl"
+# curl via apk
+# static curl via apk
+
 
 echo "=== [4/8] Wypakowanie modulow jadra Linux LTS (ZACHOWUJEMY GPU I SOUND!) ==="
 mkdir -p "$ROOTFS/lib"
@@ -46,7 +46,7 @@ grep -q "community" "$ROOTFS/etc/apk/repositories" || echo "${COMM_URL}" >> "$RO
 chroot "$ROOTFS" /sbin/apk update
 chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
-    eudev dbus dbus-x11 elogind polkit-elogind libinput mesa-dri-gallium mesa-egl mesa-gl \
+    curl ca-certificates eudev dbus dbus-x11 elogind polkit-elogind libinput mesa-dri-gallium mesa-egl mesa-gl \
     xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware \
     xf86-video-nouveau xf86-video-amdgpu xf86-video-ati \
     xf86-input-libinput xf86-input-evdev xinit kmod \
