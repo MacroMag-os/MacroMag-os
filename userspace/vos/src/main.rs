@@ -85,6 +85,9 @@ fn init_system_environment() {
     // 2. Montujemy wirtualne systemy plikow jadra (w tym /dev/pts dla SSH i terminali)
     mount_kernel_fs("devtmpfs", "/dev", "devtmpfs");
     attach_console();
+    if std::path::Path::new("/bin/splash").exists() {
+        let _ = Command::new("/bin/splash").spawn();
+    }
     mount_kernel_fs("devpts", "/dev/pts", "devpts");
     mount_kernel_fs("proc", "/proc", "proc");
     mount_kernel_fs("sysfs", "/sys", "sysfs");
@@ -122,7 +125,7 @@ fn init_system_environment() {
                 if let Ok(alias) = fs::read_to_string(dev.path().join("modalias")) {
                     let alias = alias.trim();
                     if !alias.is_empty() {
-                        let _ = Command::new("/sbin/modprobe").arg(alias).status();
+                        let _ = Command::new("/sbin/modprobe").args(["-q", alias]).stderr(Stdio::null()).status();
                     }
                 }
             }
@@ -156,6 +159,13 @@ fn main() {
         init_system_environment();
     }
     let args: Vec<String> = std::env::args().collect();
+    if is_pid1 && std::path::Path::new("/bin/vos-login").exists() {
+        let _ = std::process::Command::new("/bin/vos-login").spawn();
+        loop {
+            reap_zombie_processes();
+            std::thread::sleep(std::time::Duration::from_millis(250));
+        }
+    }
     if !args.iter().any(|a| a == "--shell") && std::path::Path::new("/bin/vos-login").exists() {
         use std::os::unix::process::CommandExt;
         let _ = std::process::Command::new("/bin/vos-login").exec();

@@ -25,7 +25,7 @@ rm -f /tmp/alpine.tar.gz
 echo "=== [3/8] Instalacja statycznego curl (HTTPS) i certyfikatow SSL dla MUR ==="
 mkdir -p "$ROOTFS/etc/ssl/certs" "$ROOTFS/usr/bin"
 wget -q "${PROTO_S}//curl.se/ca/cacert.pem" -O "$ROOTFS/etc/ssl/certs/ca-certificates.crt"
-wget -q "${PROTO_S}//github.com/moparisthebest/static-curl/releases/latest/download/curl-amd64" -O "$ROOTFS/usr/bin/curl"
+wget -q "${PROTO_S}//://github.com" -O "$ROOTFS/usr/bin/curl"
 chmod +x "$ROOTFS/usr/bin/curl"
 
 echo "=== [4/8] Wypakowanie modulow jadra Linux LTS (ZACHOWUJEMY GPU I SOUND!) ==="
@@ -111,91 +111,44 @@ cat << 'EOX' > "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-
     </property>
     <property name="panel-2" type="empty">
       <property name="position" type="string" value="p=10;x=512;y=740"/>
-      <property name="length" type="uint" value="1"/>
-      <property name="position-locked" type="bool" value="true"/>
-      <property name="size" type="uint" value="48"/>
-      <property name="autohide-behavior" type="uint" value="1"/>
-      <property name="plugin-ids" type="array">
-        <value type="int" value="10"/>
-        <value type="int" value="11"/>
-        <value type="int" value="12"/>
-        <value type="int" value="13"/>
-        <value type="int" value="14"/>
-        <value type="int" value="15"/>
-      </property>
-    </property>
-  </property>
-  <property name="plugins" type="empty">
-    <property name="plugin-1" type="string" value="applicationsmenu">
-      <property name="button-title" type="string" value="MacroMag"/>
-    </property>
-    <property name="plugin-2" type="string" value="windowmenu"/>
-    <property name="plugin-3" type="string" value="separator">
-      <property name="expand" type="bool" value="true"/>
-      <property name="style" type="uint" value="0"/>
-    </property>
-    <property name="plugin-4" type="string" value="systray"/>
-    <property name="plugin-5" type="string" value="pulseaudio"/>
-    <property name="plugin-6" type="string" value="clock"/>
-    <property name="plugin-10" type="string" value="launcher">
-      <property name="items" type="array"><value type="string" value="xfdashboard.desktop"/></property>
-    </property>
-    <property name="plugin-11" type="string" value="launcher">
-      <property name="items" type="array"><value type="string" value="xfce4-terminal.desktop"/></property>
-    </property>
-    <property name="plugin-12" type="string" value="launcher">
-      <property name="items" type="array"><value type="string" value="chromium.desktop"/></property>
-    </property>
-    <property name="plugin-13" type="string" value="launcher">
-      <property name="items" type="array"><value type="string" value="thunar.desktop"/></property>
-    </property>
-    <property name="plugin-14" type="string" value="launcher">
-      <property name="items" type="array"><value type="string" value="gimp.desktop"/></property>
-    </property>
-    <property name="plugin-15" type="string" value="launcher">
-      <property name="items" type="array"><value type="string" value="xfce-settings-manager.desktop"/></property>
-    </property>
-  </property>
-</channel>
+Używaj kodu z rozwagą.
 EOX
-
 cat << 'EOI' > "$ROOTFS/usr/local/bin/macromag-installer"
 #!/bin/sh
 DISK=$(zenity --entry --title="MacroMag OS Installer" --text="Enter target disk device (e.g. /dev/sda or /dev/nvme0n1):" --entry-text="/dev/sda")
 [ -z "$DISK" ] && exit 0
 zenity --question --title="Confirm Disk Wipe" --text="WARNING: All data on $DISK will be erased and MacroMag OS will be installed permanently. Continue?" || exit 0
 (
-  echo "10"; echo "# Partitioning $DISK..."
-  if [ -d /sys/firmware/efi ]; then
-    sudo parted -s "$DISK" mklabel gpt mkpart ESP fat32 1MiB 301MiB set 1 esp on mkpart primary ext4 301MiB 100%
-    EFI_PART="${DISK}1"; ROOT_PART="${DISK}2"
-    [ -b "${DISK}p1" ] && EFI_PART="${DISK}p1" && ROOT_PART="${DISK}p2"
-    sudo mkfs.fat -F32 "$EFI_PART"
-    sudo mkfs.ext4 -F "$ROOT_PART"
-    sudo mkdir -p /mnt/target && sudo mount "$ROOT_PART" /mnt/target
-    sudo mkdir -p /mnt/target/boot/efi && sudo mount "$EFI_PART" /mnt/target/boot/efi
-  else
-    sudo parted -s "$DISK" mklabel msdos mkpart primary ext4 1MiB 100% set 1 boot on
-    ROOT_PART="${DISK}1"; [ -b "${DISK}p1" ] && ROOT_PART="${DISK}p1"
-    sudo mkfs.ext4 -F "$ROOT_PART"
-    sudo mkdir -p /mnt/target && sudo mount "$ROOT_PART" /mnt/target
-  fi
-  echo "50"; echo "# Copying MacroMag OS system files..."
-  sudo cp -ax /bin /etc /home /lib /opt /root /sbin /usr /var /mnt/target/
-  sudo mkdir -p /mnt/target/dev /mnt/target/proc /mnt/target/sys /mnt/target/run /mnt/target/tmp /mnt/target/boot
-  sudo cp -a /boot/* /mnt/target/boot/ 2>/dev/null || true
-  echo "85"; echo "# Installing GRUB bootloader..."
-  if [ -d /sys/firmware/efi ]; then
-    sudo grub-install --target=x86_64-efi --efi-directory=/mnt/target/boot/efi --boot-directory=/mnt/target/boot --removable
-  else
-    sudo grub-install --target=i386-pc --boot-directory=/mnt/target/boot "$DISK"
-  fi
-  echo "100"; echo "# Done!"
+echo "10"; echo "# Partitioning $DISK..."
+if [ -d /sys/firmware/efi ]; then
+sudo parted -s "$DISK" mklabel gpt mkpart ESP fat32 1MiB 301MiB set 1 esp on mkpart primary ext4 301MiB 100%
+EFI_PART="${DISK}1"; ROOT_PART="${DISK}2"
+[ -b "${DISK}p1" ] && EFI_PART="${DISK}p1" && ROOT_PART="${DISK}p2"
+sudo mkfs.fat -F32 "$EFI_PART"
+sudo mkfs.ext4 -F "$ROOT_PART"
+sudo mkdir -p /mnt/target && sudo mount "$ROOT_PART" /mnt/target
+sudo mkdir -p /mnt/target/boot/efi && sudo mount "$EFI_PART" /mnt/target/boot/efi
+else
+sudo parted -s "$DISK" mklabel msdos mkpart primary ext4 1MiB 100% set 1 boot on
+ROOT_PART="${DISK}1"; [ -b "${DISK}p1" ] && ROOT_PART="${DISK}p1"
+sudo mkfs.ext4 -F "$ROOT_PART"
+sudo mkdir -p /mnt/target && sudo mount "$ROOT_PART" /mnt/target
+fi
+echo "50"; echo "# Copying MacroMag OS system files..."
+sudo cp -ax /bin /etc /home /lib /opt /root /sbin /usr /var /mnt/target/
+sudo mkdir -p /mnt/target/dev /mnt/target/proc /mnt/target/sys /mnt/target/run /mnt/target/tmp /mnt/target/boot
+sudo cp -a /boot/* /mnt/target/boot/ 2>/dev/null || true
+echo "85"; echo "# Installing GRUB bootloader..."
+if [ -d /sys/firmware/efi ]; then
+sudo grub-install --target=x86_64-efi --efi-directory=/mnt/target/boot/efi --boot-directory=/mnt/target/boot --removable
+else
+sudo grub-install --target=i386-pc --boot-directory=/mnt/target/boot "$DISK"
+fi
+echo "100"; echo "# Done!"
 ) | zenity --progress --title="Installing MacroMag OS" --auto-close
 zenity --info --title="Installation Complete" --text="MacroMag OS has been installed to $DISK! You can now reboot and remove the ISO."
 EOI
 chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
-
 cat << 'EOD' > "$ROOTFS/etc/skel/Desktop/Install-MacroMag.desktop"
 [Desktop Entry]
 Type=Application
@@ -206,21 +159,17 @@ Icon=system-software-install
 Terminal=false
 EOD
 chmod +x "$ROOTFS/etc/skel/Desktop/Install-MacroMag.desktop"
-
 cat << 'EOL' > "$ROOTFS/etc/lightdm/lightdm.conf"
 [LightDM]
 run-directory=/run/lightdm
-
 [Seat:*]
 greeter-session=lightdm-gtk-greeter
 user-session=xfce
 session-wrapper=/etc/lightdm/Xsession
 EOL
-
 cat << 'EOXS' > "$ROOTFS/etc/lightdm/Xsession"
 #!/bin/sh
 [ -f /etc/profile ] && . /etc/profile
-Używaj kodu z rozwagą.
 [ -f "$HOME/.profile" ] && . "$HOME/.profile"
 exec dbus-launch --exit-with-session startxfce4
 EOXS
@@ -317,4 +266,3 @@ initrd /boot/initramfs.img
 }
 GRUBEOF
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
-
