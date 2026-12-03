@@ -504,6 +504,130 @@ for svc in networkmanager bluetooth lightdm; do
     [ -f "$ROOTFS/etc/init.d/$svc" ] && ln -sf "/etc/init.d/$svc" "$ROOTFS/etc/runlevels/default/$svc"
 done
 
+
+mkdir -p "$ROOTFS/usr/share/pixmaps" "$ROOTFS/usr/share/backgrounds/macromag" "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
+
+SRC_LOGO=$(find . -maxdepth 2 -iname "logo.*" -o -iname "mm.*" | grep -E "\.(png|jpg|jpeg|webp|svg)$" | head -n 1)
+if [ -n "$SRC_LOGO" ]; then
+    convert "$SRC_LOGO" -resize 128x128 "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
+    convert -size 1920x1080 xc:"#07090e" \( "$SRC_LOGO" -resize 280x280 \) -gravity center -geometry +0-40 -composite "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+    convert -size 1024x768 xc:"#07090e" \( "$SRC_LOGO" -resize 220x220 \) -gravity center -composite "$ISO_DIR/boot/grub/splash.png"
+else
+    convert -size 128x128 xc:black -fill white -gravity center -pointsize 54 -annotate 0 "MM" "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
+    convert -size 1920x1080 xc:"#07090e" -fill white -gravity center -pointsize 120 -annotate 0 "MM" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+    cp "$ROOTFS/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png"
+fi
+
+cat << 'EOXS' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="Adwaita-dark"/>
+    <property name="IconThemeName" type="string" value="Papirus-Dark"/>
+  </property>
+  <property name="Gtk" type="empty">
+    <property name="FontName" type="string" value="DejaVu Sans 10"/>
+  </property>
+</channel>
+EOXS
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+
+cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <value type="int" value="2"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="32"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.06"/>
+        <value type="double" value="0.08"/>
+        <value type="double" value="0.12"/>
+        <value type="double" value="0.95"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="2"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="5"/>
+        <value type="int" value="6"/>
+        <value type="int" value="7"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=10;x=512;y=740"/>
+      <property name="length" type="uint" value="1"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="52"/>
+      <property name="autohide-behavior" type="uint" value="0"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.08"/>
+        <value type="double" value="0.10"/>
+        <value type="double" value="0.15"/>
+        <value type="double" value="0.90"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="10"/>
+        <value type="int" value="11"/>
+        <value type="int" value="12"/>
+        <value type="int" value="13"/>
+        <value type="int" value="14"/>
+        <value type="int" value="15"/>
+        <value type="int" value="16"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="applicationsmenu">
+      <property name="button-title" type="string" value=" MacroMag"/>
+      <property name="button-icon" type="string" value="/usr/share/pixmaps/macromag-logo.png"/>
+      <property name="show-button-title" type="bool" value="true"/>
+    </property>
+    <property name="plugin-2" type="string" value="windowmenu"/>
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="systray"/>
+    <property name="plugin-5" type="string" value="statusnotifier"/>
+    <property name="plugin-6" type="string" value="pulseaudio"/>
+    <property name="plugin-7" type="string" value="clock">
+      <property name="digital-format" type="string" value="%a %d %b  %H:%M"/>
+    </property>
+    <property name="plugin-10" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="xfdashboard.desktop"/></property>
+    </property>
+    <property name="plugin-11" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="xfce4-terminal.desktop"/></property>
+    </property>
+    <property name="plugin-12" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="chromium.desktop"/></property>
+    </property>
+    <property name="plugin-13" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="thunar.desktop"/></property>
+    </property>
+    <property name="plugin-14" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="libreoffice-startcenter.desktop"/></property>
+    </property>
+    <property name="plugin-15" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="gimp.desktop"/></property>
+    </property>
+    <property name="plugin-16" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="xfce-settings-manager.desktop"/></property>
+    </property>
+  </property>
+</channel>
+EOXP
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
