@@ -634,23 +634,22 @@ cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/e
 
 USER_MM=$(find . -maxdepth 3 -iname "mm.png" -o -iname "logo.png" | head -n 1)
 if [ -n "$USER_MM" ] && [ -f "$USER_MM" ]; then
-    cp "$USER_MM" "$ROOTFS/tmp/user_mm.png"
-    cat << 'EOPIL' > "$ROOTFS/tmp/mklogo.py"
+    python3 -c "import PIL" 2>/dev/null || sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+    python3 - << 'EOPIL'
 from PIL import Image
-im = Image.open("/tmp/user_mm.png").convert("RGBA")
-im.resize((128, 128), Image.LANCZOS).save("/usr/share/pixmaps/macromag-logo.png")
+import glob
+src = glob.glob("**/mm.png", recursive=True) + glob.glob("**/logo.png", recursive=True)
+im = Image.open(src[0]).convert("RGBA")
+im.resize((128, 128), Image.LANCZOS).save("build_rootfs/usr/share/pixmaps/macromag-logo.png")
 bg = Image.new("RGB", (1920, 1080), (7, 9, 14))
 lg = im.resize((300, 300), Image.LANCZOS)
 bg.paste(lg, (810, 360), lg)
-bg.save("/usr/share/backgrounds/macromag/default.png")
+bg.save("build_rootfs/usr/share/backgrounds/macromag/default.png")
 gr = Image.new("RGB", (1024, 768), (7, 9, 14))
 glg = im.resize((240, 240), Image.LANCZOS)
 gr.paste(glg, (392, 264), glg)
-gr.save("/tmp/grub_mm.png")
+gr.save("build_iso/boot/grub/splash.png")
 EOPIL
-    chroot "$ROOTFS" python3 /tmp/mklogo.py
-    mv "$ROOTFS/tmp/grub_mm.png" "$ISO_DIR/boot/grub/splash.png"
-    rm -f "$ROOTFS/tmp/user_mm.png" "$ROOTFS/tmp/mklogo.py"
 fi
 
 
