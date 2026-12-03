@@ -507,15 +507,17 @@ done
 
 mkdir -p "$ROOTFS/usr/share/pixmaps" "$ROOTFS/usr/share/backgrounds/macromag" "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
 
-SRC_LOGO=$(find . -maxdepth 2 -iname "logo.*" -o -iname "mm.*" | grep -E "\.(png|jpg|jpeg|webp|svg)$" | head -n 1)
-if [ -n "$SRC_LOGO" ]; then
-    convert "$SRC_LOGO" -resize 128x128 "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
-    convert -size 1920x1080 xc:"#07090e" \( "$SRC_LOGO" -resize 280x280 \) -gravity center -geometry +0-40 -composite "$ROOTFS/usr/share/backgrounds/macromag/default.png"
-    convert -size 1024x768 xc:"#07090e" \( "$SRC_LOGO" -resize 220x220 \) -gravity center -composite "$ISO_DIR/boot/grub/splash.png"
+SRC_LOGO=$(find . -maxdepth 2 -iname "logo*" -o -iname "mm*" | grep -vE "build|target|userspace|kernel|docs|scripts|mm_logo|mm_wallpaper" | head -n 1)
+if [ -n "$SRC_LOGO" ] && [ -f "$SRC_LOGO" ]; then
+    cp "$SRC_LOGO" "$ROOTFS/tmp/src_logo"
+    chroot "$ROOTFS" convert /tmp/src_logo -resize 128x128 /usr/share/pixmaps/macromag-logo.png 2>/dev/null || cp "$SRC_LOGO" "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
+    chroot "$ROOTFS" convert -size 1920x1080 xc:"#07090e" \( /tmp/src_logo -resize 280x280 \) -gravity center -geometry +0-40 -composite /usr/share/backgrounds/macromag/default.png 2>/dev/null || cp "$SRC_LOGO" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+    chroot "$ROOTFS" convert -size 1024x768 xc:"#07090e" \( /tmp/src_logo -resize 220x220 \) -gravity center -composite /tmp/grub_splash.png 2>/dev/null && mv "$ROOTFS/tmp/grub_splash.png" "$ISO_DIR/boot/grub/splash.png" || cp "$ROOTFS/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png"
+    rm -f "$ROOTFS/tmp/src_logo"
 else
-    convert -size 128x128 xc:black -fill white -gravity center -pointsize 54 -annotate 0 "MM" "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
-    convert -size 1920x1080 xc:"#07090e" -fill white -gravity center -pointsize 120 -annotate 0 "MM" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
-    cp "$ROOTFS/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png"
+    chroot "$ROOTFS" convert -size 128x128 xc:black -fill white -gravity center -pointsize 54 -annotate 0 "MM" /usr/share/pixmaps/macromag-logo.png 2>/dev/null || true
+    chroot "$ROOTFS" convert -size 1920x1080 xc:"#07090e" -fill white -gravity center -pointsize 120 -annotate 0 "MM" /usr/share/backgrounds/macromag/default.png 2>/dev/null || true
+    cp "$ROOTFS/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png" 2>/dev/null || true
 fi
 
 cat << 'EOXS' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
