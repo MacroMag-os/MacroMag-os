@@ -71,65 +71,19 @@ sandbox(net: false) -> sys.ps() | where memory > 256MB && status == "running" | 
 
 ## Building & Running
 
-### Build from Source (`x86_64`)
-```bash
-git clone https://github.com/MacroMag-os/MacroMmag-os && cd MacroMag-os
-chmod +x buildiso.sh && ./buildiso.sh
-```
+* **Requirements (`x86_64`):** Requires a 64-bit CPU, 4+ GB RAM for Xfce, and UEFI/Legacy BIOS support.
+* **Build from Source:** Clone the repository and execute `./buildiso.sh`.
+* **Install on Hardware:** Flash `MacroMag-x86_64.iso` from [Releases](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.3.0/MacroMag-Desktop-x86_64.iso) to a USB, boot the live session, and run `sys.install("/dev/sda")`.
+* **Test in QEMU:** Run the live ISO in a virtual machine using QEMU with KVM and 4GB RAM.
+* **Useful Controls & Optional Disk:** Create a virtual disk (`qcow2`) for testing installation and sync packages via `mur sync`.
 
-### ARM64 (`aarch64`)
-- Boot `MacroMag-x86_64.iso` UEFI/BIOS to test queries or run `sys.install("/dev/sda")`.
-- For ARM64, extract `boot/vmlinuz` and `boot/initramfs.img` from `MacroMag-aarch64.iso` and boot via QEMU (`-M virt`, `-cpu cortex-a57`) and set 2 GB of memory. 
-
-## Running MacroMag OS on Android (Termux)
-
-You can boot the `aarch64` build of MacroMag OS directly on Android without root access using QEMU inside Termux.
-
-### 1. Install Dependencies
-
-Open Termux and install the headless ARM64 QEMU emulator along with `p7zip` and `wget`:
-
-```bash
-pkg update -y && pkg install -y qemu-system-aarch64-headless p7zip wget
-mkdir -p ~/macromag && cd ~/macromag
-```
-
-### 2. Download ISO and Extract Boot Files
-
-Fetch the `v0.2.0-arm64` ISO image and extract the Linux kernel (`boot/vmlinuz`) and initial RAM filesystem (`boot/initramfs.img`):
-
-```bash
-wget -O MacroMag-aarch64.iso https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso
-7z x MacroMag-aarch64.iso boot/vmlinuz boot/initramfs.img -y
-```
-
-### 3. Boot in QEMU
-
-Start the virtual machine with serial console output (`ttyAMA0`) and user-mode networking enabled (required for `mur sync`):
-
-```bash
-qemu-system-aarch64 \
-  -M virt \
-  -cpu cortex-a57 \
-  -m 2G \
-  -nographic \
-  -netdev user,id=net0 \
-  -device virtio-net-pci,netdev=net0 \
-  -kernel boot/vmlinuz \
-  -initrd boot/initramfs.img \
-  -append "console=ttyAMA0 rdinit=/init"
-```
-
-### Useful Controls & Optional Disk
-
-- **Exit QEMU:** Press `Ctrl+A`, release both keys, then press `X`.
-- **Test Disk Installation (`sys.install`):** Create a virtual disk image (`qemu-img create -f qcow2 disk.qcow2 2G`) and append `-drive file=disk.qcow2,if=virtio,format=qcow2` to the QEMU command.
-- **Sync Packages** write in terminal `mur sync`
 
 ### Download (.iso) File
 x86-64 Bit & arm64 versions in Github Releases Page
 **Links**
 [X86-64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-x86_64.iso)
+
+[x86-64 with xfce interface](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.3.0/MacroMag-Desktop-x86_64.iso)
 
 [arm64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso) 
 
@@ -197,7 +151,8 @@ If you find this architecture interesting or want to support infrastructure cost
 - [X] **Phase 2: Create MUR (MacroMag User Repository)** — Write The Arch inspired user Repository with tools build in system MacroMag **Rust / C** for deterministic performance.
 - [X] **Phase 3: Minimalist Value Product** — Linux Based system graphic with new "linux-os" for all and enterprise model
 - [X] **Phase 4: Get full working system** — With MUR connect, working commands, VOS. 
-- [ ] **Phase 5: Get working GUI added to system** - Graphical interface and most powerful tools with VOS
+- [X] **Phase 5: Get working GUI added to system** - Graphical interface and most powerful tools with VOS
+- [ ] **Phase 6: Update and promote Xfce Version** - Set live it.
 ---
 
 If you have any questions about a specific file or want to verify a build, feel free to open an Issue or check the source directories!
