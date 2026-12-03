@@ -672,6 +672,47 @@ cat << 'EOCSS' > "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 }
 EOCSS
 
+
+# 1. Naprawa MUR (DNS + katalog /var/cache/mur + /var/lib/mur)
+mkdir -p "$ROOTFS/var/cache/mur" "$ROOTFS/var/lib/mur"
+chmod 777 "$ROOTFS/var/cache/mur" "$ROOTFS/var/lib/mur"
+printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > "$ROOTFS/etc/resolv.conf"
+chmod 644 "$ROOTFS/etc/resolv.conf"
+
+# 2. Tapeta z Twoim logo MM dla monitorVirtual-1 (z myslnikiem!) oraz monitor0
+cat << 'EOXD' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+      <property name="monitorVirtual-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
+EOXD
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+
+# 3. Globalny bialy tekst na pasku Apple (/etc/xdg/gtk-3.0/gtk.css)
+mkdir -p "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/skel/.config/gtk-3.0"
+cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+.xfce4-panel, .xfce4-panel button, .xfce4-panel label, #xfce4-panel-window * {
+    color: #ffffff;
+    font-weight: bold;
+}
+EOCSS
+cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
