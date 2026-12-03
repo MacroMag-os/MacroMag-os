@@ -436,6 +436,30 @@ chown -R 101:101 "$ROOTFS/var/lib/lightdm" "$ROOTFS/var/log/lightdm"
 chown -R 1000:1000 "$ROOTFS/home/macromag" "$ROOTFS/run/user/1000"
 chmod 700 "$ROOTFS/run/user/1000"
 rm -rf "$ROOTFS/var/cache/apk/"* "$ROOTFS/usr/share/man" "$ROOTFS/usr/share/doc" "$ROOTFS/usr/share/gtk-doc"
+
+cat << "EOMI" > "$ROOTFS/sbin/macromag-init"
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+hostname macromag
+ip link set lo up 2>/dev/null || true
+/sbin/udevd --daemon 2>/dev/null || true
+/sbin/udevadm trigger --action=add 2>/dev/null || true
+/sbin/udevadm settle 2>/dev/null || true
+mkdir -p /run/dbus /run/lightdm /run/systemd /var/log/lightdm
+chmod 1777 /tmp
+/usr/bin/dbus-daemon --system --fork 2>/dev/null || true
+/usr/libexec/elogind/elogind --daemon 2>/dev/null || /usr/libexec/elogind --daemon 2>/dev/null || true
+/usr/sbin/NetworkManager 2>/dev/null &
+/usr/sbin/bluetoothd 2>/dev/null &
+sleep 1
+/usr/bin/pkill -x splash 2>/dev/null || true
+while true; do
+    /usr/sbin/lightdm
+    sleep 1
+done
+EOMI
+chmod +x "$ROOTFS/sbin/macromag-init"
+
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
@@ -481,7 +505,7 @@ mount --move /mnt/iso /mnt/newroot/mnt/iso 2>/dev/null || true
 mount --move /proc /mnt/newroot/proc
 mount --move /sys /mnt/newroot/sys
 mount --move /dev /mnt/newroot/dev
-exec switch_root /mnt/newroot /init
+exec switch_root /mnt/newroot /sbin/macromag-init
 EOINIT
 chmod +x "$MINI_INIT/init"
 (cd "$MINI_INIT" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -6 > "$OLDPWD/$ISO_DIR/boot/initramfs.img")
