@@ -46,14 +46,14 @@ grep -q "community" "$ROOTFS/etc/apk/repositories" || echo "${COMM_URL}" >> "$RO
 chroot "$ROOTFS" /sbin/apk update
 chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
-    curl ca-certificates eudev dbus dbus-x11 elogind polkit-elogind libinput mesa-dri-gallium mesa-egl mesa-gl \
+    curl ca-certificates openrc udev-init-scripts eudev dbus dbus-openrc dbus-x11 elogind elogind-openrc polkit-elogind libinput mesa-dri-gallium mesa-egl mesa-gl \
     xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware \
     xf86-video-nouveau xf86-video-amdgpu xf86-video-ati \
     xf86-input-libinput xf86-input-evdev xinit kmod \
     xfce4 xfce4-settings xfce4-screenshooter xfce4-terminal xfce4-power-manager xfce4-pulseaudio-plugin xfdashboard \
-    lightdm lightdm-gtk-greeter zenity shadow bash flatpak \
+    lightdm lightdm-openrc lightdm-gtk-greeter zenity shadow bash flatpak \
     chromium gimp libreoffice mousepad thunar thunar-volman gvfs udisks2 exfatprogs ntfs-3g usbutils \
-    networkmanager network-manager-applet wpa_supplicant bluez blueman wpa_supplicant bluez blueman pipewire wireplumber pavucontrol \
+    networkmanager networkmanager-openrc network-manager-applet wpa_supplicant bluez bluez-openrc blueman wpa_supplicant bluez blueman pipewire wireplumber pavucontrol \
     papirus-icon-theme font-dejavu adwaita-icon-theme \
     parted e2fsprogs dosfstools grub-bios grub-efi efibootmgr dropbear
 
@@ -480,6 +480,30 @@ for svc in dbus elogind networkmanager bluetooth lightdm; do
 done
 sed -i 's|^tty[123]::|#&|' "$ROOTFS/etc/inittab" 2>/dev/null || true
 
+
+cat << 'EOIT' > "$ROOTFS/etc/inittab"
+::sysinit:/sbin/openrc sysinit
+::sysinit:/sbin/openrc boot
+::wait:/sbin/openrc default
+::ctrlaltdel:/sbin/reboot
+::shutdown:/sbin/openrc shutdown
+EOIT
+
+mkdir -p "$ROOTFS/etc/runlevels/sysinit" "$ROOTFS/etc/runlevels/boot" "$ROOTFS/etc/runlevels/default"
+mkdir -p "$ROOTFS/run/lightdm" "$ROOTFS/var/log/lightdm" "$ROOTFS/var/lib/lightdm" "$ROOTFS/run/dbus"
+chown -R 101:101 "$ROOTFS/run/lightdm" "$ROOTFS/var/log/lightdm" "$ROOTFS/var/lib/lightdm"
+chmod 1777 "$ROOTFS/tmp"
+
+for svc in devfs dmesg mdev hwdrivers udev udev-trigger udev-settle; do
+    [ -f "$ROOTFS/etc/init.d/$svc" ] && ln -sf "/etc/init.d/$svc" "$ROOTFS/etc/runlevels/sysinit/$svc"
+done
+for svc in modules sysctl hostname bootmisc syslog dbus elogind; do
+    [ -f "$ROOTFS/etc/init.d/$svc" ] && ln -sf "/etc/init.d/$svc" "$ROOTFS/etc/runlevels/boot/$svc"
+done
+for svc in networkmanager bluetooth lightdm; do
+    [ -f "$ROOTFS/etc/init.d/$svc" ] && ln -sf "/etc/init.d/$svc" "$ROOTFS/etc/runlevels/default/$svc"
+done
+
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
@@ -560,7 +584,7 @@ mount --move /mnt/iso /mnt/newroot/mnt/iso 2>/dev/null || true
 mount --move /proc /mnt/newroot/proc
 mount --move /sys /mnt/newroot/sys
 mount --move /dev /mnt/newroot/dev
-exec switch_root /mnt/newroot /init
+exec switch_root /mnt/newroot /sbin/init
 EOINIT
 chmod +x "$MINI_INIT/init"
 (cd "$MINI_INIT" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -6 > "$OLDPWD/$ISO_DIR/boot/initramfs.img")
