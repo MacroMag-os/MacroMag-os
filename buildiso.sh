@@ -482,9 +482,9 @@ sed -i 's|^tty[123]::|#&|' "$ROOTFS/etc/inittab" 2>/dev/null || true
 
 
 cat << 'EOIT' > "$ROOTFS/etc/inittab"
-::sysinit:/sbin/openrc sysinit
-::sysinit:/sbin/openrc boot
-::wait:/sbin/openrc default
+::sysinit:/sbin/openrc sysinit >/dev/null 2>&1
+::sysinit:/sbin/openrc boot >/dev/null 2>&1
+::wait:/sbin/openrc default >/dev/null 2>&1
 ::ctrlaltdel:/sbin/reboot
 ::shutdown:/sbin/openrc shutdown
 EOIT
@@ -494,7 +494,7 @@ mkdir -p "$ROOTFS/run/lightdm" "$ROOTFS/var/log/lightdm" "$ROOTFS/var/lib/lightd
 chown -R 101:101 "$ROOTFS/run/lightdm" "$ROOTFS/var/log/lightdm" "$ROOTFS/var/lib/lightdm"
 chmod 1777 "$ROOTFS/tmp"
 
-for svc in devfs dmesg mdev hwdrivers udev udev-trigger udev-settle; do
+for svc in devfs dmesg mdev udev udev-trigger udev-settle; do
     [ -f "$ROOTFS/etc/init.d/$svc" ] && ln -sf "/etc/init.d/$svc" "$ROOTFS/etc/runlevels/sysinit/$svc"
 done
 for svc in modules sysctl hostname bootmisc syslog dbus elogind; do
@@ -629,6 +629,36 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
 </channel>
 EOXP
 cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+
+
+USER_MM=$(find . -maxdepth 3 -iname "mm.png" -o -iname "logo.png" | head -n 1)
+if [ -n "$USER_MM" ] && [ -f "$USER_MM" ]; then
+    cp "$USER_MM" "$ROOTFS/tmp/user_mm.png"
+    chroot "$ROOTFS" convert /tmp/user_mm.png -resize 128x128 /usr/share/pixmaps/macromag-logo.png
+    chroot "$ROOTFS" convert -size 1920x1080 xc:"#07090e" \( /tmp/user_mm.png -resize 300x300 \) -gravity center -geometry +0-30 -composite /usr/share/backgrounds/macromag/default.png
+    chroot "$ROOTFS" convert -size 1024x768 xc:"#07090e" \( /tmp/user_mm.png -resize 240x240 \) -gravity center -composite /tmp/grub_mm.png
+    mv "$ROOTFS/tmp/grub_mm.png" "$ISO_DIR/boot/grub/splash.png"
+    rm -f "$ROOTFS/tmp/user_mm.png"
+fi
+
+cat << 'EOPMXML' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-power-manager" version="1.0">
+  <property name="xfce4-power-manager" type="empty">
+    <property name="show-tray-icon" type="int" value="1"/>
+    <property name="show-panel-label" type="int" value="1"/>
+  </property>
+</channel>
+EOPMXML
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml"
+
+mkdir -p "$ROOTFS/etc/skel/.config/gtk-3.0"
+cat << 'EOCSS' > "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+.xfce4-panel, .xfce4-panel button, .xfce4-panel label {
+    color: #ffffff;
+    font-weight: bold;
+}
+EOCSS
 
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
