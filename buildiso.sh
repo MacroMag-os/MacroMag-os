@@ -14,7 +14,7 @@ mkdir -p "$ROOTFS" "$ISO_DIR/boot/grub"
 echo "=== [2/8] Pobieranie bazy musl + dynamicznego linkera (Alpine minirootfs) ==="
 PROTO_S="https:"
 PROTO_H="http:"
-ALPINE_BASE="${PROTO_S}//dl-cdn.alpinelinux.org/alpine/latest-stable"
+ALPINE_BASE="${PROTO_S}//dl-cdn.alpinelinux.org/alpine/v3.20"
 ALPINE_REL="${ALPINE_BASE}/releases/x86_64"
 ROOTFS_TAR=$(wget -qO- "$ALPINE_REL/" | grep -oE 'alpine-minirootfs-[0-9]+\.[0-9]+\.[0-9]+-x86_64\.tar\.gz' | head -n 1)
 echo "Pobieranie: $ROOTFS_TAR"
@@ -40,7 +40,7 @@ echo "=== [5/8] Instalacja szkieletu GUI (Xorg + Mesa + elogind + LightDM + Xfce
 cp /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
 chmod 644 "$ROOTFS/etc/resolv.conf"
 
-COMM_URL="${PROTO_H}//dl-cdn.alpinelinux.org/alpine/latest-stable/community"
+COMM_URL="${PROTO_H}//dl-cdn.alpinelinux.org/alpine/v3.20/community"
 sed -i "s|#.*community|${COMM_URL}|" "$ROOTFS/etc/apk/repositories"
 grep -q "community" "$ROOTFS/etc/apk/repositories" || echo "${COMM_URL}" >> "$ROOTFS/etc/apk/repositories"
 chroot "$ROOTFS" /sbin/apk update
@@ -58,6 +58,31 @@ chroot "$ROOTFS" /sbin/apk add --no-cache \
     parted e2fsprogs dosfstools grub-bios grub-efi efibootmgr dropbear
 
 chroot "$ROOTFS" /sbin/setup-udev -n 2>/dev/null || true
+
+
+mkdir -p "$ROOTFS/etc/X11/xorg.conf.d"
+chmod 1777 "$ROOTFS/tmp"
+
+cat << 'EOXW' > "$ROOTFS/etc/X11/Xwrapper.config"
+allowed_users=anybody
+needs_root_rights=yes
+EOXW
+
+cat << 'EOXF' > "$ROOTFS/etc/X11/xorg.conf.d/10-display.conf"
+Section "Device"
+    Identifier "Card0"
+    Driver "fbdev"
+EndSection
+EOXF
+
+cat << 'EOOS' > "$ROOTFS/etc/os-release"
+NAME="MacroMag OS"
+ID=macromag
+VERSION_ID=1.0
+PRETTY_NAME="MacroMag OS Desktop 1.0 (x86_64)"
+HOME_URL="https://macromag.org"
+EOOS
+echo "MacroMag OS Desktop 1.0 \n \l" > "$ROOTFS/etc/issue"
 
 echo "=== [6/8] Konfiguracja pulpitu w stylu Apple, LightDM, uzytkownikow i instalatora ==="
 mkdir -p "$ROOTFS/etc/skel/.config/xfce4/terminal" \
@@ -261,7 +286,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 rootflags=size=3500M rw
+linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 vga=792 rootflags=size=3500M rw
 initrd /boot/initramfs.img
 }
 GRUBEOF
