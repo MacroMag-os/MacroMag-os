@@ -635,7 +635,7 @@ cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/e
 USER_MM=$(find . -maxdepth 3 -iname "mm.png" -o -iname "logo.png" | head -n 1)
 if [ -n "$USER_MM" ] && [ -f "$USER_MM" ]; then
     cp "$USER_MM" "$ROOTFS/tmp/user_mm.png"
-    chroot "$ROOTFS" python3 -c "
+    cat << 'EOPIL' > "$ROOTFS/tmp/mklogo.py"
 from PIL import Image
 im = Image.open("/tmp/user_mm.png").convert("RGBA")
 im.resize((128, 128), Image.LANCZOS).save("/usr/share/pixmaps/macromag-logo.png")
@@ -647,9 +647,10 @@ gr = Image.new("RGB", (1024, 768), (7, 9, 14))
 glg = im.resize((240, 240), Image.LANCZOS)
 gr.paste(glg, (392, 264), glg)
 gr.save("/tmp/grub_mm.png")
-"
+EOPIL
+    chroot "$ROOTFS" python3 /tmp/mklogo.py
     mv "$ROOTFS/tmp/grub_mm.png" "$ISO_DIR/boot/grub/splash.png"
-    rm -f "$ROOTFS/tmp/user_mm.png"
+    rm -f "$ROOTFS/tmp/user_mm.png" "$ROOTFS/tmp/mklogo.py"
 fi
 
 
