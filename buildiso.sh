@@ -453,8 +453,13 @@ chmod 1777 /tmp
 /usr/sbin/bluetoothd 2>/dev/null &
 sleep 1
 /usr/bin/pkill -x splash 2>/dev/null || true
+LDM=$(command -v lightdm || find /usr -name lightdm -type f 2>/dev/null | head -n 1)
 while true; do
-    /usr/sbin/lightdm
+    if [ -n "$LDM" ]; then
+        "$LDM"
+    else
+        su - macromag -c "startx"
+    fi
     sleep 1
 done
 EOMI
@@ -469,6 +474,41 @@ mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompressio
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
 cp -a "$ROOTFS/bin/busybox" "$MINI_INIT/bin/"
+
+python3 - << 'EOPPM'
+w, h = 640, 480
+img = bytearray(w * h * 3)
+def rect(x0, y0, x1, y1):
+    for y in range(max(0, y0), min(h, y1)):
+        for x in range(max(0, x0), min(w, x1)):
+            idx = (y * w + x) * 3
+            img[idx] = img[idx+1] = img[idx+2] = 255
+def line(x0, y0, x1, y1, th):
+    steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(steps + 1):
+        cx = int(x0 + (x1 - x0) * i / steps)
+        cy = int(y0 + (y1 - y0) * i / steps)
+        rect(cx - th//2, cy - th//2, cx + th//2 + 1, cy + th//2 + 1)
+
+# Male gorne M na srodku ekranu
+ox, oy = 256, 150
+line(51+ox, 54+oy, 51+ox, 22+oy, 7)
+line(51+ox, 22+oy, 64+ox, 42+oy, 7)
+line(64+ox, 42+oy, 77+ox, 22+oy, 7)
+line(77+ox, 22+oy, 77+ox, 54+oy, 7)
+# Duze dolne M
+line(36+ox, 106+oy, 36+ox, 48+oy, 10)
+line(36+ox, 48+oy, 64+ox, 86+oy, 10)
+line(64+ox, 86+oy, 92+ox, 48+oy, 10)
+line(92+ox, 48+oy, 92+ox, 106+oy, 10)
+
+with open("splash_mm.ppm", "wb") as f:
+    f.write(f"P6\n{w} {h}\n255\n".encode())
+    f.write(img)
+EOPPM
+mv splash_mm.ppm "$MINI_INIT/splash.ppm"
+ln -s /bin/busybox "$MINI_INIT/sbin/fbsplash"
+
 cp -a "$ROOTFS/lib/ld-musl-"* "$MINI_INIT/lib/" 2>/dev/null || true
 cp -a "$ROOTFS/lib/modules" "$MINI_INIT/lib/" 2>/dev/null || true
 for cmd in sh mount umount mkdir sleep; do ln -s /bin/busybox "$MINI_INIT/bin/$cmd"; done
