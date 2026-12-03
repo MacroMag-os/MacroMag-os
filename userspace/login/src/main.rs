@@ -14,6 +14,7 @@ fn main() {
     let _ = fs::create_dir_all("/run/dbus");
     let _ = Command::new("/usr/bin/dbus-daemon").args(["--system", "--fork"]).status();
     let _ = Command::new("/usr/sbin/NetworkManager").spawn();
+    let _ = Command::new("/usr/sbin/NetworkManager").spawn();
 
     // Tworzymy graficzny kreator pierwszego konta (OOBE) dla sesji Xfce
     let oobe_script = r#"#!/bin/sh
