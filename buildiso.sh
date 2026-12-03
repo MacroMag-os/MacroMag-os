@@ -37,11 +37,13 @@ echo "=== [5/8] Instalacja szkieletu GUI (Xorg + Mesa + Xfce + D-Bus + udev) ===
 cp /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
 chmod 644 "$ROOTFS/etc/resolv.conf"
 
+sed -i "s|#.*community|http://dl-cdn.alpinelinux.org/alpine/latest-stable/community|" "$ROOTFS/etc/apk/repositories"
+grep -q "community" "$ROOTFS/etc/apk/repositories" || echo "http://dl-cdn.alpinelinux.org/alpine/latest-stable/community" >> "$ROOTFS/etc/apk/repositories"
 chroot "$ROOTFS" /sbin/apk update
 chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
     eudev dbus libinput mesa-dri-gallium mesa-egl mesa-gl \
-    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-input-libinput xinit \
+    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware kmod xf86-input-libinput xinit \
     xfce4 xfce4-terminal lightdm lightdm-gtk-greeter zenity shadow font-dejavu adwaita-icon-theme dropbear
 
 chroot "$ROOTFS" /sbin/setup-udev -n 2>/dev/null || true
