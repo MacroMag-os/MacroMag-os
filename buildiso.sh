@@ -50,10 +50,10 @@ chroot "$ROOTFS" /sbin/apk add --no-cache \
     xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware \
     xf86-video-nouveau xf86-video-amdgpu xf86-video-ati \
     xf86-input-libinput xf86-input-evdev xinit kmod \
-    xfce4 xfce4-terminal xfce4-power-manager xfce4-pulseaudio-plugin xfdashboard \
+    xfce4 xfce4-settings xfce4-screenshooter xfce4-terminal xfce4-power-manager xfce4-pulseaudio-plugin xfdashboard \
     lightdm lightdm-gtk-greeter zenity shadow bash flatpak \
-    chromium gimp abiword gnumeric mousepad thunar thunar-volman gvfs \
-    networkmanager network-manager-applet pipewire wireplumber pavucontrol \
+    chromium gimp libreoffice mousepad thunar thunar-volman gvfs \
+    networkmanager network-manager-applet wpa_supplicant bluez blueman pipewire wireplumber pavucontrol \
     papirus-icon-theme font-dejavu adwaita-icon-theme \
     parted e2fsprogs dosfstools grub-bios grub-efi efibootmgr dropbear
 
@@ -226,6 +226,38 @@ grep -q "^${grp}:" "$ROOTFS/etc/group" && sed -i "s/^${grp}:.*/${grp}:x:$(grep "
 done
 echo "macromag:macromag" | chroot "$ROOTFS" /usr/sbin/chpasswd
 echo "root:macromag" | chroot "$ROOTFS" /usr/sbin/chpasswd
+
+mkdir -p "$ROOTFS/etc/xdg/xfce4/panel" "$ROOTFS/etc/xdg/xfce4/helpers" "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/.config/xfce4"
+sed -i 's|<property name="plugin-6" type="string" value="clock"/>|<property name="plugin-6" type="string" value="clock"><property name="digital-format" type="string" value="%a %d %b  %H:%M"/></property>|' "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+cp "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/xdg/xfce4/panel/default.xml"
+
+cat << 'EOH' > "$ROOTFS/etc/skel/.config/xfce4/helpers.rc"
+WebBrowser=chromium
+FileManager=thunar
+TerminalEmulator=xfce4-terminal
+EOH
+
+cat << 'EONM' > "$ROOTFS/etc/xdg/autostart/nm-applet.desktop"
+[Desktop Entry]
+Type=Application
+Name=Network Manager
+Exec=nm-applet
+EONM
+
+cat << 'EOBT' > "$ROOTFS/etc/xdg/autostart/blueman.desktop"
+[Desktop Entry]
+Type=Application
+Name=Bluetooth Manager
+Exec=blueman-applet
+EOBT
+
+cat << 'EOPM' > "$ROOTFS/etc/xdg/autostart/xfce4-power-manager.desktop"
+[Desktop Entry]
+Type=Application
+Name=Power Manager
+Exec=xfce4-power-manager
+EOPM
+
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/root/" 2>/dev/null || true
 chown -R 101:101 "$ROOTFS/var/lib/lightdm" "$ROOTFS/var/log/lightdm"
