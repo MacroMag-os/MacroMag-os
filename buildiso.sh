@@ -347,7 +347,48 @@ KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 
 echo "=== [8/8] Pakowanie initramfs i generowanie hybrydowego ISO (BIOS + UEFI) ==="
 cp kernel/vmlinuz "$ISO_DIR/boot/vmlinuz"
-(cd "$ROOTFS" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -9 > "../$ISO_DIR/boot/initramfs.img")
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
+MINI_INIT=$(mktemp -d)
+mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
+cp -a "$ROOTFS/bin/busybox" "$MINI_INIT/bin/"
+cp -a "$ROOTFS/lib/ld-musl-"* "$MINI_INIT/lib/" 2>/dev/null || true
+cp -a "$ROOTFS/lib/modules" "$MINI_INIT/lib/" 2>/dev/null || true
+ln -s /bin/busybox "$MINI_INIT/bin/sh"
+ln -s /bin/busybox "$MINI_INIT/bin/mount"
+ln -s /bin/busybox "$MINI_INIT/bin/umount"
+ln -s /bin/busybox "$MINI_INIT/bin/mkdir"
+ln -s /bin/busybox "$MINI_INIT/bin/sleep"
+ln -s /bin/busybox "$MINI_INIT/sbin/switch_root"
+ln -s /bin/busybox "$MINI_INIT/sbin/modprobe"
+cat << 'EOINIT' > "$MINI_INIT/init"
+#!/bin/sh
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+for m in loop squashfs overlay isofs sr_mod cdrom sd_mod ahci nvme virtio_blk virtio_pci; do
+    modprobe "$m" 2>/dev/null || true
+done
+sleep 2
+for dev in /dev/sr0 /dev/sr1 /dev/cdrom /dev/sda /dev/sda1 /dev/sdb1 /dev/vda /dev/nvme0n1p1; do
+    if [ -b "$dev" ] && mount -o ro "$dev" /mnt/iso 2>/dev/null; then
+        if [ -f /mnt/iso/boot/filesystem.squashfs ]; then break; fi
+        umount /mnt/iso 2>/dev/null || true
+    fi
+done
+mount -t squashfs -o loop,ro /mnt/iso/boot/filesystem.squashfs /mnt/ro
+mount -t tmpfs -o size=1500M tmpfs /mnt/rw
+mkdir -p /mnt/rw/upper /mnt/rw/work
+mount -t overlay overlay -o lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt/rw/work /mnt/newroot
+mkdir -p /mnt/newroot/mnt/iso
+mount --move /mnt/iso /mnt/newroot/mnt/iso 2>/dev/null || true
+mount --move /proc /mnt/newroot/proc
+mount --move /sys /mnt/newroot/sys
+mount --move /dev /mnt/newroot/dev
+exec switch_root /mnt/newroot /init
+EOINIT
+chmod +x "$MINI_INIT/init"
+(cd "$MINI_INIT" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -6 > "$OLDPWD/$ISO_DIR/boot/initramfs.img")
+rm -rf "$MINI_INIT"
 
 cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
