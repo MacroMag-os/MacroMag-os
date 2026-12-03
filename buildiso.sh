@@ -372,7 +372,7 @@ FOUND=0
 for i in 1 2 3 4 5 6 7 8 9 10; do
     for bdev in /sys/block/sr* /sys/block/sd* /sys/block/vd* /sys/block/nvme*; do
         [ -e "$bdev" ] || continue
-        name=$(basename "$bdev")
+        name=${bdev##*/}
         for dev in "/dev/$name" "/dev/${name}1" "/dev/${name}2" "/dev/${name}p1"; do
             if [ -b "$dev" ] && mount -o ro "$dev" /mnt/iso 2>/dev/null; then
                 if [ -f /mnt/iso/boot/filesystem.squashfs ]; then
