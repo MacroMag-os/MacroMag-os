@@ -560,7 +560,7 @@ mount --move /mnt/iso /mnt/newroot/mnt/iso 2>/dev/null || true
 mount --move /proc /mnt/newroot/proc
 mount --move /sys /mnt/newroot/sys
 mount --move /dev /mnt/newroot/dev
-exec switch_root /mnt/newroot /sbin/openrc-init
+exec switch_root /mnt/newroot /init
 EOINIT
 chmod +x "$MINI_INIT/init"
 (cd "$MINI_INIT" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -6 > "$OLDPWD/$ISO_DIR/boot/initramfs.img")

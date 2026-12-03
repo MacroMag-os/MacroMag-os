@@ -39,9 +39,9 @@ jobs:
       - name: Package ISO to ZIP
         run: |
           if [ -f MacroMag-Desktop-x86_64.iso ]; then
-            zip -9 MacroMag-Desktop-x86_64-ISO.zip MacroMag-Desktop-x86_64.iso
+            echo "No zip"
           elif [ -f MacroMag-x86_64.iso ]; then
-            zip -9 MacroMag-x86_64-ISO.zip MacroMag-x86_64.iso
+            echo "No zip"
           fi
 
       - name: Upload x86_64 ISO Artifact
