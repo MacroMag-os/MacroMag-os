@@ -47,7 +47,7 @@ chroot "$ROOTFS" /sbin/apk update
 chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
     curl ca-certificates openrc udev-init-scripts eudev dbus dbus-openrc dbus-x11 elogind elogind-openrc polkit-elogind libinput mesa-dri-gallium mesa-egl mesa-gl \
-    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware open-vm-tools open-vm-tools-desktop \
+    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware open-vm-tools open-vm-tools-gtk \
     xf86-video-nouveau xf86-video-amdgpu xf86-video-ati \
     xf86-input-libinput xf86-input-evdev xinit kmod \
     xfce4 xfce4-settings xfce4-screenshooter xfce4-terminal xfce4-power-manager xfce4-pulseaudio-plugin xfdashboard \
