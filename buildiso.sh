@@ -1169,6 +1169,135 @@ mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+
+# === INSTALACJA BRAKUJACYCH IKON PAPIRUS, WHISKER MENU, FASTFETCH, XRANDR ===
+chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd 2>/dev/null || true
+
+# === 1. BOOT SPLASH: GENERUJEMY PRAWIDLOWY PPM P6 1024x768 Z TWOJEGO MM.PNG DO INITRAMFS ===
+python3 - << 'EOBOOT'
+from PIL import Image
+import os
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    im = Image.open(src).convert("RGBA")
+    bg = Image.new("RGB", (1024, 768), (0, 0, 0))
+    lg = im.resize((220, 220), Image.LANCZOS)
+    bg.paste(lg, (402, 274), lg)
+    bg.save("build_iso/boot/splash.ppm")
+EOBOOT
+cp -f "$ISO_DIR/boot/splash.ppm" "$MINI_INIT/splash.ppm" 2>/dev/null || true
+
+# === 2. XORG.CONF DLA VMWARE: ODBLOKOWANIE 1920x1080 FULLSCREEN BEZ CZARNYCH PASOW ===
+mkdir -p "$ROOTFS/etc/X11/xorg.conf.d"
+cat << 'EOXORG' > "$ROOTFS/etc/X11/xorg.conf.d/10-monitor.conf"
+Section "Screen"
+    Identifier "Screen0"
+    SubSection "Display"
+        Depth 24
+        Modes "1920x1080" "1680x1050" "1600x900" "1280x720" "1024x768"
+    EndSubSection
+EndSection
+EOXORG
+
+# === 3. NOWOCZESNY MOTYW OKIEN W STYLU MACOS (KOLOROWE KROPKI ZAMKNIJ/MINIMALIZUJ) ===
+THEME_DIR="$ROOTFS/usr/share/themes/MacroMag-macOS/xfwm4"
+mkdir -p "$THEME_DIR"
+cat << 'EOTHEME' > "$THEME_DIR/themerc"
+active_text_color=#ffffff
+inactive_text_color=#888888
+title_alignment=center
+button_layout=CMH|
+maximized_offset=0
+title_vertical_offset_active=2
+title_vertical_offset_inactive=2
+EOTHEME
+
+python3 - << 'EOBTN'
+from PIL import Image, ImageDraw
+d = "build_rootfs/usr/share/themes/MacroMag-macOS/xfwm4"
+def mk_bar(name, col):
+    im = Image.new("RGB", (24, 28), col)
+    im.save(f"{d}/{name}.xpm")
+for p in ["title-1", "title-2", "title-3", "title-4", "title-5", "top-left", "top-right"]:
+    mk_bar(f"{p}-active", (24, 27, 34))
+    mk_bar(f"{p}-inactive", (18, 20, 26))
+for s in ["left", "right", "bottom", "bottom-left", "bottom-right"]:
+    Image.new("RGB", (2, 2), (24, 27, 34)).save(f"{d}/{s}-active.xpm")
+    Image.new("RGB", (2, 2), (18, 20, 26)).save(f"{d}/{s}-inactive.xpm")
+def mk_btn(name, dot_col):
+    im = Image.new("RGB", (24, 28), (24, 27, 34))
+    dr = ImageDraw.Draw(im)
+    dr.ellipse((5, 7, 19, 21), fill=dot_col)
+    im.save(f"{d}/{name}.xpm")
+for st in ["active", "inactive", "prelight", "pressed"]:
+    mk_btn(f"close-{st}", (255, 95, 86))
+    mk_btn(f"maximize-{st}", (39, 201, 63))
+    mk_btn(f"hide-{st}", (255, 189, 46))
+EOBTN
+
+cat << 'EOXWM' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="use_compositing" type="bool" value="true"/>
+    <property name="theme" type="string" value="MacroMag-macOS"/>
+    <property name="button_layout" type="string" value="CMH|"/>
+    <property name="title_font" type="string" value="Inter Bold 10"/>
+  </property>
+</channel>
+EOXWM
+cp -f "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
+
+# === 4. ODSTEPY NA PASKU APPLE + OSZKLONE MENU + NOWOCZESNA CZCIONKA ===
+mkdir -p "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/skel/.config/gtk-3.0"
+cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+.xfce4-panel, .xfce4-panel button, .xfce4-panel label, #clock-button, #clock-button label {
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow: none;
+}
+.xfce4-panel widget button, #panel-1 button {
+    padding-left: 16px;
+    padding-right: 16px;
+    margin-left: 4px;
+    margin-right: 4px;
+    border-radius: 6px;
+}
+.xfce4-panel widget button:hover, #panel-1 button:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+menu, .menu, .context-menu, GtkMenu, .popup menu, window.popup {
+    background-color: rgba(16, 18, 24, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+}
+menu menuitem, .menu menuitem {
+    color: #ffffff;
+    padding: 6px 14px;
+}
+menu menuitem:hover, .menu menuitem:hover {
+    background-color: rgba(59, 130, 246, 0.8);
+}
+#panel-2 {
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+EOCSS
+cp -f "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+
+# === 5. WHISKER MENU ZAMIAST ZWYKLEGO MENU + TAPETA TAPE.PNG ===
+sed -i 's/"applicationsmenu"/"whiskermenu"/g' "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" 2>/dev/null || true
+
+TAPE_SRC=$(find . -maxdepth 3 -iname "tape.*" | head -n 1)
+if [ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ]; then
+    cp -f "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+fi
+
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
@@ -1283,7 +1412,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 fbcon=nodefer fbcon=nodefer  rootflags=size=3500M rw
+linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 video=1024x768-32 fbcon=map:9 video=1024x768-32 fbcon=map:9 fbcon=nodefer  rootflags=size=3500M rw
 initrd /boot/initramfs.img
 }
 GRUBEOF
