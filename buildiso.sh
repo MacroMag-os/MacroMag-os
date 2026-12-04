@@ -442,6 +442,14 @@ exec dbus-launch --exit-with-session startxfce4
 EOXI
 chmod +x "$ROOTFS/etc/skel/.xinitrc"
 
+mkdir -p "$ROOTFS/etc/skel/.config/gtk-3.0"
+cat << 'EOINI' > "$ROOTFS/etc/skel/.config/gtk-3.0/settings.ini"
+[Settings]
+gtk-theme-name=Adwaita-dark
+gtk-icon-theme-name=Papirus-Dark
+gtk-font-name=Inter 10
+EOINI
+
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/root/" 2>/dev/null || true
 chown -R 101:101 "$ROOTFS/var/lib/lightdm" "$ROOTFS/var/log/lightdm"
@@ -961,6 +969,14 @@ EOCSS
 cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 
 rm -rf "$ROOTFS/home/macromag/.config"
+mkdir -p "$ROOTFS/etc/skel/.config/gtk-3.0"
+cat << 'EOINI' > "$ROOTFS/etc/skel/.config/gtk-3.0/settings.ini"
+[Settings]
+gtk-theme-name=Adwaita-dark
+gtk-icon-theme-name=Papirus-Dark
+gtk-font-name=Inter 10
+EOINI
+
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
@@ -1013,6 +1029,14 @@ cat << 'EOXD2' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop
 </channel>
 EOXD2
 cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+mkdir -p "$ROOTFS/etc/skel/.config/gtk-3.0"
+cat << 'EOINI' > "$ROOTFS/etc/skel/.config/gtk-3.0/settings.ini"
+[Settings]
+gtk-theme-name=Adwaita-dark
+gtk-icon-theme-name=Papirus-Dark
+gtk-font-name=Inter 10
+EOINI
+
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
@@ -1032,11 +1056,19 @@ cat << 'EOVM' > "$ROOTFS/etc/skel/.config/autostart/vmware-autofit.desktop"
 [Desktop Entry]
 Type=Application
 Name=VMware Autofit
-Exec=sh -c "vmware-user-suid-wrapper 2>/dev/null || vmware-user 2>/dev/null || true; sleep 1; xrandr --output Virtual-1 --mode 1920x1080 2>/dev/null || xrandr --output Virtual1 --mode 1920x1080 2>/dev/null || true"
+Exec=sh -c "vmware-user-suid-wrapper 2>/dev/null || vmware-user 2>/dev/null || true; sleep 1; xrandr -s 1920x1080 2>/dev/null || true"
 EOVM
 
 TAPE_SRC=$(find . -maxdepth 3 -iname "tape.*" | head -n 1)
 [ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ] && cp "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+
+mkdir -p "$ROOTFS/etc/skel/.config/gtk-3.0"
+cat << 'EOINI' > "$ROOTFS/etc/skel/.config/gtk-3.0/settings.ini"
+[Settings]
+gtk-theme-name=Adwaita-dark
+gtk-icon-theme-name=Papirus-Dark
+gtk-font-name=Inter 10
+EOINI
 
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 chown -R 1000:1000 "$ROOTFS/home/macromag"
