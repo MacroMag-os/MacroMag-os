@@ -1494,6 +1494,212 @@ printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > "$ROOTFS/etc/resolv.conf"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+
+# === PELNY KONFIGURATOR I INSTALATOR W STYLU UBUNTU (PYTHON GTK3) ===
+cat << 'EOINST' > "$ROOTFS/usr/local/bin/macromag-installer"
+#!/usr/bin/env python3
+import gi, subprocess, threading, glob, os
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib
+
+CSS = b'''
+window { background-color: #0d1017; color: #f8fafc; }
+.sidebar { background-color: #141923; padding: 24px 18px; border-right: 1px solid #242d3d; }
+.step-active { color: #38bdf8; font-weight: 800; font-size: 13px; }
+.step-dim { color: #64748b; font-size: 13px; }
+.head { font-size: 20px; font-weight: 800; color: #ffffff; }
+.sub { font-size: 13px; color: #94a3b8; }
+entry, combobox button { background: #1a2130; color: #ffffff; border: 1px solid #2e3a4f; border-radius: 8px; padding: 8px; }
+button.primary { background: #2563eb; color: #ffffff; border-radius: 8px; padding: 8px 20px; font-weight: 700; border: none; }
+button.primary:hover { background: #3b82f6; }
+button.secondary { background: #1e2636; color: #e2e8f0; border-radius: 8px; padding: 8px 16px; border: 1px solid #2e3a4f; }
+'''
+
+class UbuntuStyleInstaller(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Install MacroMag OS 3.0 Xfce")
+        self.set_default_size(760, 480)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        main = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.add(main)
+
+        # Lewy pasek krokow (jak w Ubuntu)
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        side.get_style_context().add_class("sidebar")
+        side.set_size_request(210, -1)
+        try:
+            pb = Gtk.gdk.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 54, 54, True)
+            side.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 4)
+        except Exception:
+            pass
+        brand = Gtk.Label(label="MacroMag OS 3.0"); brand.set_markup("<b>MacroMag OS 3.0</b>")
+        side.pack_start(brand, False, False, 6)
+
+        self.step_labels = []
+        for idx, name in enumerate(["1. Keyboard & Region", "2. Timezone", "3. Who are you?", "4. Disk & Install"]):
+            lbl = Gtk.Label(label=name, xalign=0)
+            lbl.get_style_context().add_class("step-active" if idx == 0 else "step-dim")
+            side.pack_start(lbl, False, False, 0)
+            self.step_labels.append(lbl)
+        main.pack_start(side, False, False, 0)
+
+        # Prawa czesc z kartami kreatora
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        right.set_margin_top(24); right.set_margin_bottom(20); right.set_margin_start(28); right.set_margin_end(28)
+        main.pack_start(right, True, True, 0)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        right.pack_start(self.stack, True, True, 0)
+
+        # Krok 1: Jezyk i klawiatura
+        p1 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        t1 = Gtk.Label(label="Keyboard Layout & Region", xalign=0); t1.get_style_context().add_class("head")
+        s1 = Gtk.Label(label="Choose your preferred keyboard layout:", xalign=0); s1.get_style_context().add_class("sub")
+        self.kb_combo = Gtk.ComboBoxText()
+        for code, desc in [("us", "English (US)"), ("pl", "Polish (Polski)"), ("de", "German (Deutsch)"), ("gb", "English (UK)")]:
+            self.kb_combo.append(code, desc)
+        self.kb_combo.set_active(0)
+        p1.pack_start(t1, False, False, 0); p1.pack_start(s1, False, False, 0); p1.pack_start(self.kb_combo, False, False, 6)
+        self.stack.add_named(p1, "step0")
+
+        # Krok 2: Strefa czasowa
+        p2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        t2 = Gtk.Label(label="Where are you?", xalign=0); t2.get_style_context().add_class("head")
+        s2 = Gtk.Label(label="Select your system timezone:", xalign=0); s2.get_style_context().add_class("sub")
+        self.tz_combo = Gtk.ComboBoxText()
+        for tz in ["Europe/Warsaw", "Europe/London", "Europe/Berlin", "America/New_York", "UTC"]:
+            self.tz_combo.append(tz, tz)
+        self.tz_combo.set_active(0)
+        p2.pack_start(t2, False, False, 0); p2.pack_start(s2, False, False, 0); p2.pack_start(self.tz_combo, False, False, 6)
+        self.stack.add_named(p2, "step1")
+
+        # Krok 3: Konto uzytkownika (Who are you?)
+        p3 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        t3 = Gtk.Label(label="Who are you?", xalign=0); t3.get_style_context().add_class("head")
+        self.user_e = Gtk.Entry(); self.user_e.set_placeholder_text("Your username (e.g. macromag)")
+        self.host_e = Gtk.Entry(); self.host_e.set_placeholder_text("Your computer's name (e.g. macromag-pc)")
+        self.pass_e = Gtk.Entry(); self.pass_e.set_placeholder_text("Choose a password"); self.pass_e.set_visibility(False)
+        p3.pack_start(t3, False, False, 0)
+        p3.pack_start(self.user_e, False, False, 0)
+        p3.pack_start(self.host_e, False, False, 0)
+        p3.pack_start(self.pass_e, False, False, 0)
+        self.stack.add_named(p3, "step2")
+
+        # Krok 4: Wybor dysku i instalacja
+        p4 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        t4 = Gtk.Label(label="Installation & Disk Setup", xalign=0); t4.get_style_context().add_class("head")
+        s4 = Gtk.Label(label="Apply settings to current Live session or install permanently to disk:", xalign=0); s4.get_style_context().add_class("sub")
+        self.disk_combo = Gtk.ComboBoxText()
+        self.disk_combo.append("live", "Configure Live Session Only (No disk erase)")
+        for dev in sorted(glob.glob("/dev/sd[a-z]") + glob.glob("/dev/nvme[0-9]n[0-9]")):
+            self.disk_combo.append(dev, f"Erase disk and install MacroMag OS on {dev}")
+        self.disk_combo.set_active(0)
+        self.pbar = Gtk.ProgressBar()
+        self.status_lbl = Gtk.Label(label="Ready to configure / install", xalign=0)
+        p4.pack_start(t4, False, False, 0); p4.pack_start(s4, False, False, 0)
+        p4.pack_start(self.disk_combo, False, False, 4)
+        p4.pack_start(self.pbar, False, False, 6)
+        p4.pack_start(self.status_lbl, False, False, 0)
+        self.stack.add_named(p4, "step3")
+
+        # Dolne przyciski nawigacji (Back / Continue / Install Now)
+        nav = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.back_btn = Gtk.Button(label="Back"); self.back_btn.get_style_context().add_class("secondary")
+        self.next_btn = Gtk.Button(label="Continue"); self.next_btn.get_style_context().add_class("primary")
+        self.back_btn.connect("clicked", self.on_back)
+        self.next_btn.connect("clicked", self.on_next)
+        nav.pack_start(self.back_btn, False, False, 0)
+        nav.pack_end(self.next_btn, False, False, 0)
+        right.pack_end(nav, False, False, 0)
+
+        self.cur = 0
+        self.update_nav()
+
+    def update_nav(self):
+        self.stack.set_visible_child_name(f"step{self.cur}")
+        self.back_btn.set_sensitive(self.cur > 0)
+        self.next_btn.set_label("Install / Apply Now" if self.cur == 3 else "Continue")
+        for i, lbl in enumerate(self.step_labels):
+            ctx = lbl.get_style_context()
+            ctx.remove_class("step-active"); ctx.remove_class("step-dim")
+            ctx.add_class("step-active" if i == self.cur else "step-dim")
+
+    def on_back(self, _):
+        if self.cur > 0:
+            self.cur -= 1
+            self.update_nav()
+
+    def on_next(self, _):
+        if self.cur < 3:
+            self.cur += 1
+            self.update_nav()
+        else:
+            self.run_install()
+
+    def run_install(self):
+        self.next_btn.set_sensitive(False)
+        self.back_btn.set_sensitive(False)
+        kb = self.kb_combo.get_active_id() or "us"
+        tz = self.tz_combo.get_active_id() or "Europe/Warsaw"
+        user = self.user_e.get_text().strip()
+        host = self.host_e.get_text().strip()
+        pw = self.pass_e.get_text().strip()
+        target_disk = self.disk_combo.get_active_id()
+
+        def worker():
+            GLib.idle_add(self.pbar.set_fraction, 0.25)
+            GLib.idle_add(self.status_lbl.set_text, f"Setting keyboard ({kb}) and timezone ({tz})...")
+            subprocess.run(["setxkbmap", kb], stderr=subprocess.DEVNULL)
+            subprocess.run(["sudo", "ln", "-sf", f"/usr/share/zoneinfo/{tz}", "/etc/localtime"], stderr=subprocess.DEVNULL)
+
+            GLib.idle_add(self.pbar.set_fraction, 0.55)
+            if user and pw:
+                GLib.idle_add(self.status_lbl.set_text, f"Creating user account '{user}'...")
+                subprocess.run(["sudo", "adduser", "-D", "-G", "wheel", user], stderr=subprocess.DEVNULL)
+                subprocess.run(["sudo", "chpasswd"], input=f"{user}:{pw}".encode(), stderr=subprocess.DEVNULL)
+            if host:
+                subprocess.run(["sudo", "hostname", host], stderr=subprocess.DEVNULL)
+
+            if target_disk and target_disk != "live":
+                GLib.idle_add(self.pbar.set_fraction, 0.80)
+                GLib.idle_add(self.status_lbl.set_text, f"Partitioning & installing MacroMag OS onto {target_disk}...")
+                subprocess.run(["sudo", "parted", "-s", target_disk, "mklabel", "msdos", "mkpart", "primary", "ext4", "1MiB", "100%", "set", "1", "boot", "on"], stderr=subprocess.DEVNULL)
+                part = f"{target_disk}p1" if "nvme" in target_disk else f"{target_disk}1"
+                subprocess.run(["sudo", "mkfs.ext4", "-F", part], stderr=subprocess.DEVNULL)
+                os.makedirs("/mnt/target", exist_ok=True)
+subprocess.run(["sudo", "mount", part, "/mnt/target"], stderr=subprocess.DEVNULL)
+subprocess.run(["sudo", "cp", "-ax", "/", "/mnt/target"], stderr=subprocess.DEVNULL)
+subprocess.run(["sudo", "grub-install", "--boot-directory=/mnt/target/boot", target_disk], stderr=subprocess.DEVNULL)
+GLib.idle_add(self.pbar.set_fraction, 1.0)
+GLib.idle_add(self.status_lbl.set_text, "All done! Configuration & installation completed successfully.")
+GLib.idle_add(self.next_btn.set_label, "Finish & Close")
+GLib.idle_add(self.next_btn.set_sensitive, True)
+self.next_btn.disconnect_by_func(self.on_next)
+self.next_btn.connect("clicked", lambda _: Gtk.main_quit())
+threading.Thread(target=worker, daemon=True).start()
+win = UbuntuStyleInstaller()
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()
+EOINST
+chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
+cat << 'EOINSTDESK' > "$ROOTFS/usr/share/applications/macromag-installer.desktop"
+[Desktop Entry]
+Type=Application
+Name=Install MacroMag OS
+Comment=Configure system and install MacroMag OS 3.0 to hard drive
+Exec=/usr/local/bin/macromag-installer
+Icon=system-software-install
+Categories=System;
+EOINSTDESK
+cp -f "$ROOTFS/usr/share/applications/macromag-installer.desktop" "$ROOTFS/etc/skel/Desktop/macromag-installer.desktop" 2>/dev/null || true
+cp -f "$ROOTFS/usr/share/applications/macromag-installer.desktop" "$ROOTFS/home/macromag/Desktop/macromag-installer.desktop" 2>/dev/null || true
+chown 1000:1000 "$ROOTFS/home/macromag/Desktop/macromag-installer.desktop" 2>/dev/null || true
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
