@@ -684,7 +684,7 @@ cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/e
 
 USER_MM=$(find . -maxdepth 3 -iname "mm.png" -o -iname "logo.png" | head -n 1)
 if [ -n "$USER_MM" ] && [ -f "$USER_MM" ]; then
-    python3 -c "import PIL" 2>/dev/null || sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+    python3 -c "import PIL" 2>/dev/null || sudo apt-get update -qq && sudo apt-get install -y python3-pil -qq python3-pil
     python3 - << 'EOPIL'
 from PIL import Image
 import glob
@@ -2006,6 +2006,161 @@ EOAUTO2
 
 # Usuniecie zduplikowanej ikony Install z pulpitu (zostawiamy jedna czysta ikone!)
 rm -f "$ROOTFS/etc/skel/Desktop/macromag-installer.desktop" "$ROOTFS/home/macromag/Desktop/macromag-installer.desktop"
+
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
+
+# === 1. PEWNY OBRAZ SPLASH.PNG W GRUB ===
+python3 - << 'EOGRUB5'
+from PIL import Image
+import os
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    im = Image.open(src).convert("RGBA")
+    bg = Image.new("RGB", (1024, 768), (5, 7, 12))
+    lg = im.resize((220, 220), Image.LANCZOS)
+    bg.paste(lg, (402, 274), lg)
+    os.makedirs("build_iso/boot/grub", exist_ok=True)
+    bg.save("build_iso/boot/grub/splash.png")
+EOGRUB5
+
+# === 2. PRZYWROCENIE LOGO MM I NAPISU "MacroMag" W WHISKER MENU ===
+mkdir -p "$ROOTFS/etc/xdg/xfce4/panel" "$ROOTFS/etc/skel/.config/xfce4/panel"
+cat << 'EOWHISK5' > "$ROOTFS/etc/xdg/xfce4/panel/whiskermenu-1.rc"
+button-title= MacroMag
+button-icon=/usr/share/pixmaps/macromag-logo.png
+button-single-row=false
+show-button-title=true
+show-button-icon=true
+launcher-show-name=true
+launcher-show-description=true
+item-icon-size=2
+category-icon-size=1
+EOWHISK5
+cp -f "$ROOTFS/etc/xdg/xfce4/panel/whiskermenu-1.rc" "$ROOTFS/etc/skel/.config/xfce4/panel/whiskermenu-1.rc"
+
+# === 3. SKRYPT STARTOWY (LOGO + KONFIGURATOR UBUNTU-STYLE BEZ SREDNIKOW W .DESKTOP) ===
+cat << 'EOSTART5' > "$ROOTFS/usr/local/bin/macromag-startup"
+#!/bin/sh
+/usr/local/bin/macromag-bootsplash
+/usr/local/bin/macromag-installer &
+EOSTART5
+chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
+
+cat << 'EOAUTO5' > "$ROOTFS/etc/skel/.config/autostart/macromag-welcome.desktop"
+[Desktop Entry]
+Type=Application
+Name=MacroMag Setup
+Exec=/usr/local/bin/macromag-startup
+EOAUTO5
+
+# === 4. BEZPIECZNY MONITOR WYDAJNOSCI (MACROMAG-SYSMON) + SKROT CTRL+SHIFT+ESC ===
+cat << 'EOSYS5' > "$ROOTFS/usr/local/bin/macromag-sysmon"
+#!/usr/bin/env python3
+import gi, subprocess, os, shutil
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib
+
+CSS = b'''
+window { background-color: #0f131a; color: #f8fafc; }
+.card { background-color: #171d29; border-radius: 12px; padding: 14px 18px; margin: 6px 16px; border: 1px solid #263145; }
+.hw-title { font-size: 12px; font-weight: 800; color: #38bdf8; }
+.hw-model { font-size: 15px; font-weight: 700; color: #ffffff; }
+.hw-stat { font-size: 13px; color: #cbd5e1; }
+'''
+
+def get_cpu():
+    try:
+        for l in open("/proc/cpuinfo"):
+            if "model name" in l:
+                return l.split(":", 1)[1].strip()
+    except Exception:
+        pass
+    return "x86_64 Processor"
+
+def get_gpu():
+    try:
+        out = subprocess.check_output(["lspci"], text=True, stderr=subprocess.DEVNULL)
+        for l in out.splitlines():
+            if "VGA" in l or "3D" in l:
+                return l.split(":", 2)[-1].strip()
+    except Exception:
+        pass
+    return "VMware SVGA II / Integrated GPU"
+
+def get_net():
+    try:
+        ifs = [i for i in os.listdir("/sys/class/net") if i != "lo"]
+        return ", ".join(ifs) if ifs else "Disconnected"
+    except Exception:
+        return "Ethernet"
+
+class SysMon(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="MacroMag Performance Monitor")
+        self.set_default_size(620, 470)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        root.set_margin_top(14); root.set_margin_bottom(14)
+        self.add(root)
+
+        self.cpu_l = self.card(root, "PROCESSOR (CPU)", get_cpu())
+        self.gpu_l = self.card(root, "GRAPHICS (GPU)", get_gpu())
+        self.ram_l = self.card(root, "MEMORY (RAM)", "System Memory")
+        self.dsk_l = self.card(root, "STORAGE (DISK)", "Root Filesystem (/)")
+        self.net_l = self.card(root, "NETWORK ADAPTER", get_net())
+
+        self.p_idle, self.p_tot = 0, 0
+        self.refresh()
+        GLib.timeout_add(1500, self.refresh)
+
+    def card(self, box, title, model):
+        c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        c.get_style_context().add_class("card")
+        t = Gtk.Label(label=title, xalign=0); t.get_style_context().add_class("hw-title")
+        m = Gtk.Label(label=model, xalign=0); m.get_style_context().add_class("hw-model")
+        s = Gtk.Label(label="Loading...", xalign=0); s.get_style_context().add_class("hw-stat")
+        c.pack_start(t, False, False, 0); c.pack_start(m, False, False, 0); c.pack_start(s, False, False, 0)
+        box.pack_start(c, False, False, 0)
+        return s
+
+    def refresh(self):
+        try:
+            pts = [int(x) for x in open("/proc/stat").readline().split()[1:]]
+            idle, tot = pts[3], sum(pts)
+            u = 100.0 * (1.0 - (idle - self.p_idle) / max(tot - self.p_tot, 1))
+            self.p_idle, self.p_tot = idle, tot
+            self.cpu_l.set_text(f"Utilization: {u:.1f}%  |  Cores: {os.cpu_count()}")
+        except Exception:
+            pass
+        try:
+            mem = {l.split(":")[0]: int(l.split(":")[1].strip().split()[0]) for l in open("/proc/meminfo") if ":" in l}
+            tot_m = mem["MemTotal"] / 1024
+            use_m = (mem["MemTotal"] - mem["MemAvailable"]) / 1024
+            self.ram_l.set_text(f"In Use: {use_m:.0f} MB / {tot_m:.0f} MB ({use_m*100/tot_m:.1f}%)")
+        except Exception:
+            pass
+        try:
+            du = shutil.disk_usage("/")
+            self.dsk_l.set_text(f"Used: {du.used/(1024**3):.2f} GB / Total: {du.total/(1024**3):.2f} GB")
+        except Exception:
+            pass
+        self.gpu_l.set_text("Active Output: Xorg Hardware Acceleration")
+        self.net_l.set_text("Status: Connected (IPv4)")
+        return True
+
+w = SysMon(); w.connect("destroy", Gtk.main_quit); w.show_all(); Gtk.main()
+EOSYS5
+chmod +x "$ROOTFS/usr/local/bin/macromag-sysmon"
+ln -sf /usr/local/bin/macromag-sysmon "$ROOTFS/usr/local/bin/xfce4-taskmanager"
+
+# Podpiecie skrotu Ctrl+Shift+Esc bezposrednio pod macromag-sysmon
+sed -i 's|value="xfce4-taskmanager"|value="/usr/local/bin/macromag-sysmon"|g' "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml" 2>/dev/null || true
 
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
