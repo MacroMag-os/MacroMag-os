@@ -47,14 +47,14 @@ chroot "$ROOTFS" /sbin/apk update
 chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
     curl ca-certificates openrc udev-init-scripts eudev dbus dbus-openrc dbus-x11 elogind elogind-openrc polkit-elogind libinput mesa-dri-gallium mesa-egl mesa-gl \
-    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware \
+    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware open-vm-tools open-vm-tools-desktop \
     xf86-video-nouveau xf86-video-amdgpu xf86-video-ati \
     xf86-input-libinput xf86-input-evdev xinit kmod \
     xfce4 xfce4-settings xfce4-screenshooter xfce4-terminal xfce4-power-manager xfce4-pulseaudio-plugin xfdashboard \
     lightdm lightdm-openrc lightdm-gtk-greeter zenity shadow bash flatpak \
     chromium gimp libreoffice mousepad thunar thunar-volman gvfs udisks2 exfatprogs ntfs-3g usbutils \
     networkmanager networkmanager-openrc network-manager-applet wpa_supplicant bluez bluez-openrc blueman wpa_supplicant bluez blueman pipewire wireplumber pavucontrol \
-    papirus-icon-theme font-dejavu adwaita-icon-theme \
+    papirus-icon-theme font-inter font-jetbrains-mono font-dejavu adwaita-icon-theme \
     parted e2fsprogs dosfstools grub-bios grub-efi efibootmgr dropbear
 
 chroot "$ROOTFS" /sbin/setup-udev -n 2>/dev/null || true
@@ -203,7 +203,7 @@ cat << 'EOG' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 [greeter]
 theme-name=Adwaita-dark
 icon-theme-name=Papirus
-font-name=DejaVu Sans 11
+font-name=Inter 11
 EOG
 echo "exec dbus-launch --exit-with-session startxfce4" > "$ROOTFS/etc/skel/.xinitrc"
 chmod +x "$ROOTFS/etc/skel/.xinitrc"
@@ -307,7 +307,7 @@ cat << 'EOG' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 [greeter]
 theme-name=Adwaita-dark
 icon-theme-name=Papirus
-font-name=DejaVu Sans 11
+font-name=Inter 11
 background=/usr/share/backgrounds/macromag/default.svg
 default-user-image=/usr/share/pixmaps/macromag-logo.svg
 logo=/usr/share/pixmaps/macromag-logo.svg
@@ -500,7 +500,7 @@ done
 for svc in modules sysctl hostname bootmisc syslog dbus elogind; do
     [ -f "$ROOTFS/etc/init.d/$svc" ] && ln -sf "/etc/init.d/$svc" "$ROOTFS/etc/runlevels/boot/$svc"
 done
-for svc in networkmanager bluetooth lightdm; do
+for svc in networkmanager bluetooth open-vm-tools lightdm; do
     [ -f "$ROOTFS/etc/init.d/$svc" ] && ln -sf "/etc/init.d/$svc" "$ROOTFS/etc/runlevels/default/$svc"
 done
 
@@ -528,7 +528,7 @@ cat << 'EOXS' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
     <property name="IconThemeName" type="string" value="Papirus-Dark"/>
   </property>
   <property name="Gtk" type="empty">
-    <property name="FontName" type="string" value="DejaVu Sans 10"/>
+    <property name="FontName" type="string" value="Inter 10"/>
   </property>
 </channel>
 EOXS
@@ -560,7 +560,7 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         <value type="int" value="4"/>
         <value type="int" value="5"/>
         <value type="int" value="6"/>
-        <value type="int" value="7"/>
+        <value type="int" value="7"/><value type="int" value="8"/><value type="int" value="9"/><value type="int" value="17"/>
       </property>
     </property>
     <property name="panel-2" type="empty">
@@ -593,6 +593,18 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
       <property name="button-icon" type="string" value="/usr/share/pixmaps/macromag-logo.png"/>
       <property name="show-button-title" type="bool" value="true"/>
     </property>
+        <property name="plugin-8" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-apps.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-9" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-settings.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-17" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-more.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
     <property name="plugin-2" type="string" value="windowmenu"/>
     <property name="plugin-3" type="string" value="separator">
       <property name="expand" type="bool" value="true"/>
@@ -605,10 +617,10 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
       <property name="digital-format" type="string" value="%a %d %b  %H:%M"/>
     </property>
     <property name="plugin-10" type="string" value="launcher">
-      <property name="items" type="array"><value type="string" value="xfdashboard.desktop"/></property>
+      <property name="items" type="array"><value type="string" value="mm-apps.desktop"/></property>
     </property>
     <property name="plugin-11" type="string" value="launcher">
-      <property name="items" type="array"><value type="string" value="xfce4-terminal.desktop"/></property>
+      <property name="items" type="array"><value type="string" value="vos-terminal.desktop"/></property>
     </property>
     <property name="plugin-12" type="string" value="launcher">
       <property name="items" type="array"><value type="string" value="chromium.desktop"/></property>
@@ -713,6 +725,71 @@ cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
 EOCSS
 cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 
+
+TAPE_SRC=$(find . -maxdepth 3 -iname "tape.png" | head -n 1)
+if [ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ]; then
+    cp "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+fi
+
+cat << 'EOXWM' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="use_compositing" type="bool" value="true"/>
+    <property name="theme" type="string" value="Default-xhdpi"/>
+  </property>
+</channel>
+EOXWM
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
+
+cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+.xfce4-panel {
+    background-color: rgba(0, 0, 0, 0.72);
+    color: #ffffff;
+}
+.xfce4-panel button, .xfce4-panel label, .xfce4-panel menuitem {
+    color: #ffffff;
+    font-weight: 600;
+    text-shadow: none;
+}
+EOCSS
+cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+
+mkdir -p "$ROOTFS/usr/share/applications"
+cat << 'EOTERM' > "$ROOTFS/usr/share/applications/vos-terminal.desktop"
+[Desktop Entry]
+Type=Application
+Name=VOS Terminal
+Comment=MacroMag VOS + MUR Command Line
+Exec=xfce4-terminal
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+EOTERM
+
+cat << 'EOSET' > "$ROOTFS/usr/share/applications/mm-settings.desktop"
+[Desktop Entry]
+Type=Application
+Name=Settings
+Exec=xfce4-settings-manager
+Icon=preferences-system
+EOSET
+
+cat << 'EOAPP' > "$ROOTFS/usr/share/applications/mm-apps.desktop"
+[Desktop Entry]
+Type=Application
+Name=Search & Apps
+Exec=xfce4-appfinder
+Icon=system-search
+EOAPP
+
+cat << 'EOMOR' > "$ROOTFS/usr/share/applications/mm-more.desktop"
+[Desktop Entry]
+Type=Application
+Name=More
+Exec=/usr/local/bin/macromag-about
+Icon=dialog-information
+EOMOR
+
 echo "=== [7/8] Aktualizacja zaleznosci modulow jadra (depmod) ==="
 KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
@@ -722,6 +799,19 @@ mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompressio
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
 cp -a "$ROOTFS/bin/busybox" "$MINI_INIT/bin/"
+
+if [ -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" ]; then
+    python3 - << 'EOBOOT'
+from PIL import Image
+im = Image.open("build_rootfs/usr/share/pixmaps/macromag-logo.png").convert("RGBA")
+bg = Image.new("RGB", (640, 480), (0, 0, 0))
+lg = im.resize((160, 160), Image.LANCZOS)
+bg.paste(lg, (240, 160), lg)
+bg.save("build_iso/boot/splash.ppm")
+EOBOOT
+    cp "$ISO_DIR/boot/splash.ppm" "$MINI_INIT/splash.ppm"
+fi
+
 
 python3 - << 'EOPPM'
 w, h = 640, 480
