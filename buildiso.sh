@@ -871,6 +871,7 @@ rm -rf "$ROOTFS/home/macromag/.config"
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+cp kernel/vmlinuz* "$ISO_DIR/boot/vmlinuz"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
