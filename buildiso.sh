@@ -1233,8 +1233,7 @@ def write_xpm(path, w, h, bg_hex, dot_hex=None):
         lines.append(f"\"{row}\",")
     lines[-1] = lines[-1][:-1] + "};"
     with open(path, "w") as f:
-        f.write("
-".join(lines))
+        f.write(chr(10).join(lines))
 
 for p_name in ["title-1", "title-2", "title-3", "title-4", "title-5", "top-left", "top-right"]:
     write_xpm(f"{d}/{p_name}-active.xpm", 24, 28, "#181b22")
