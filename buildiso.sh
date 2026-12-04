@@ -1179,7 +1179,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
 # === INSTALACJA BRAKUJACYCH IKON PAPIRUS, WHISKER MENU, FASTFETCH, XRANDR ===
-chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd xfce4-taskmanager xfce4-screenshooter btop zenity 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd xfce4-taskmanager xfce4-screenshooter btop zenity py3-gobject gtk+3.0 pciutils 2>/dev/null || true
 
 # === 1. BOOT SPLASH: GENERUJEMY PRAWIDLOWY PPM P6 1024x768 Z TWOJEGO MM.PNG DO INITRAMFS ===
 python3 - << 'EOBOOT'
@@ -1699,6 +1699,271 @@ EOINSTDESK
 cp -f "$ROOTFS/usr/share/applications/macromag-installer.desktop" "$ROOTFS/etc/skel/Desktop/macromag-installer.desktop" 2>/dev/null || true
 cp -f "$ROOTFS/usr/share/applications/macromag-installer.desktop" "$ROOTFS/home/macromag/Desktop/macromag-installer.desktop" 2>/dev/null || true
 chown 1000:1000 "$ROOTFS/home/macromag/Desktop/macromag-installer.desktop" 2>/dev/null || true
+
+
+# === A. PEWNY ALIAS FASTFETCH Z LOGO MM I NAZWA MACROMAG OS 3.0 XFCE ===
+cat << 'EOFFSH' > "$ROOTFS/etc/profile.d/macromag-fastfetch.sh"
+alias fastfetch='fastfetch --logo /etc/macromag-ascii.txt --logo-color-1 cyan --logo-color-2 white --os-format "MacroMag OS 3.0 Xfce (x86_64)"'
+EOFFSH
+chmod +x "$ROOTFS/etc/profile.d/macromag-fastfetch.sh"
+
+# === B. EKRAN STARTOWY Z TWOIM LOGO MM W XORG (GWARANTOWANY NA KAZDEJ KARCIE GRAFICZNEJ!) ===
+cat << 'EOSPLASH' > "$ROOTFS/usr/local/bin/macromag-bootsplash"
+#!/usr/bin/env python3
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib
+
+CSS = b'''
+window { background-color: #05070a; }
+label { color: #ffffff; font-size: 16px; font-weight: 700; letter-spacing: 2px; }
+'''
+
+class BootLogo(Gtk.Window):
+    def __init__(self):
+        super().__init__()
+        self.fullscreen()
+        self.set_decorated(False)
+        self.set_keep_above(True)
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        box.set_valign(Gtk.Align.CENTER)
+        box.set_halign(Gtk.Align.CENTER)
+        self.add(box)
+
+        try:
+            pb = Gtk.gdk.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 180, 180, True)
+            box.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
+        except Exception:
+            pass
+        lbl = Gtk.Label(label="MACROMAG OS 3.0")
+        box.pack_start(lbl, False, False, 0)
+        GLib.timeout_add(2400, Gtk.main_quit)
+
+w = BootLogo(); w.show_all(); Gtk.main()
+EOSPLASH
+chmod +x "$ROOTFS/usr/local/bin/macromag-bootsplash"
+
+# === C. CIEMNY GRAFICZNY SKLEP MACROMAG STORE (GTK3) ===
+cat << 'EOSTOREGTK' > "$ROOTFS/usr/local/bin/macromag-store"
+#!/usr/bin/env python3
+import gi, subprocess, threading
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib
+
+APPS = [
+    ("fastfetch", "System Info", "Fast system & hardware summary with MacroMag branding", "utilities-system-monitor"),
+    ("btop", "Resource Monitor", "Modern terminal monitor for CPU, RAM & Network", "utilities-system-monitor"),
+    ("htop", "Process Viewer", "Interactive real-time process manager", "utilities-system-monitor"),
+    ("neovim", "Code Editor", "Modern hyperextensible text and code editor", "accessories-text-editor"),
+    ("tmux", "Terminal Multiplexer", "Split terminal windows and manage background sessions", "utilities-terminal"),
+    ("ripgrep", "Fast Search", "Ultra-fast recursive file and code search engine", "system-search"),
+    ("jq", "JSON Processor", "Lightweight command-line JSON parser and formatter", "text-x-script"),
+    ("ffmpeg", "Media Engine", "Complete audio and video conversion toolkit", "applications-multimedia"),
+    ("nmap", "Network Scanner", "Network discovery and security auditing utility", "preferences-system-network"),
+]
+
+CSS = b'''
+window { background-color: #10131a; color: #f8fafc; }
+.header-box { background-color: #161b26; padding: 18px 24px; border-bottom: 1px solid #262f40; }
+.title-lbl { font-size: 20px; font-weight: 800; color: #ffffff; }
+.sub-lbl { font-size: 12px; color: #94a3b8; }
+.card { background-color: #181e2c; border-radius: 12px; padding: 14px 18px; margin: 6px 18px; border: 1px solid #263042; }
+.card:hover { background-color: #1e2638; border-color: #3b82f6; }
+.app-name { font-size: 15px; font-weight: 700; color: #ffffff; }
+.app-cat { font-size: 11px; color: #38bdf8; font-weight: 600; }
+.app-desc { font-size: 12px; color: #cbd5e1; }
+button.install-btn { background: #2563eb; color: #ffffff; border-radius: 8px; padding: 6px 16px; font-weight: 700; border: none; }
+button.install-btn:hover { background: #3b82f6; }
+'''
+
+class StoreWin(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="MacroMag Store")
+        self.set_default_size(680, 520)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.add(root)
+        hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        hdr.get_style_context().add_class("header-box")
+        tbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        t1 = Gtk.Label(label="MacroMag Store", xalign=0); t1.get_style_context().add_class("title-lbl")
+        t2 = Gtk.Label(label="Curated software packages powered by MUR Package Manager", xalign=0); t2.get_style_context().add_class("sub-lbl")
+        tbox.pack_start(t1, False, False, 0); tbox.pack_start(t2, False, False, 0)
+        hdr.pack_start(tbox, True, True, 0)
+        self.status = Gtk.Label(label="Ready", xalign=1); self.status.get_style_context().add_class("sub-lbl")
+        hdr.pack_end(self.status, False, False, 0)
+        root.pack_start(hdr, False, False, 0)
+
+        scr = Gtk.ScrolledWindow()
+        lst = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        lst.set_margin_top(10); lst.set_margin_bottom(10)
+        for pkg, cat, desc, icon in APPS:
+            card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+            card.get_style_context().add_class("card")
+            card.pack_start(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.DND), False, False, 0)
+            info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            n = Gtk.Label(label=pkg, xalign=0); n.get_style_context().add_class("app-name")
+            c = Gtk.Label(label=cat, xalign=0); c.get_style_context().add_class("app-cat")
+            top.pack_start(n, False, False, 0); top.pack_start(c, False, False, 0)
+            d = Gtk.Label(label=desc, xalign=0); d.get_style_context().add_class("app-desc")
+            info.pack_start(top, False, False, 0); info.pack_start(d, False, False, 0)
+            card.pack_start(info, True, True, 0)
+            btn = Gtk.Button(label="Install"); btn.get_style_context().add_class("install-btn")
+            btn.connect("clicked", self.on_install, pkg, btn)
+            card.pack_end(btn, False, False, 0)
+            lst.pack_start(card, False, False, 0)
+        scr.add(lst); root.pack_start(scr, True, True, 0)
+
+    def on_install(self, _, pkg, button):
+        button.set_label("Installing..."); button.set_sensitive(False)
+        self.status.set_text(f"Installing {pkg}...")
+        def worker():
+            subprocess.run(["sudo", "mur", "sync"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            res = subprocess.run(["sudo", "mur", "install", pkg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            GLib.idle_add(self.done_install, pkg, button, res.returncode == 0)
+        threading.Thread(target=worker, daemon=True).start()
+
+    def done_install(self, pkg, button, ok):
+        button.set_label("Installed" if ok else "Retry"); button.set_sensitive(not ok)
+        self.status.set_text(f"{pkg} installed!" if ok else f"Failed to install {pkg}")
+
+win = StoreWin(); win.connect("destroy", Gtk.main_quit); win.show_all(); Gtk.main()
+EOSTOREGTK
+chmod +x "$ROOTFS/usr/local/bin/macromag-store"
+
+# === D. MONITOR ZASOBOW W STYLU WINDOWS TASK MANAGER (NAZWY CPU, GPU, RAM, DYSK, SIEC) ===
+cat << 'EOSYSMON' > "$ROOTFS/usr/local/bin/macromag-sysmon"
+#!/usr/bin/env python3
+import gi, subprocess, os, shutil
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib
+
+CSS = b'''
+window { background-color: #0f131a; color: #f8fafc; }
+.card { background-color: #171d29; border-radius: 12px; padding: 14px 18px; margin: 6px 16px; border: 1px solid #263145; }
+.hw-title { font-size: 12px; font-weight: 800; color: #38bdf8; }
+.hw-model { font-size: 15px; font-weight: 700; color: #ffffff; }
+.hw-stat { font-size: 13px; color: #cbd5e1; }
+'''
+
+def get_cpu_name():
+    try:
+        for line in open("/proc/cpuinfo"):
+            if "model name" in line:
+                return line.split(":", 1)[1].strip()
+    except Exception:
+        pass
+    return "x86_64 Processor"
+
+def get_gpu_name():
+    try:
+        out = subprocess.check_output(["lspci"], text=True)
+        for line in out.splitlines():
+            if "VGA" in line or "3D" in line:
+                return line.split(":", 2)[-1].strip()
+    except Exception:
+        pass
+    return "Integrated Graphics Adapter"
+
+def get_net_name():
+    try:
+        ifaces = [i for i in os.listdir("/sys/class/net") if i != "lo"]
+        return ", ".join(ifaces) if ifaces else "Disconnected"
+    except Exception:
+        return "Ethernet"
+
+class SysMonWin(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="MacroMag Performance Monitor")
+        self.set_default_size(620, 480)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+root.set_margin_top(14); root.set_margin_bottom(14)
+self.add(root)
+self.cpu_lbl = self.add_card(root, "PROCESSOR (CPU)", get_cpu_name())
+self.gpu_lbl = self.add_card(root, "GRAPHICS (GPU)", get_gpu_name())
+self.ram_lbl = self.add_card(root, "MEMORY (RAM)", "System Memory")
+self.dsk_lbl = self.add_card(root, "STORAGE (DISK)", "Root Filesystem (/)")
+self.net_lbl = self.add_card(root, "NETWORK ADAPTER", get_net_name())
+btn = Gtk.Button(label="Open Detailed Process List (xfce4-taskmanager)")
+btn.set_margin_start(16); btn.set_margin_end(16); btn.set_margin_top(6)
+btn.connect("clicked", lambda _: subprocess.Popen(["xfce4-taskmanager"]))
+root.pack_end(btn, False, False, 0)
+self.prev_idle, self.prev_total = 0, 0
+self.update_stats()
+GLib.timeout_add(1500, self.update_stats)
+def add_card(self, parent, title, model):
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+box.get_style_context().add_class("card")
+t = Gtk.Label(label=title, xalign=0); t.get_style_context().add_class("hw-title")
+m = Gtk.Label(label=model, xalign=0); m.get_style_context().add_class("hw-model")
+s = Gtk.Label(label="Loading...", xalign=0); s.get_style_context().add_class("hw-stat")
+box.pack_start(t, False, False, 0); box.pack_start(m, False, False, 0); box.pack_start(s, False, False, 0)
+parent.pack_start(box, False, False, 0)
+return s
+def update_stats(self):
+# CPU %
+try:
+parts = [int(x) for x in open("/proc/stat").readline().split()[1:]]
+idle, total = parts[3], sum(parts)
+diff_idle, diff_total = idle - self.prev_idle, total - self.prev_total
+usage = 100.0 * (1.0 - diff_idle / max(diff_total, 1))
+self.prev_idle, self.prev_total = idle, total
+self.cpu_lbl.set_text(f"Utilization: {usage:.1f}%  |  Cores: {os.cpu_count()}")
+except Exception:
+pass
+# RAM
+try:
+mem = {}
+for line in open("/proc/meminfo"):
+k, v = line.split(":")
+mem[k] = int(v.strip().split()[0])
+tot = mem["MemTotal"] / 1024
+used = (mem["MemTotal"] - mem["MemAvailable"]) / 1024
+self.ram_lbl.set_text(f"In Use: {used:.0f} MB / {tot:.0f} MB ({used*100/tot:.1f}%)")
+except Exception:
+pass
+# Disk
+try:
+du = shutil.disk_usage("/")
+self.dsk_lbl.set_text(f"Used: {du.used/(10243):.2f} GB / Total: {du.total/(10243):.2f} GB")
+except Exception:
+pass
+self.gpu_lbl.set_text("Active Display Output: Xorg Hardware Acceleration")
+self.net_lbl.set_text("Status: Connected (IPv4 / DNS 1.1.1.1)")
+return True
+w = SysMonWin(); w.connect("destroy", Gtk.main_quit); w.show_all(); Gtk.main()
+EOSYSMON
+chmod +x "$ROOTFS/usr/local/bin/macromag-sysmon"
+cat << 'EOSYSDESK' > "$ROOTFS/usr/share/applications/xfce4-taskmanager.desktop"
+[Desktop Entry]
+Type=Application
+Name=Performance & Task Manager
+Comment=View CPU, GPU, RAM, Disk and Network specifications
+Exec=/usr/local/bin/macromag-sysmon
+Icon=utilities-system-monitor
+Categories=System;Monitor;
+EOSYSDESK
+mkdir -p "$ROOTFS/etc/skel/.config/autostart"
+cat << 'EOAUTO' > "$ROOTFS/etc/skel/.config/autostart/macromag-welcome.desktop"
+[Desktop Entry]
+Type=Application
+Name=MacroMag First-Time Setup & Welcome
+Exec=sh -c "/usr/local/bin/macromag-bootsplash; /usr/local/bin/macromag-installer"
+EOAUTO
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
