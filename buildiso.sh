@@ -2208,6 +2208,192 @@ cp -a "$ROOTFS/usr/lib/plymouth/"* "$MINI_INIT/usr/lib/plymouth/" 2>/dev/null ||
 cp -a "$PLY_DIR/"* "$MINI_INIT/usr/share/plymouth/themes/macromag/" 2>/dev/null || true
 cp -a "$ROOTFS/etc/plymouth/plymouthd.conf" "$MINI_INIT/etc/plymouth/" 2>/dev/null || true
 
+
+# === PRZYWROCENIE LOGO MM I NAPISU "MacroMag" W XFCE4-PANEL.XML ===
+python3 - << 'EOPANEL6'
+for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
+           "build_rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"]:
+    try:
+        txt = open(xp).read()
+        old = '<property name="plugin-1" type="string" value="whiskermenu"/>'
+        new = '''<property name="plugin-1" type="string" value="whiskermenu">
+      <property name="button-title" type="string" value=" MacroMag"/>
+      <property name="button-icon" type="string" value="/usr/share/pixmaps/macromag-logo.png"/>
+      <property name="show-button-title" type="bool" value="true"/>
+      <property name="show-button-icon" type="bool" value="true"/>
+    </property>'''
+        if old in txt:
+            open(xp, "w").write(txt.replace(old, new))
+    except Exception:
+        pass
+EOPANEL6
+
+# === CZYSTY, NIEZAWODNY KREATOR KONFIGURACJI UBUNTU-STYLE (BEZ BLEDOW SKLADNI) ===
+cat << 'EOINST6' > "$ROOTFS/usr/local/bin/macromag-installer"
+#!/usr/bin/env python3
+import gi, subprocess, threading, glob, os
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
+
+CSS = b'''
+window { background-color: #0d1017; color: #f8fafc; }
+.sidebar { background-color: #141923; padding: 24px 18px; border-right: 1px solid #242d3d; }
+.step-active { color: #38bdf8; font-weight: 800; font-size: 13px; }
+.step-dim { color: #64748b; font-size: 13px; }
+.head { font-size: 20px; font-weight: 800; color: #ffffff; }
+.sub { font-size: 13px; color: #94a3b8; }
+entry, combobox button { background: #1a2130; color: #ffffff; border: 1px solid #2e3a4f; border-radius: 8px; padding: 8px; }
+button.primary { background: #2563eb; color: #ffffff; border-radius: 8px; padding: 8px 20px; font-weight: 700; border: none; }
+button.secondary { background: #1e2636; color: #e2e8f0; border-radius: 8px; padding: 8px 16px; border: 1px solid #2e3a4f; }
+'''
+
+class SetupWizard(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="MacroMag OS 3.0 - Setup & Installer")
+        self.set_default_size(740, 460)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        main = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.add(main)
+
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        side.get_style_context().add_class("sidebar")
+        side.set_size_request(210, -1)
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 54, 54, True)
+            side.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 4)
+        except Exception:
+            pass
+        b = Gtk.Label(); b.set_markup("<b>MacroMag OS 3.0</b>")
+        side.pack_start(b, False, False, 6)
+
+        self.lbls = []
+        for idx, nm in enumerate(["1. Keyboard & Region", "2. Timezone", "3. Who are you?", "4. Disk & Install"]):
+            l = Gtk.Label(label=nm, xalign=0)
+            l.get_style_context().add_class("step-active" if idx == 0 else "step-dim")
+            side.pack_start(l, False, False, 0)
+            self.lbls.append(l)
+        main.pack_start(side, False, False, 0)
+
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        right.set_margin_top(24); right.set_margin_bottom(20); right.set_margin_start(28); right.set_margin_end(28)
+        main.pack_start(right, True, True, 0)
+
+        self.stack = Gtk.Stack()
+        right.pack_start(self.stack, True, True, 0)
+
+        p1 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        t1 = Gtk.Label(label="Keyboard Layout & Region", xalign=0); t1.get_style_context().add_class("head")
+        self.kb = Gtk.ComboBoxText()
+        for c, d in [("us", "English (US)"), ("pl", "Polish (Polski)"), ("de", "German (Deutsch)")]:
+            self.kb.append(c, d)
+        self.kb.set_active(0)
+        p1.pack_start(t1, False, False, 0); p1.pack_start(self.kb, False, False, 6)
+        self.stack.add_named(p1, "s0")
+
+        p2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        t2 = Gtk.Label(label="Select Timezone", xalign=0); t2.get_style_context().add_class("head")
+        self.tz = Gtk.ComboBoxText()
+        for z in ["Europe/Warsaw", "Europe/London", "America/New_York", "UTC"]:
+            self.tz.append(z, z)
+        self.tz.set_active(0)
+        p2.pack_start(t2, False, False, 0); p2.pack_start(self.tz, False, False, 6)
+        self.stack.add_named(p2, "s1")
+
+        p3 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        t3 = Gtk.Label(label="Who are you?", xalign=0); t3.get_style_context().add_class("head")
+        self.ue = Gtk.Entry(); self.ue.set_placeholder_text("Username (e.g. alex)")
+        self.he = Gtk.Entry(); self.he.set_placeholder_text("Computer name (e.g. macromag-pc)")
+        self.pe = Gtk.Entry(); self.pe.set_placeholder_text("Password"); self.pe.set_visibility(False)
+        p3.pack_start(t3, False, False, 0); p3.pack_start(self.ue, False, False, 0); p3.pack_start(self.he, False, False, 0); p3.pack_start(self.pe, False, False, 0)
+        self.stack.add_named(p3, "s2")
+
+        p4 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        t4 = Gtk.Label(label="Installation & Disk Setup", xalign=0); t4.get_style_context().add_class("head")
+        self.dk = Gtk.ComboBoxText()
+        self.dk.append("live", "Configure Live Session Only (Keep current disk)")
+        for dev in sorted(glob.glob("/dev/sd[a-z]") + glob.glob("/dev/nvme[0-9]n[0-9]")):
+            self.dk.append(dev, f"Install MacroMag OS permanently on {dev}")
+        self.dk.set_active(0)
+        self.pb = Gtk.ProgressBar()
+        self.st = Gtk.Label(label="Ready", xalign=0)
+        p4.pack_start(t4, False, False, 0); p4.pack_start(self.dk, False, False, 4); p4.pack_start(self.pb, False, False, 6); p4.pack_start(self.st, False, False, 0)
+        self.stack.add_named(p4, "s3")
+
+        nav = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.b_back = Gtk.Button(label="Back"); self.b_back.get_style_context().add_class("secondary")
+        self.b_next = Gtk.Button(label="Continue"); self.b_next.get_style_context().add_class("primary")
+        self.b_back.connect("clicked", self.go_back)
+        self.b_next.connect("clicked", self.go_next)
+        nav.pack_start(self.b_back, False, False, 0); nav.pack_end(self.b_next, False, False, 0)
+        right.pack_end(nav, False, False, 0)
+
+        self.step = 0
+        self.done = False
+        self.sync_ui()
+
+    def sync_ui(self):
+        self.stack.set_visible_child_name(f"s{self.step}")
+        self.b_back.set_sensitive(self.step > 0 and not self.done)
+        self.b_next.set_label("Close" if self.done else ("Apply / Install" if self.step == 3 else "Continue"))
+        for i, l in enumerate(self.lbls):
+            c = l.get_style_context(); c.remove_class("step-active"); c.remove_class("step-dim")
+            c.add_class("step-active" if i == self.step else "step-dim")
+
+    def go_back(self, _):
+        if self.step > 0:
+            self.step -= 1; self.sync_ui()
+
+    def go_next(self, _):
+        if self.done:
+            Gtk.main_quit()
+        elif self.step < 3:
+            self.step += 1; self.sync_ui()
+        else:
+            self.apply_all()
+
+    def apply_all(self):
+        self.b_next.set_sensitive(False); self.b_back.set_sensitive(False)
+        kb = self.kb.get_active_id() or "us"
+        tz = self.tz.get_active_id() or "Europe/Warsaw"
+        u, h, pw = self.ue.get_text().strip(), self.he.get_text().strip(), self.pe.get_text().strip()
+        dk = self.dk.get_active_id()
+
+        def job():
+            GLib.idle_add(self.pb.set_fraction, 0.3)
+            GLib.idle_add(self.st.set_text, "Applying keyboard and timezone...")
+            subprocess.run(["setxkbmap", kb], stderr=subprocess.DEVNULL)
+subprocess.run(["sudo", "ln", "-sf", f"/usr/share/zoneinfo/{tz}", "/etc/localtime"], stderr=subprocess.DEVNULL)
+GLib.idle_add(self.pb.set_fraction, 0.6)
+if u and pw:
+subprocess.run(["sudo", "adduser", "-D", "-G", "wheel", u], stderr=subprocess.DEVNULL)
+subprocess.run(["sudo", "chpasswd"], input=f"{u}:{pw}".encode(), stderr=subprocess.DEVNULL)
+if h:
+subprocess.run(["sudo", "hostname", h], stderr=subprocess.DEVNULL)
+if dk and dk != "live":
+GLib.idle_add(self.st.set_text, f"Installing onto {dk}...")
+subprocess.run(["sudo", "parted", "-s", dk, "mklabel", "msdos", "mkpart", "primary", "ext4", "1MiB", "100%", "set", "1", "boot", "on"], stderr=subprocess.DEVNULL)
+part = f"{dk}p1" if "nvme" in dk else f"{dk}1"
+subprocess.run(["sudo", "mkfs.ext4", "-F", part], stderr=subprocess.DEVNULL)
+os.makedirs("/mnt/target", exist_ok=True)
+subprocess.run(["sudo", "mount", part, "/mnt/target"], stderr=subprocess.DEVNULL)
+subprocess.run(["sudo", "cp", "-ax", "/", "/mnt/target"], stderr=subprocess.DEVNULL)
+subprocess.run(["sudo", "grub-install", "--boot-directory=/mnt/target/boot", dk], stderr=subprocess.DEVNULL)
+GLib.idle_add(self.pb.set_fraction, 1.0)
+GLib.idle_add(self.st.set_text, "Completed successfully!")
+self.done = True
+GLib.idle_add(self.sync_ui)
+GLib.idle_add(self.b_next.set_sensitive, True)
+threading.Thread(target=job, daemon=True).start()
+w = SetupWizard(); w.connect("destroy", Gtk.main_quit); w.show_all(); Gtk.main()
+EOINST6
+chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
@@ -2316,7 +2502,37 @@ mount --move /dev /mnt/newroot/dev
 exec switch_root /mnt/newroot /sbin/init
 EOINIT
 chmod +x "$MINI_INIT/init"
-(cd "$MINI_INIT" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -6 > "$OLDPWD/$ISO_DIR/boot/initramfs.img")
+(cd "$MINI_INIT" && 
+# === PAKOWANIE PLYMOUTH DO INITRAMFS (PRZED CPIO!) ===
+mkdir -p "$MINI_INIT/lib" "$MINI_INIT/usr/lib/plymouth" "$MINI_INIT/usr/share/plymouth/themes/macromag" "$MINI_INIT/etc/plymouth" "$MINI_INIT/run/plymouth"
+cp -a "$ROOTFS/lib/ld-musl-"* "$MINI_INIT/lib/" 2>/dev/null || true
+cp -a "$ROOTFS/sbin/plymouthd" "$ROOTFS/bin/plymouth" "$MINI_INIT/bin/" 2>/dev/null || true
+cp -a "$ROOTFS/usr/lib/libply"* "$ROOTFS/usr/lib/libdrm"* "$MINI_INIT/usr/lib/" 2>/dev/null || true
+cp -a "$ROOTFS/usr/lib/plymouth/"* "$MINI_INIT/usr/lib/plymouth/" 2>/dev/null || true
+cp -a "$ROOTFS/etc/plymouth/plymouthd.conf" "$MINI_INIT/etc/plymouth/" 2>/dev/null || true
+python3 - << 'EOPLY6'
+from PIL import Image
+import os
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    Image.open(src).convert("RGBA").resize((220, 220), Image.LANCZOS).save("build_mini_init/usr/share/plymouth/themes/macromag/logo.png")
+EOPLY6
+cat << 'EOPLYTH6' > "$MINI_INIT/usr/share/plymouth/themes/macromag/macromag.plymouth"
+[Plymouth Theme]
+Name=MacroMag
+Description=MacroMag OS Boot Splash
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/macromag
+HorizontalAlignment=.5
+VerticalAlignment=.5
+Transition=none
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
+EOPLYTH6
+
+find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -6 > "$OLDPWD/$ISO_DIR/boot/initramfs.img")
 rm -rf "$MINI_INIT"
 cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
