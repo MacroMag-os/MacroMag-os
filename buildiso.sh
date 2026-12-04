@@ -600,7 +600,7 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         <value type="int" value="12"/>
         <value type="int" value="13"/>
         <value type="int" value="14"/>
-        <value type="int" value="15"/>
+        <value type="int" value="15"/><value type="int" value="16"/><value type="int" value="17"/>
         <value type="int" value="16"/>
       </property>
     </property>
@@ -783,13 +783,15 @@ fi
 
 # 2. Tworzymy prawdziwe katalogi launcher-10..15 dla dolnego Docka (bez tego Xfce ukrywa dock!)
 PDIR="$ROOTFS/etc/skel/.config/xfce4/panel"
-mkdir -p "$PDIR/launcher-10" "$PDIR/launcher-11" "$PDIR/launcher-12" "$PDIR/launcher-13" "$PDIR/launcher-14" "$PDIR/launcher-15"
+mkdir -p "$PDIR/launcher-16" "$PDIR/launcher-17" "$PDIR/launcher-10" "$PDIR/launcher-11" "$PDIR/launcher-12" "$PDIR/launcher-13" "$PDIR/launcher-14" "$PDIR/launcher-15"
 cp "$ROOTFS/usr/share/applications/xfce4-appfinder.desktop" "$PDIR/launcher-10/" 2>/dev/null || true
 cp "$ROOTFS/usr/share/applications/vos-terminal.desktop" "$PDIR/launcher-11/" 2>/dev/null || true
 cp "$ROOTFS/usr/share/applications/chromium.desktop" "$PDIR/launcher-12/" 2>/dev/null || true
 cp "$ROOTFS/usr/share/applications/thunar.desktop" "$PDIR/launcher-13/" 2>/dev/null || true
 cp "$ROOTFS/usr/share/applications/libreoffice-startcenter.desktop" "$PDIR/launcher-14/" 2>/dev/null || true
 cp "$ROOTFS/usr/share/applications/xfce-settings-manager.desktop" "$PDIR/launcher-15/" 2>/dev/null || true
+cp "$ROOTFS/usr/share/applications/xfce4-taskmanager.desktop" "$PDIR/launcher-16/" 2>/dev/null || true
+cp "$ROOTFS/usr/share/applications/macromag-store.desktop" "$PDIR/launcher-17/" 2>/dev/null || true
 
 mkdir -p "$PDIR/launcher-20" "$PDIR/launcher-21" "$PDIR/launcher-22" "$PDIR/launcher-23" "$PDIR/launcher-24"
 cat << 'EO1' > "$PDIR/launcher-20/apps.desktop"
@@ -883,7 +885,7 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         <value type="int" value="12"/>
         <value type="int" value="13"/>
         <value type="int" value="14"/>
-        <value type="int" value="15"/>
+        <value type="int" value="15"/><value type="int" value="16"/><value type="int" value="17"/>
       </property>
     </property>
   </property>
@@ -947,6 +949,12 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
     </property>
     <property name="plugin-15" type="string" value="launcher">
       <property name="items" type="array"><value type="string" value="xfce-settings-manager.desktop"/></property>
+    </property>
+    <property name="plugin-16" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="xfce4-taskmanager.desktop"/></property>
+    </property>
+    <property name="plugin-17" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="macromag-store.desktop"/></property>
     </property>
   </property>
 </channel>
