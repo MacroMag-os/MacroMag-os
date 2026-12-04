@@ -1185,7 +1185,28 @@ if os.path.exists(src):
     bg.paste(lg, (402, 274), lg)
     bg.save("build_iso/boot/splash.ppm")
 EOBOOT
+
+# Generujemy surowy zrzut klatki 1024x768 BGRX (fb0.raw) + fbsplash.cfg, zeby logo MM swiecilo przy boocie na 100%!
+python3 - << 'EORAW'
+from PIL import Image
+import os, struct
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    im = Image.open(src).convert("RGBA")
+    bg = Image.new("RGB", (1024, 768), (0, 0, 0))
+    lg = im.resize((240, 240), Image.LANCZOS)
+    bg.paste(lg, (392, 264), lg)
+    bg.save("build_iso/boot/splash.ppm")
+    # Surowy bufor 32-bit BGRA (1024x768x4) do bezposredniego zapisu na /dev/fb0
+    raw = bytearray()
+    for r, g, b in bg.getdata():
+        raw.extend((b, g, r, 0))
+    with open("build_iso/boot/fb0.raw", "wb") as f:
+        f.write(raw)
+EORAW
 cp -f "$ISO_DIR/boot/splash.ppm" "$MINI_INIT/splash.ppm" 2>/dev/null || true
+cp -f "$ISO_DIR/boot/fb0.raw" "$MINI_INIT/fb0.raw" 2>/dev/null || true
+
 
 # === 2. XORG.CONF DLA VMWARE: ODBLOKOWANIE 1920x1080 FULLSCREEN BEZ CZARNYCH PASOW ===
 mkdir -p "$ROOTFS/etc/X11/xorg.conf.d"
@@ -1310,6 +1331,34 @@ mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+
+cat << 'EOWM' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+#whiskermenu-window, #whiskermenu-window box, #whiskermenu-window treeview {
+    background-color: rgba(16, 18, 24, 0.90);
+    color: #ffffff;
+}
+#whiskermenu-window entry {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border-radius: 8px;
+}
+#whiskermenu-window treeview:selected {
+    background-color: rgba(59, 130, 246, 0.85);
+    color: #ffffff;
+}
+EOWM
+cp -f "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+
+mkdir -p "$ROOTFS/etc/NetworkManager/conf.d"
+cat << 'EODNS' > "$ROOTFS/etc/NetworkManager/conf.d/dns.conf"
+[main]
+dns=none
+EODNS
+printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > "$ROOTFS/etc/resolv.conf"
+
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
@@ -1424,7 +1473,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 video=1024x768-32 fbcon=map:9 video=1024x768-32 fbcon=map:9 fbcon=nodefer  rootflags=size=3500M rw
+linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 video=1024x768-24 fbcon=map:9 video=1024x768-24 fbcon=map:9 fbcon=nodefer  rootflags=size=3500M rw
 initrd /boot/initramfs.img
 }
 GRUBEOF
