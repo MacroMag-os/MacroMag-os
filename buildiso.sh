@@ -127,6 +127,11 @@ cat << 'EOX' > "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-
       <property name="size" type="uint" value="28"/>
       <property name="plugin-ids" type="array">
         <value type="int" value="1"/>
+        <value type="int" value="20"/>
+        <value type="int" value="21"/>
+        <value type="int" value="22"/>
+        <value type="int" value="23"/>
+        <value type="int" value="24"/>
         <value type="int" value="2"/>
         <value type="int" value="3"/>
         <value type="int" value="4"/>
@@ -555,6 +560,11 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
       </property>
       <property name="plugin-ids" type="array">
         <value type="int" value="1"/>
+        <value type="int" value="20"/>
+        <value type="int" value="21"/>
+        <value type="int" value="22"/>
+        <value type="int" value="23"/>
+        <value type="int" value="24"/>
         <value type="int" value="2"/>
         <value type="int" value="3"/>
         <value type="int" value="4"/>
@@ -603,6 +613,26 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
     </property>
     <property name="plugin-17" type="string" value="launcher">
       <property name="items" type="array"><value type="string" value="mm-more.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+        <property name="plugin-20" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="apps.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-21" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="term.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-22" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="edit.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-23" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="view.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-24" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="settings.desktop"/></property>
       <property name="show-label" type="bool" value="true"/>
     </property>
     <property name="plugin-2" type="string" value="windowmenu"/>
@@ -656,7 +686,7 @@ im.resize((128, 128), Image.LANCZOS).save("build_rootfs/usr/share/pixmaps/macrom
 bg = Image.new("RGB", (1920, 1080), (7, 9, 14))
 lg = im.resize((300, 300), Image.LANCZOS)
 bg.paste(lg, (810, 360), lg)
-bg.save("build_rootfs/usr/share/backgrounds/macromag/default.png")
+bg.save("$ROOTFS/usr/share/backgrounds/macromag/default.png")
 gr = Image.new("RGB", (1024, 768), (7, 9, 14))
 glg = im.resize((240, 240), Image.LANCZOS)
 gr.paste(glg, (392, 264), glg)
@@ -734,7 +764,7 @@ cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 TAPE_SRC=$(find . -maxdepth 3 -iname "tape.*" | head -n 1)
 if [ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ]; then
     cp "$TAPE_SRC" "$ROOTFS/tmp/raw_tape"
-    python3 -c 'from PIL import Image; Image.open("build_rootfs/tmp/raw_tape").convert("RGB").save("build_rootfs/usr/share/backgrounds/macromag/default.png")' 2>/dev/null || cp "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+    python3 -c 'from PIL import Image; Image.open("$ROOTFS/tmp/raw_tape").convert("RGB").save("$ROOTFS/usr/share/backgrounds/macromag/default.png")' 2>/dev/null || cp "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
     rm -f "$ROOTFS/tmp/raw_tape"
 fi
 
@@ -752,6 +782,44 @@ cp "$ROOTFS/usr/share/applications/chromium.desktop" "$PDIR/launcher-12/" 2>/dev
 cp "$ROOTFS/usr/share/applications/thunar.desktop" "$PDIR/launcher-13/" 2>/dev/null || true
 cp "$ROOTFS/usr/share/applications/libreoffice-startcenter.desktop" "$PDIR/launcher-14/" 2>/dev/null || true
 cp "$ROOTFS/usr/share/applications/xfce-settings-manager.desktop" "$PDIR/launcher-15/" 2>/dev/null || true
+
+mkdir -p "$PDIR/launcher-20" "$PDIR/launcher-21" "$PDIR/launcher-22" "$PDIR/launcher-23" "$PDIR/launcher-24"
+cat << 'EO1' > "$PDIR/launcher-20/apps.desktop"
+[Desktop Entry]
+Type=Application
+Name=Apps
+Exec=xfce4-appfinder
+Icon=view-app-grid-symbolic
+EO1
+cat << 'EO2' > "$PDIR/launcher-21/term.desktop"
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Exec=xfce4-terminal
+Icon=utilities-terminal
+EO2
+cat << 'EO3' > "$PDIR/launcher-22/edit.desktop"
+[Desktop Entry]
+Type=Application
+Name=Edit
+Exec=mousepad
+Icon=accessories-text-editor
+EO3
+cat << 'EO4' > "$PDIR/launcher-23/view.desktop"
+[Desktop Entry]
+Type=Application
+Name=View
+Exec=thunar
+Icon=system-file-manager
+EO4
+cat << 'EO5' > "$PDIR/launcher-24/settings.desktop"
+[Desktop Entry]
+Type=Application
+Name=Settings
+Exec=xfce4-settings-manager
+Icon=preferences-system
+EO5
+
 
 # 3. Natywny pasek Apple u gory (MacroMag + Menu okien + Wi-Fi/BT/Bateria + Glosnosc + Bialy Zegar + User/PowerOff) i Dock na dole
 mkdir -p "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml"
@@ -776,6 +844,11 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
       </property>
       <property name="plugin-ids" type="array">
         <value type="int" value="1"/>
+        <value type="int" value="20"/>
+        <value type="int" value="21"/>
+        <value type="int" value="22"/>
+        <value type="int" value="23"/>
+        <value type="int" value="24"/>
         <value type="int" value="2"/>
         <value type="int" value="3"/>
         <value type="int" value="4"/>
@@ -811,6 +884,26 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
       <property name="button-title" type="string" value=" MacroMag"/>
       <property name="button-icon" type="string" value="/usr/share/pixmaps/macromag-logo.png"/>
       <property name="show-button-title" type="bool" value="true"/>
+    </property>
+        <property name="plugin-20" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="apps.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-21" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="term.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-22" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="edit.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-23" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="view.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-24" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="settings.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
     </property>
     <property name="plugin-2" type="string" value="windowmenu"/>
     <property name="plugin-3" type="string" value="separator">
