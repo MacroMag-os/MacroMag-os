@@ -1179,7 +1179,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
 # === INSTALACJA BRAKUJACYCH IKON PAPIRUS, WHISKER MENU, FASTFETCH, XRANDR ===
-chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd xfce4-taskmanager xfce4-screenshooter btop zenity py3-gobject gtk+3.0 pciutils 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd plymouth xfce4-taskmanager xfce4-screenshooter btop zenity py3-gobject gtk+3.0 pciutils 2>/dev/null || true
 
 # === 1. BOOT SPLASH: GENERUJEMY PRAWIDLOWY PPM P6 1024x768 Z TWOJEGO MM.PNG DO INITRAMFS ===
 python3 - << 'EOBOOT'
@@ -2165,6 +2165,48 @@ sed -i 's|value="xfce4-taskmanager"|value="/usr/local/bin/macromag-sysmon"|g' "$
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
+
+
+# === PRAWDZIWY EKRAN STARTOWY PLYMOUTH (DRM/KMS) Z LOGO MM ===
+PLY_DIR="$ROOTFS/usr/share/plymouth/themes/macromag"
+mkdir -p "$PLY_DIR" "$ROOTFS/etc/plymouth"
+python3 - << 'EOPLY'
+from PIL import Image
+import os
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    Image.open(src).convert("RGBA").resize((220, 220), Image.LANCZOS).save("build_rootfs/usr/share/plymouth/themes/macromag/logo.png")
+EOPLY
+
+cat << 'EOPLYCONF' > "$ROOTFS/etc/plymouth/plymouthd.conf"
+[Daemon]
+Theme=macromag
+ShowDelay=0
+DeviceTimeout=5
+EOPLYCONF
+
+cat << 'EOPLYTH' > "$PLY_DIR/macromag.plymouth"
+[Plymouth Theme]
+Name=MacroMag
+Description=MacroMag OS Boot Splash
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/macromag
+HorizontalAlignment=.5
+VerticalAlignment=.5
+Transition=none
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
+EOPLYTH
+
+# Kopiujemy pliki Plymouth oraz biblioteki DRM do MINI_INIT i uruchamiamy plymouthd od 1. sekundy!
+mkdir -p "$MINI_INIT/usr/share/plymouth/themes/macromag" "$MINI_INIT/etc/plymouth" "$MINI_INIT/usr/lib/plymouth" "$MINI_INIT/run/plymouth"
+cp -a "$ROOTFS/sbin/plymouthd" "$ROOTFS/bin/plymouth" "$MINI_INIT/bin/" 2>/dev/null || true
+cp -a "$ROOTFS/usr/lib/libply"* "$MINI_INIT/usr/lib/" 2>/dev/null || true
+cp -a "$ROOTFS/usr/lib/plymouth/"* "$MINI_INIT/usr/lib/plymouth/" 2>/dev/null || true
+cp -a "$PLY_DIR/"* "$MINI_INIT/usr/share/plymouth/themes/macromag/" 2>/dev/null || true
+cp -a "$ROOTFS/etc/plymouth/plymouthd.conf" "$MINI_INIT/etc/plymouth/" 2>/dev/null || true
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
