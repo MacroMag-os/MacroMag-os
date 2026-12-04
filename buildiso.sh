@@ -1708,7 +1708,9 @@ EOFFSH
 chmod +x "$ROOTFS/etc/profile.d/macromag-fastfetch.sh"
 
 # === B. EKRAN STARTOWY Z TWOIM LOGO MM W XORG (GWARANTOWANY NA KAZDEJ KARCIE GRAFICZNEJ!) ===
-cat << 'EOSPLASH' > "$ROOTFS/usr/local/bin/macromag-bootsplash"
+cat << 'EOSPLASH' > "$ROOTFSxfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true
+xfce4-panel -r &
+/usr/local/bin/macromag-bootsplash"
 #!/usr/bin/env python3
 import gi
 gi.require_version("Gtk", "3.0")
@@ -1744,7 +1746,9 @@ class BootLogo(Gtk.Window):
 
 w = BootLogo(); w.show_all(); Gtk.main()
 EOSPLASH
-chmod +x "$ROOTFS/usr/local/bin/macromag-bootsplash"
+chmod +x "$ROOTFSxfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true
+xfce4-panel -r &
+/usr/local/bin/macromag-bootsplash"
 
 # === C. CIEMNY GRAFICZNY SKLEP MACROMAG STORE (GTK3) ===
 cat << 'EOSTOREGTK' > "$ROOTFS/usr/local/bin/macromag-store"
@@ -1959,7 +1963,9 @@ cat << 'EOAUTO' > "$ROOTFS/etc/skel/.config/autostart/macromag-welcome.desktop"
 [Desktop Entry]
 Type=Application
 Name=MacroMag First-Time Setup & Welcome
-Exec=sh -c "/usr/local/bin/macromag-bootsplash; /usr/local/bin/macromag-installer"
+Exec=sh -c "xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true
+xfce4-panel -r &
+/usr/local/bin/macromag-bootsplash; /usr/local/bin/macromag-installer"
 EOAUTO
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
@@ -2001,7 +2007,9 @@ cat << 'EOAUTO2' > "$ROOTFS/etc/skel/.config/autostart/macromag-welcome.desktop"
 [Desktop Entry]
 Type=Application
 Name=MacroMag First-Time Setup
-Exec=sh -c "/usr/local/bin/macromag-bootsplash; sleep 0.3; /usr/local/bin/macromag-installer"
+Exec=sh -c "xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true
+xfce4-panel -r &
+/usr/local/bin/macromag-bootsplash; sleep 0.3; /usr/local/bin/macromag-installer"
 EOAUTO2
 
 # Usuniecie zduplikowanej ikony Install z pulpitu (zostawiamy jedna czysta ikone!)
@@ -2044,6 +2052,8 @@ cp -f "$ROOTFS/etc/xdg/xfce4/panel/whiskermenu-1.rc" "$ROOTFS/etc/skel/.config/x
 # === 3. SKRYPT STARTOWY (LOGO + KONFIGURATOR UBUNTU-STYLE BEZ SREDNIKOW W .DESKTOP) ===
 cat << 'EOSTART5' > "$ROOTFS/usr/local/bin/macromag-startup"
 #!/bin/sh
+xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true
+xfce4-panel -r &
 /usr/local/bin/macromag-bootsplash
 /usr/local/bin/macromag-installer &
 EOSTART5
