@@ -1171,7 +1171,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
 # === INSTALACJA BRAKUJACYCH IKON PAPIRUS, WHISKER MENU, FASTFETCH, XRANDR ===
-chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd xfce4-taskmanager xfce4-screenshooter btop zenity 2>/dev/null || true
 
 # === 1. BOOT SPLASH: GENERUJEMY PRAWIDLOWY PPM P6 1024x768 Z TWOJEGO MM.PNG DO INITRAMFS ===
 python3 - << 'EOBOOT'
@@ -1204,7 +1204,26 @@ if os.path.exists(src):
     with open("build_iso/boot/fb0.raw", "wb") as f:
         f.write(raw)
 EORAW
+
+python3 - << 'EORAW'
+from PIL import Image
+import os
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    im = Image.open(src).convert("RGBA")
+    bg = Image.new("RGB", (1024, 768), (0, 0, 0))
+    lg = im.resize((240, 240), Image.LANCZOS)
+    bg.paste(lg, (392, 264), lg)
+    bg.save("build_iso/boot/splash.ppm")
+    raw = bytearray()
+    for r, g, b in bg.getdata():
+        raw.extend((b, g, r, 0))
+    with open("build_iso/boot/fb0.raw", "wb") as f:
+        f.write(raw)
+EORAW
 cp -f "$ISO_DIR/boot/splash.ppm" "$MINI_INIT/splash.ppm" 2>/dev/null || true
+cp -f "$ISO_DIR/boot/fb0.raw" "$MINI_INIT/fb0.raw" 2>/dev/null || true
+
 cp -f "$ISO_DIR/boot/fb0.raw" "$MINI_INIT/fb0.raw" 2>/dev/null || true
 
 
@@ -1221,7 +1240,7 @@ EndSection
 EOXORG
 
 # === 3. NOWOCZESNY MOTYW OKIEN W STYLU MACOS (KOLOROWE KROPKI ZAMKNIJ/MINIMALIZUJ) ===
-THEME_DIR="$ROOTFS/usr/share/themes/MacroMag-macOS/xfwm4"
+THEME_DIR="$ROOTFS/usr/share/themes/MacroMag-Glass/xfwm4"
 mkdir -p "$THEME_DIR"
 cat << 'EOTHEME' > "$THEME_DIR/themerc"
 active_text_color=#ffffff
@@ -1234,7 +1253,7 @@ title_vertical_offset_inactive=2
 EOTHEME
 
 python3 - << 'EOBTN'
-d = "build_rootfs/usr/share/themes/MacroMag-macOS/xfwm4"
+d = "build_rootfs/usr/share/themes/MacroMag-Glass/xfwm4"
 def write_xpm(path, w, h, bg_hex, dot_hex=None):
     lines = [
         "/* XPM */",
@@ -1273,7 +1292,7 @@ cat << 'EOXWM' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
 <channel name="xfwm4" version="1.0">
   <property name="general" type="empty">
     <property name="use_compositing" type="bool" value="true"/>
-    <property name="theme" type="string" value="MacroMag-macOS"/>
+    <property name="theme" type="string" value="MacroMag-Glass"/>
     <property name="button_layout" type="string" value="CMH|"/>
     <property name="title_font" type="string" value="Inter Bold 10"/>
   </property>
@@ -1354,6 +1373,114 @@ cat << 'EODNS' > "$ROOTFS/etc/NetworkManager/conf.d/dns.conf"
 [main]
 dns=none
 EODNS
+printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > "$ROOTFS/etc/resolv.conf"
+
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
+
+# === A. GRAFICZNY SKLEP MACROMAG STORE (NAKŁADKA GUI NA MUR) ===
+cat << 'EOSTORE' > "$ROOTFS/usr/local/bin/macromag-store"
+#!/bin/sh
+mur sync >/dev/null 2>&1 || true
+CHOICE=$(zenity --list --title="MacroMag Store (MUR Package Manager)" \
+  --text="Select an application to install via MUR:" \
+  --width=560 --height=420 \
+  --column="Package" --column="Category" --column="Description" \
+  "fastfetch" "System" "Fast system information tool with MacroMag branding" \
+  "btop" "Monitor" "Modern terminal resource and process monitor" \
+  "htop" "Monitor" "Interactive process viewer" \
+  "neovim" "Editor" "Modern hyperextensible text editor" \
+  "tmux" "Terminal" "Terminal multiplexer for multiple sessions" \
+  "ripgrep" "Search" "Ultra-fast recursive text search tool" \
+  "jq" "Developer" "Command-line JSON processor" \
+  "ffmpeg" "Multimedia" "Complete audio and video converter" \
+  "nmap" "Network" "Network discovery and security auditing")
+
+if [ -n "$CHOICE" ]; then
+    xfce4-terminal --title="Installing $CHOICE..." -e "sh -c 'sudo mur install $CHOICE; echo; read -p \"Done! Press Enter to close...\" _'"
+fi
+EOSTORE
+chmod +x "$ROOTFS/usr/local/bin/macromag-store"
+
+cat << 'EOSTOREDESK' > "$ROOTFS/usr/share/applications/macromag-store.desktop"
+[Desktop Entry]
+Type=Application
+Name=MacroMag Store
+Comment=Install software packages with MUR
+Exec=/usr/local/bin/macromag-store
+Icon=system-software-install
+Categories=System;PackageManager;
+EOSTOREDESK
+
+# === B. EKRAN POWITALNY (MACROMAG WELCOME SCREEN) ===
+cat << 'EOWEL' > "$ROOTFS/usr/local/bin/macromag-welcome"
+#!/bin/sh
+ACTION=$(zenity --list --title="Welcome to MacroMag OS 3.0 Xfce" \
+  --text="<b>Welcome to MacroMag OS 3.0 Xfce!</b>\nChoose an action to get started:" \
+  --width=520 --height=360 \
+  --column="Action" --column="Description" \
+  "Install" "Install MacroMag OS permanently to your hard drive" \
+  "Store" "Open MacroMag Store to install apps via MUR" \
+  "Sync" "Update MUR package repositories (mur sync)" \
+  "Monitor" "Open Real-Time System & RAM Monitor" \
+  "Settings" "Customize display, appearance and network")
+
+case "$ACTION" in
+  "Install") sudo /usr/local/bin/macromag-installer 2>/dev/null || xfce4-terminal -e "sudo /usr/local/bin/macromag-installer" ;;
+  "Store") /usr/local/bin/macromag-store ;;
+  "Sync") xfce4-terminal -e "sh -c 'sudo mur sync; read -p \"Press Enter...\" _'" ;;
+  "Monitor") xfce4-taskmanager ;;
+  "Settings") xfce4-settings-manager ;;
+esac
+EOWEL
+chmod +x "$ROOTFS/usr/local/bin/macromag-welcome"
+
+cat << 'EOWELDESK' > "$ROOTFS/etc/skel/.config/autostart/macromag-welcome.desktop"
+[Desktop Entry]
+Type=Application
+Name=MacroMag Welcome
+Exec=/usr/local/bin/macromag-welcome
+EOWELDESK
+
+# === C. SKROTY KLAWISZOWE WINDOWS/UBUNTU (SUPER -> MENU, TILING OKIEN, CTRL+SHIFT+ESC -> MONITOR, PRINT -> SCREENSHOT) ===
+mkdir -p "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml"
+cat << 'EOKB' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-keyboard-shortcuts" version="1.0">
+  <property name="commands" type="empty">
+    <property name="default" type="empty">
+      <property name="Super_L" type="string" value="xfce4-popup-whiskermenu"/>
+      <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="xfce4-taskmanager"/>
+      <property name="Print" type="string" value="xfce4-screenshooter"/>
+      <property name="&lt;Primary&gt;&lt;Alt&gt;t" type="string" value="xfce4-terminal"/>
+    </property>
+  </property>
+  <property name="xfwm4" type="empty">
+    <property name="default" type="empty">
+      <property name="&lt;Super&gt;Left" type="string" value="tile_left_key"/>
+      <property name="&lt;Super&gt;Right" type="string" value="tile_right_key"/>
+      <property name="&lt;Super&gt;Up" type="string" value="maximize_window_key"/>
+      <property name="&lt;Super&gt;Down" type="string" value="unmaximize_window_key"/>
+    </property>
+  </property>
+</channel>
+EOKB
+cp -f "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml"
+
+# === D. CIEMNE OSZKLONE WHISKER MENU + SZYBKI DNS 1.1.1.1 ===
+cat << 'EOWMCSS' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+#whiskermenu-window, #whiskermenu-window box, #whiskermenu-window treeview {
+    background-color: rgba(16, 18, 24, 0.90);
+    color: #ffffff;
+}
+#whiskermenu-window entry {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border-radius: 8px;
+}
+EOWMCSS
+cp -f "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 printf "nameserver 1.1.1.1\nnameserver 8.8.8.8\n" > "$ROOTFS/etc/resolv.conf"
 
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
