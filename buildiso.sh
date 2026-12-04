@@ -1459,7 +1459,7 @@ cat << 'EOKB' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard
   <property name="commands" type="empty">
     <property name="default" type="empty">
       <property name="Super_L" type="string" value="xfce4-popup-whiskermenu"/>
-      <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="xfce4-taskmanager"/>
+      <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="/usr/local/bin/macromag-sysmon"/>
       <property name="Print" type="string" value="xfce4-screenshooter"/>
       <property name="&lt;Primary&gt;&lt;Alt&gt;t" type="string" value="xfce4-terminal"/>
     </property>
@@ -1500,7 +1500,7 @@ cat << 'EOINST' > "$ROOTFS/usr/local/bin/macromag-installer"
 #!/usr/bin/env python3
 import gi, subprocess, threading, glob, os
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
 
 CSS = b'''
 window { background-color: #0d1017; color: #f8fafc; }
@@ -1531,7 +1531,7 @@ class UbuntuStyleInstaller(Gtk.Window):
         side.get_style_context().add_class("sidebar")
         side.set_size_request(210, -1)
         try:
-            pb = Gtk.gdk.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 54, 54, True)
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 54, 54, True)
             side.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 4)
         except Exception:
             pass
@@ -1712,7 +1712,7 @@ cat << 'EOSPLASH' > "$ROOTFS/usr/local/bin/macromag-bootsplash"
 #!/usr/bin/env python3
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
 
 CSS = b'''
 window { background-color: #05070a; }
@@ -1734,7 +1734,7 @@ class BootLogo(Gtk.Window):
         self.add(box)
 
         try:
-            pb = Gtk.gdk.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 180, 180, True)
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 180, 180, True)
             box.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
         except Exception:
             pass
@@ -1751,7 +1751,7 @@ cat << 'EOSTOREGTK' > "$ROOTFS/usr/local/bin/macromag-store"
 #!/usr/bin/env python3
 import gi, subprocess, threading
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
 
 APPS = [
     ("fastfetch", "System Info", "Fast system & hardware summary with MacroMag branding", "utilities-system-monitor"),
@@ -1843,7 +1843,7 @@ cat << 'EOSYSMON' > "$ROOTFS/usr/local/bin/macromag-sysmon"
 #!/usr/bin/env python3
 import gi, subprocess, os, shutil
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib
 
 CSS = b'''
 window { background-color: #0f131a; color: #f8fafc; }
@@ -1961,6 +1961,52 @@ Type=Application
 Name=MacroMag First-Time Setup & Welcome
 Exec=sh -c "/usr/local/bin/macromag-bootsplash; /usr/local/bin/macromag-installer"
 EOAUTO
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
+
+# === 1. GENEROWANIE PEWNEGO LOGO MM DO GRUB (PO INSTALACJI PYTHON3-PIL!) ===
+python3 - << 'EOGRUBIMG'
+from PIL import Image
+import os
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    im = Image.open(src).convert("RGBA")
+    bg = Image.new("RGB", (1024, 768), (5, 7, 12))
+    lg = im.resize((220, 220), Image.LANCZOS)
+    bg.paste(lg, (402, 274), lg)
+    bg.save("build_iso/boot/grub/splash.png")
+EOGRUBIMG
+
+# === 2. PRZYWROCENIE IKONY MM I NAPISU "MacroMag" W WHISKER MENU NA GORNYM PASKU ===
+mkdir -p "$ROOTFS/etc/skel/.config/xfce4/panel"
+cat << 'EOWHISK' > "$ROOTFS/etc/skel/.config/xfce4/panel/whiskermenu-1.rc"
+button-title= MacroMag
+button-icon=/usr/share/pixmaps/macromag-logo.png
+button-single-row=false
+show-button-title=true
+show-button-icon=true
+launcher-show-name=true
+launcher-show-description=true
+item-icon-size=2
+category-icon-size=1
+EOWHISK
+
+# === 3. LINK SYMB. xfce4-taskmanager -> macromag-sysmon (DZIALA Z KAZDEGO SKROTU I DOCKA) ===
+ln -sf /usr/local/bin/macromag-sysmon "$ROOTFS/usr/local/bin/xfce4-taskmanager"
+
+# === 4. PEWNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM ===
+cat << 'EOAUTO2' > "$ROOTFS/etc/skel/.config/autostart/macromag-welcome.desktop"
+[Desktop Entry]
+Type=Application
+Name=MacroMag First-Time Setup
+Exec=sh -c "/usr/local/bin/macromag-bootsplash; sleep 0.3; /usr/local/bin/macromag-installer"
+EOAUTO2
+
+# Usuniecie zduplikowanej ikony Install z pulpitu (zostawiamy jedna czysta ikone!)
+rm -f "$ROOTFS/etc/skel/Desktop/macromag-installer.desktop" "$ROOTFS/home/macromag/Desktop/macromag-installer.desktop"
+
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
