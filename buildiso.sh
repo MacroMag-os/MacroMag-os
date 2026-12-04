@@ -516,13 +516,13 @@ SRC_LOGO=$(find . -maxdepth 2 -iname "logo*" -o -iname "mm*" | grep -vE "build|t
 if [ -n "$SRC_LOGO" ] && [ -f "$SRC_LOGO" ]; then
     cp "$SRC_LOGO" "$ROOTFS/tmp/src_logo"
     chroot "$ROOTFS" convert /tmp/src_logo -resize 128x128 /usr/share/pixmaps/macromag-logo.png 2>/dev/null || cp "$SRC_LOGO" "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
-    chroot "$ROOTFS" convert -size 1920x1080 xc:"#07090e" \( /tmp/src_logo -resize 280x280 \) -gravity center -geometry +0-40 -composite /usr/share/backgrounds/macromag/default.png 2>/dev/null || cp "$SRC_LOGO" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
-    chroot "$ROOTFS" convert -size 1024x768 xc:"#07090e" \( /tmp/src_logo -resize 220x220 \) -gravity center -composite /tmp/grub_splash.png 2>/dev/null && mv "$ROOTFS/tmp/grub_splash.png" "$ISO_DIR/boot/grub/splash.png" || cp "$ROOTFS/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png"
+    chroot "$ROOTFS" convert -size 1920x1080 xc:"#07090e" \( /tmp/src_logo -resize 280x280 \) -gravity center -geometry +0-40 -composite /usr/share/backgrounds/macromag/default.png 2>/dev/null || cp "$SRC_LOGO" "build_rootfs/usr/share/backgrounds/macromag/default.png"
+    chroot "$ROOTFS" convert -size 1024x768 xc:"#07090e" \( /tmp/src_logo -resize 220x220 \) -gravity center -composite /tmp/grub_splash.png 2>/dev/null && mv "$ROOTFS/tmp/grub_splash.png" "$ISO_DIR/boot/grub/splash.png" || cp "build_rootfs/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png"
     rm -f "$ROOTFS/tmp/src_logo"
 else
     chroot "$ROOTFS" convert -size 128x128 xc:black -fill white -gravity center -pointsize 54 -annotate 0 "MM" /usr/share/pixmaps/macromag-logo.png 2>/dev/null || true
     chroot "$ROOTFS" convert -size 1920x1080 xc:"#07090e" -fill white -gravity center -pointsize 120 -annotate 0 "MM" /usr/share/backgrounds/macromag/default.png 2>/dev/null || true
-    cp "$ROOTFS/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png" 2>/dev/null || true
+    cp "build_rootfs/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png" 2>/dev/null || true
 fi
 
 cat << 'EOXS' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
@@ -686,7 +686,7 @@ im.resize((128, 128), Image.LANCZOS).save("build_rootfs/usr/share/pixmaps/macrom
 bg = Image.new("RGB", (1920, 1080), (7, 9, 14))
 lg = im.resize((300, 300), Image.LANCZOS)
 bg.paste(lg, (810, 360), lg)
-bg.save("$ROOTFS/usr/share/backgrounds/macromag/default.png")
+bg.save("build_rootfs/usr/share/backgrounds/macromag/default.png")
 gr = Image.new("RGB", (1024, 768), (7, 9, 14))
 glg = im.resize((240, 240), Image.LANCZOS)
 gr.paste(glg, (392, 264), glg)
@@ -763,9 +763,9 @@ cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 # 1. Szukamy dowolnego pliku tapety tape.* (png/jpg/webp) oraz logo mm.*
 TAPE_SRC=$(find . -maxdepth 3 -iname "tape.*" | head -n 1)
 if [ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ]; then
-    cp "$TAPE_SRC" "$ROOTFS/tmp/raw_tape"
-    python3 -c 'from PIL import Image; Image.open("$ROOTFS/tmp/raw_tape").convert("RGB").save("$ROOTFS/usr/share/backgrounds/macromag/default.png")' 2>/dev/null || cp "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
-    rm -f "$ROOTFS/tmp/raw_tape"
+    cp "$TAPE_SRC" "build_rootfs/tmp/raw_tape"
+    python3 -c 'from PIL import Image; Image.open("build_rootfs/tmp/raw_tape").convert("RGB").save("build_rootfs/usr/share/backgrounds/macromag/default.png")' 2>/dev/null || cp "$TAPE_SRC" "build_rootfs/usr/share/backgrounds/macromag/default.png"
+    rm -f "build_rootfs/tmp/raw_tape"
 fi
 
 USER_MM=$(find . -maxdepth 3 -iname "mm.*" | grep -vE "mm_logo|mm_wallpaper" | head -n 1)
