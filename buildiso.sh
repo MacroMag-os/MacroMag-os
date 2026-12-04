@@ -965,6 +965,57 @@ cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 cp kernel/vmlinuz* "$ISO_DIR/boot/vmlinuz"
+
+# Odstepy miedzy przyciskami na gornym pasku Apple
+cat << 'EOCSS2' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+#panel-1 button, #panel-1 menuitem {
+    padding-left: 12px;
+    padding-right: 12px;
+    margin-right: 4px;
+}
+EOCSS2
+cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+
+# Wymuszenie tapety tape.png na pulpicie i ukrycie ikon dyskow
+cat << 'EOXD2' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+      <property name="monitorVirtual-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+      <property name="monitorVirtual1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+    </property>
+  </property>
+  <property name="desktop-icons" type="empty">
+    <property name="file-icons" type="empty">
+      <property name="show-filesystem" type="bool" value="false"/>
+      <property name="show-removable" type="bool" value="false"/>
+      <property name="show-home" type="bool" value="true"/>
+      <property name="show-trash" type="bool" value="true"/>
+    </property>
+  </property>
+</channel>
+EOXD2
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
@@ -1075,7 +1126,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0  rootflags=size=3500M rw
+linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 fbcon=nodefer  rootflags=size=3500M rw
 initrd /boot/initramfs.img
 }
 GRUBEOF
