@@ -47,7 +47,7 @@ chroot "$ROOTFS" /sbin/apk update
 chroot "$ROOTFS" /sbin/apk add --no-cache \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
     curl ca-certificates openrc udev-init-scripts eudev dbus dbus-openrc dbus-x11 elogind elogind-openrc polkit-elogind libinput mesa-dri-gallium mesa-egl mesa-gl \
-    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware open-vm-tools open-vm-tools-gtk \
+    xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-vmware xrandr open-vm-tools open-vm-tools-gtk \
     xf86-video-nouveau xf86-video-amdgpu xf86-video-ati \
     xf86-input-libinput xf86-input-evdev xinit kmod \
     xfce4 xfce4-settings xfce4-screenshooter xfce4-terminal xfce4-power-manager xfce4-pulseaudio-plugin xfdashboard \
@@ -1073,10 +1073,110 @@ EOINI
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+
+# Tapeta 4K (tape.png) i logo (mm.png)
+TAPE_SRC=$(find . -maxdepth 3 -iname "tape.*" | head -n 1)
+if [ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ]; then
+    cp -f "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+fi
+USER_MM=$(find . -maxdepth 3 -iname "mm.*" | grep -vE "mm_logo|mm_wallpaper" | head -n 1)
+if [ -n "$USER_MM" ] && [ -f "$USER_MM" ]; then
+    cp -f "$USER_MM" "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
+fi
+
+# Ciemne przezroczyste menu rozwijane + wyrazne odstepy na pasku Apple + ostry bialy tekst
+mkdir -p "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/skel/.config/gtk-3.0" "$ROOTFS/etc/skel/.config/autostart"
+cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+.xfce4-panel, .xfce4-panel button, .xfce4-panel label, #clock-button, #clock-button label {
+    color: #ffffff;
+    font-weight: 700;
+    text-shadow: none;
+}
+#panel-1 button, #panel-1 menuitem {
+    padding-left: 14px;
+    padding-right: 14px;
+    margin-right: 6px;
+}
+menu, .menu, .context-menu, GtkMenu, .popup menu {
+    background-color: rgba(16, 18, 24, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+}
+menu menuitem, .menu menuitem {
+    color: #ffffff;
+    padding: 6px 14px;
+}
+menu menuitem:hover, .menu menuitem:hover {
+    background-color: rgba(59, 130, 246, 0.75);
+    color: #ffffff;
+}
+#panel-2 {
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+EOCSS
+cp -f "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+
+# Wymuszenie tapety tape.png na pulpicie (nadpisujemy wszystkie stare pliki!)
+cat << 'EOXD' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+      <property name="monitorVirtual-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+      <property name="monitorVirtual1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+    </property>
+  </property>
+  <property name="desktop-icons" type="empty">
+    <property name="file-icons" type="empty">
+      <property name="show-filesystem" type="bool" value="false"/>
+      <property name="show-removable" type="bool" value="false"/>
+      <property name="show-home" type="bool" value="true"/>
+      <property name="show-trash" type="bool" value="true"/>
+    </property>
+  </property>
+</channel>
+EOXD
+cp -f "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+
+# Wymuszenie rozdzielczosci 1920x1080 przez xrandr (z dodaniem trybu cvt jesli brakuje!)
+cat << 'EOVM' > "$ROOTFS/etc/skel/.config/autostart/vmware-autofit.desktop"
+[Desktop Entry]
+Type=Application
+Name=VMware Autofit
+Exec=sh -c "vmware-user-suid-wrapper 2>/dev/null || vmware-user 2>/dev/null || true; sleep 1; xrandr --newmode \"1920x1080_60\" 173.00 1920 2048 2248 2576 1080 1083 1088 1120 -hsync +vsync 2>/dev/null || true; OUT=$(xrandr | awk '/ connected/{print $1; exit}'); xrandr --addmode $OUT \"1920x1080_60\" 2>/dev/null || true; xrandr --output $OUT --mode \"1920x1080_60\" 2>/dev/null || xrandr -s 1920x1080 2>/dev/null || true"
+EOVM
+
+# BEZWARUNKOWE NADPISANIE /home/macromag/.config (bez flagi -n!)
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
 cp -a "$ROOTFS/bin/busybox" "$MINI_INIT/bin/"
+
+mkdir -p "$MINI_INIT/lib/modules"
+find "$ROOTFS/lib/modules" -type f \( -name "*drm*" -o -name "*vmwgfx*" -o -name "*fb*" \) -exec cp {} "$MINI_INIT/lib/modules/" \; 2>/dev/null || true
+
 
 if [ -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" ]; then
     python3 - << 'EOPPM'
