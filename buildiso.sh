@@ -795,6 +795,203 @@ KVER=$(ls "$ROOTFS/lib/modules" | grep -v firmware | head -n 1)
 [ -n "$KVER" ] && depmod -b "$ROOTFS" "$KVER"
 echo "=== [8/8] Pakowanie SquashFS + mikro-initramfs i generowanie ISO (BIOS + UEFI) ==="
 cp kernel/vmlinuz "$ISO_DIR/boot/vmlinuz"
+
+# === GWARANTOWANA AKTUALIZACJA WYGLADU MACROMAG OS ===
+# 1. Tapeta 4K (tape.png) oraz logo (mm.png)
+TAPE_SRC=$(find . -maxdepth 3 -iname "tape.png" | head -n 1)
+if [ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ]; then
+    cp "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+fi
+
+USER_MM=$(find . -maxdepth 3 -iname "mm.png" | head -n 1)
+if [ -n "$USER_MM" ] && [ -f "$USER_MM" ]; then
+    cp "$USER_MM" "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
+fi
+
+# 2. Wlaczenie kompozytora Xfwm4 (niezbedne dla przezroczystego paska i zaokraglonego docka)
+mkdir -p "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml"
+cat << 'EOXWM' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="use_compositing" type="bool" value="true"/>
+    <property name="theme" type="string" value="Default-xhdpi"/>
+  </property>
+</channel>
+EOXWM
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
+
+# 3. Nowoczesne ikony Papirus-Dark i czcionka Inter dla calego systemu (koniec z generycznymi ikonami!)
+cat << 'EOXS' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="Adwaita-dark"/>
+    <property name="IconThemeName" type="string" value="Papirus-Dark"/>
+  </property>
+  <property name="Gtk" type="empty">
+    <property name="FontName" type="string" value="Inter 10"/>
+  </property>
+</channel>
+EOXS
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+
+# 4. Przezroczysty czarny pasek Apple + ostry bialy tekst + plywajacy Dock z zaokraglonymi rogami
+mkdir -p "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/skel/.config/gtk-3.0"
+cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+#panel-1, .xfce4-panel {
+    background-color: rgba(10, 12, 16, 0.78);
+    color: #ffffff;
+}
+.xfce4-panel button, .xfce4-panel label, .xfce4-panel menuitem {
+    color: #ffffff;
+    font-weight: 600;
+    text-shadow: none;
+}
+#panel-2 {
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: rgba(18, 22, 30, 0.85);
+}
+EOCSS
+cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+
+# 5. Skroty Apps, Settings, More na gornym pasku + nowoczesna ikona VOS Terminal
+mkdir -p "$ROOTFS/usr/share/applications"
+cat << 'EOTERM' > "$ROOTFS/usr/share/applications/vos-terminal.desktop"
+[Desktop Entry]
+Type=Application
+Name=VOS Terminal
+Exec=xfce4-terminal
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+EOTERM
+
+cat << 'EOSET' > "$ROOTFS/usr/share/applications/mm-settings.desktop"
+[Desktop Entry]
+Type=Application
+Name=Settings
+Exec=xfce4-settings-manager
+Icon=preferences-system
+EOMOR
+sed -i 's/EOMOR/EOSET/' "$ROOTFS/usr/share/applications/mm-settings.desktop"
+
+cat << 'EOAPP' > "$ROOTFS/usr/share/applications/mm-apps.desktop"
+[Desktop Entry]
+Type=Application
+Name=Search & Apps
+Exec=xfce4-appfinder
+Icon=system-search
+EOAPP
+
+cat << 'EOMOR' > "$ROOTFS/usr/share/applications/mm-more.desktop"
+[Desktop Entry]
+Type=Application
+Name=More
+Exec=/usr/local/bin/macromag-about
+Icon=dialog-information
+EOMOR
+
+# 6. Pelna konfiguracja panelu Apple i Docka z przyciskami Apps, Settings, More oraz ostra ikona zegara/baterii
+cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <value type="int" value="2"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="32"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="8"/>
+        <value type="int" value="9"/>
+        <value type="int" value="17"/>
+        <value type="int" value="2"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="5"/>
+        <value type="int" value="6"/>
+        <value type="int" value="7"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=10;x=512;y=740"/>
+      <property name="length" type="uint" value="1"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="54"/>
+      <property name="autohide-behavior" type="uint" value="0"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="10"/>
+        <value type="int" value="11"/>
+        <value type="int" value="12"/>
+        <value type="int" value="13"/>
+        <value type="int" value="14"/>
+        <value type="int" value="15"/>
+        <value type="int" value="16"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="applicationsmenu">
+      <property name="button-title" type="string" value=" MacroMag"/>
+      <property name="button-icon" type="string" value="/usr/share/pixmaps/macromag-logo.png"/>
+      <property name="show-button-title" type="bool" value="true"/>
+    </property>
+    <property name="plugin-8" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-apps.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-9" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-settings.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-17" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-more.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-2" type="string" value="windowmenu"/>
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="systray"/>
+    <property name="plugin-5" type="string" value="statusnotifier"/>
+    <property name="plugin-6" type="string" value="pulseaudio"/>
+    <property name="plugin-7" type="string" value="clock">
+      <property name="digital-format" type="string" value="%a %d %b  %H:%M"/>
+    </property>
+    <property name="plugin-10" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-apps.desktop"/></property>
+    </property>
+    <property name="plugin-11" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="vos-terminal.desktop"/></property>
+    </property>
+    <property name="plugin-12" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="chromium.desktop"/></property>
+    </property>
+    <property name="plugin-13" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="thunar.desktop"/></property>
+    </property>
+    <property name="plugin-14" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="libreoffice-startcenter.desktop"/></property>
+    </property>
+    <property name="plugin-15" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="gimp.desktop"/></property>
+    </property>
+    <property name="plugin-16" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="xfce-settings-manager.desktop"/></property>
+    </property>
+  </property>
+</channel>
+EOXP
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
