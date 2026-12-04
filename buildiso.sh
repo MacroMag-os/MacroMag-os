@@ -1213,26 +1213,39 @@ title_vertical_offset_inactive=2
 EOTHEME
 
 python3 - << 'EOBTN'
-from PIL import Image, ImageDraw
 d = "build_rootfs/usr/share/themes/MacroMag-macOS/xfwm4"
-def mk_bar(name, col):
-    im = Image.new("RGB", (24, 28), col)
-    im.save(f"{d}/{name}.xpm")
-for p in ["title-1", "title-2", "title-3", "title-4", "title-5", "top-left", "top-right"]:
-    mk_bar(f"{p}-active", (24, 27, 34))
-    mk_bar(f"{p}-inactive", (18, 20, 26))
-for s in ["left", "right", "bottom", "bottom-left", "bottom-right"]:
-    Image.new("RGB", (2, 2), (24, 27, 34)).save(f"{d}/{s}-active.xpm")
-    Image.new("RGB", (2, 2), (18, 20, 26)).save(f"{d}/{s}-inactive.xpm")
-def mk_btn(name, dot_col):
-    im = Image.new("RGB", (24, 28), (24, 27, 34))
-    dr = ImageDraw.Draw(im)
-    dr.ellipse((5, 7, 19, 21), fill=dot_col)
-    im.save(f"{d}/{name}.xpm")
+def write_xpm(path, w, h, bg_hex, dot_hex=None):
+    lines = [
+        "/* XPM */",
+        "static char * img[] = {",
+        f"\"{w} {h} 2 1\"," ,
+        f"\". c {bg_hex}\"," ,
+        f"\"o c {dot_hex or bg_hex}\","
+    ]
+    cx, cy, r2 = w / 2.0, h / 2.0, 49.0
+    for y in range(h):
+        row = ""
+        for x in range(w):
+            if dot_hex and ((x - cx)**2 + (y - cy)**2) <= r2:
+                row += "o"
+            else:
+                row += "."
+        lines.append(f"\"{row}\",")
+    lines[-1] = lines[-1][:-1] + "};"
+    with open(path, "w") as f:
+        f.write("
+".join(lines))
+
+for p_name in ["title-1", "title-2", "title-3", "title-4", "title-5", "top-left", "top-right"]:
+    write_xpm(f"{d}/{p_name}-active.xpm", 24, 28, "#181b22")
+    write_xpm(f"{d}/{p_name}-inactive.xpm", 24, 28, "#12141a")
+for side in ["left", "right", "bottom", "bottom-left", "bottom-right"]:
+    write_xpm(f"{d}/{side}-active.xpm", 2, 2, "#181b22")
+    write_xpm(f"{d}/{side}-inactive.xpm", 2, 2, "#12141a")
 for st in ["active", "inactive", "prelight", "pressed"]:
-    mk_btn(f"close-{st}", (255, 95, 86))
-    mk_btn(f"maximize-{st}", (39, 201, 63))
-    mk_btn(f"hide-{st}", (255, 189, 46))
+    write_xpm(f"{d}/close-{st}.xpm", 24, 28, "#181b22", "#ff5f56")
+    write_xpm(f"{d}/maximize-{st}.xpm", 24, 28, "#181b22", "#27c93f")
+    write_xpm(f"{d}/hide-{st}.xpm", 24, 28, "#181b22", "#ffbd2e")
 EOBTN
 
 cat << 'EOXWM' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
