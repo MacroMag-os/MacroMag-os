@@ -838,10 +838,253 @@ cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+
+TAPE_SRC=$(find . -maxdepth 3 -iname "tape.png" | head -n 1)
+[ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ] && cp "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+USER_MM=$(find . -maxdepth 3 -iname "mm.png" | head -n 1)
+[ -n "$USER_MM" ] && [ -f "$USER_MM" ] && cp "$USER_MM" "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
+
+mkdir -p "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml" \
+         "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/skel/.config/gtk-3.0" "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/.config/autostart"
+
+# Tapeta tape.png dla Virtual-1 (VMware) oraz ukrycie zbednych ikon dyskow z pulpitu
+cat << 'EOXD' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+      <property name="monitorVirtual-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+      <property name="monitorVirtual1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/macromag/default.png"/>
+        </property>
+      </property>
+    </property>
+  </property>
+  <property name="desktop-icons" type="empty">
+    <property name="file-icons" type="empty">
+      <property name="show-filesystem" type="bool" value="false"/>
+      <property name="show-removable" type="bool" value="false"/>
+      <property name="show-home" type="bool" value="true"/>
+      <property name="show-trash" type="bool" value="true"/>
+    </property>
+  </property>
+</channel>
+EOXD
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+
+# Autostart apletow Wi-Fi, Bluetooth i Baterii w sesji uzytkownika
+cat << 'EONM' > "$ROOTFS/etc/skel/.config/autostart/nm-applet.desktop"
+[Desktop Entry]
+Type=Application
+Name=Network Manager
+Exec=nm-applet
+EONM
+cat << 'EOBT' > "$ROOTFS/etc/skel/.config/autostart/blueman.desktop"
+[Desktop Entry]
+Type=Application
+Name=Bluetooth Manager
+Exec=blueman-applet
+EOBT
+cat << 'EOPM' > "$ROOTFS/etc/skel/.config/autostart/xfce4-power-manager.desktop"
+[Desktop Entry]
+Type=Application
+Name=Power Manager
+Exec=xfce4-power-manager
+EOPM
+
+# Nowoczesne skroty na pasku Apple (Apps, Terminal, Edit, View, Settings, Power Off)
+cat << 'EO1' > "$ROOTFS/usr/share/applications/mm-apps.desktop"
+[Desktop Entry]
+Type=Application
+Name=Apps
+Exec=xfce4-appfinder
+Icon=view-app-grid-symbolic
+EO1
+cat << 'EO2' > "$ROOTFS/usr/share/applications/vos-terminal.desktop"
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Exec=xfce4-terminal
+Icon=utilities-terminal
+EO2
+cat << 'EO3' > "$ROOTFS/usr/share/applications/mm-edit.desktop"
+[Desktop Entry]
+Type=Application
+Name=Edit
+Exec=mousepad
+Icon=accessories-text-editor
+EO3
+cat << 'EO4' > "$ROOTFS/usr/share/applications/mm-view.desktop"
+[Desktop Entry]
+Type=Application
+Name=View
+Exec=thunar
+Icon=system-file-manager
+EO4
+cat << 'EO5' > "$ROOTFS/usr/share/applications/mm-settings.desktop"
+[Desktop Entry]
+Type=Application
+Name=Settings
+Exec=xfce4-settings-manager
+Icon=preferences-system
+EO5
+cat << 'EO6' > "$ROOTFS/usr/share/applications/mm-power.desktop"
+[Desktop Entry]
+Type=Application
+Name=Power Off
+Exec=xfce4-session-logout
+Icon=system-shutdown-symbolic
+EO6
+
+# Pasek Apple z prawdziwa przezroczystoscia (background-style=1), ostrym bialym tekstem, zegarem i Power Off
+cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <value type="int" value="2"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="30"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.03"/>
+        <value type="double" value="0.04"/>
+        <value type="double" value="0.06"/>
+        <value type="double" value="0.65"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="20"/>
+        <value type="int" value="21"/>
+        <value type="int" value="22"/>
+        <value type="int" value="23"/>
+        <value type="int" value="24"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="6"/>
+        <value type="int" value="7"/>
+        <value type="int" value="25"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=10;x=512;y=740"/>
+      <property name="length" type="uint" value="1"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="52"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.06"/>
+        <value type="double" value="0.08"/>
+        <value type="double" value="0.12"/>
+        <value type="double" value="0.72"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="10"/>
+        <value type="int" value="11"/>
+        <value type="int" value="12"/>
+        <value type="int" value="13"/>
+        <value type="int" value="14"/>
+        <value type="int" value="15"/>
+        <value type="int" value="16"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="applicationsmenu">
+      <property name="button-title" type="string" value=" MacroMag"/>
+      <property name="button-icon" type="string" value="/usr/share/pixmaps/macromag-logo.png"/>
+      <property name="show-button-title" type="bool" value="true"/>
+    </property>
+    <property name="plugin-20" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-apps.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-21" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="vos-terminal.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-22" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-edit.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-23" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-view.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-24" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="mm-settings.desktop"/></property>
+      <property name="show-label" type="bool" value="true"/>
+    </property>
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="systray">
+      <property name="icon-size" type="int" value="18"/>
+      <property name="square-icons" type="bool" value="true"/>
+    </property>
+    <property name="plugin-6" type="string" value="pulseaudio"/>
+    <property name="plugin-7" type="string" value="clock">
+      <property name="mode" type="uint" value="2"/>
+      <property name="digital-format" type="string" value="%a %d %b  %H:%M"/>
+    </property>
+
+EOXP
+cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+.xfce4-panel, .xfce4-panel button, .xfce4-panel label, #clock-button, #clock-button label {
+color: #ffffff;
+font-weight: 700;
+text-shadow: none;
+}
+menu, .menu, .context-menu {
+background-color: rgba(18, 22, 30, 0.88);
+color: #ffffff;
+border-radius: 12px;
+}
+#panel-2 {
+border-radius: 16px;
+border: 1px solid rgba(255, 255, 255, 0.16);
+}
+EOCSS
+cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
 cp -a "$ROOTFS/bin/busybox" "$MINI_INIT/bin/"
+
+if [ -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" ]; then
+    python3 - << 'EOPPM'
+from PIL import Image
+im = Image.open("build_rootfs/usr/share/pixmaps/macromag-logo.png").convert("RGBA")
+bg = Image.new("RGB", (1024, 768), (5, 7, 10))
+lg = im.resize((220, 220), Image.LANCZOS)
+bg.paste(lg, (402, 274), lg)
+bg.save("build_iso/boot/splash.ppm")
+EOPPM
+    cp "$ISO_DIR/boot/splash.ppm" "$MINI_INIT/splash.ppm"
+fi
+
 
 if [ -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" ]; then
     python3 - << 'EOBOOT'
