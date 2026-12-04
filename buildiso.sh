@@ -1016,6 +1016,31 @@ cp "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" "$ROOTFS
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+
+mkdir -p "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/skel/.config/gtk-3.0" "$ROOTFS/etc/skel/.config/autostart"
+
+cat << 'EOCSS2' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+#panel-1 button, #panel-1 menuitem {
+    padding-left: 12px;
+    padding-right: 12px;
+    margin-right: 4px;
+}
+EOCSS2
+cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
+
+cat << 'EOVM' > "$ROOTFS/etc/skel/.config/autostart/vmware-autofit.desktop"
+[Desktop Entry]
+Type=Application
+Name=VMware Autofit
+Exec=sh -c "vmware-user-suid-wrapper 2>/dev/null || vmware-user 2>/dev/null || true; sleep 1; xrandr --output Virtual-1 --mode 1920x1080 2>/dev/null || xrandr --output Virtual1 --mode 1920x1080 2>/dev/null || true"
+EOVM
+
+TAPE_SRC=$(find . -maxdepth 3 -iname "tape.*" | head -n 1)
+[ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ] && cp "$TAPE_SRC" "$ROOTFS/usr/share/backgrounds/macromag/default.png"
+
+cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/" 2>/dev/null || true
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
@@ -1126,7 +1151,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 fbcon=nodefer  rootflags=size=3500M rw
+linux /boot/vmlinuz quiet splash loglevel=0 vt.global_cursor_default=0 fbcon=nodefer fbcon=nodefer  rootflags=size=3500M rw
 initrd /boot/initramfs.img
 }
 GRUBEOF
