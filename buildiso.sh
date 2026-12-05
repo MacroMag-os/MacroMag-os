@@ -1970,7 +1970,7 @@ import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
     im = Image.open(src).convert("RGBA")
-    bg = Image.new("RGB", (1024, 768), (5, 7, 12))
+    bg = Image.new("RGB", (1024, 768), (0, 0, 0))
     lg = im.resize((220, 220), Image.LANCZOS)
     bg.paste(lg, (402, 274), lg)
     bg.save("build_iso/boot/grub/splash.png")
@@ -2016,7 +2016,7 @@ import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
     im = Image.open(src).convert("RGBA")
-    bg = Image.new("RGB", (1024, 768), (5, 7, 12))
+    bg = Image.new("RGB", (1024, 768), (0, 0, 0))
     lg = im.resize((220, 220), Image.LANCZOS)
     bg.paste(lg, (402, 274), lg)
     os.makedirs("build_iso/boot/grub", exist_ok=True)
@@ -2768,6 +2768,9 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 insmod all_video
 insmod gfxterm
 insmod png
+loadfont unicode
+set color_normal=white/black
+set color_highlight=cyan/black
 set gfxmode=1024x768x24,auto
 set gfxpayload=keep
 terminal_output gfxterm
@@ -2789,7 +2792,7 @@ import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
     im = Image.open(src).convert("RGBA")
-    bg = Image.new("RGB", (1024, 768), (5, 7, 12))
+    bg = Image.new("RGB", (1024, 768), (0, 0, 0))
     lg = im.resize((220, 220), Image.LANCZOS)
     bg.paste(lg, (402, 274), lg)
     os.makedirs("build_iso/boot/grub", exist_ok=True)
@@ -2826,6 +2829,45 @@ sed -i 's|^Exec=.*|Exec=xfce4-appfinder|' "$ROOTFS/etc/skel/.config/xfce4/panel/
 chmod +x "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-"*/*.desktop 2>/dev/null || true
 
 # Kopia do katalogu domowego + ponowne spakowanie squashfs z tymi zmianami
+rm -rf "$ROOTFS/home/macromag/.config"
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+rm -f "$ISO_DIR/boot/filesystem.squashfs"
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+
+
+# === 1. PEWNY PRZYCISK "MacroMag" Z LOGO MM NA POCZATKU GORNEGO PASKA ===
+python3 - << 'EOPAN10'
+import os
+for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
+           "build_rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"]:
+    if os.path.exists(xp):
+        txt = open(xp).read()
+        # Jesli nie ma whiskermenu, przywracamy pewny applicationsmenu z napisem MacroMag i logo MM
+        if not os.path.exists("build_rootfs/usr/lib/xfce4/panel/plugins/libwhiskermenu.so"):
+            txt = txt.replace('value="whiskermenu"', 'value="applicationsmenu"')
+        if '<value type="int" value="1"/>' not in txt:
+            txt = txt.replace('<value type="int" value="20"/>', '<value type="int" value="1"/>' + chr(10) + '        <value type="int" value="20"/>')
+        open(xp, "w").write(txt)
+EOPAN10
+
+# === 2. PEWNY START KREATORA KONFIGURACJI PO WEJSCIU NA PULPIT ===
+cat << 'EOINSTSH10' > "$ROOTFS/usr/local/bin/launch-installer.sh"
+#!/bin/sh
+sleep 3
+exec python3 /usr/local/bin/macromag-installer
+EOINSTSH10
+chmod +x "$ROOTFS/usr/local/bin/launch-installer.sh"
+
+cat << 'EOINSTAUTO10' > "$ROOTFS/etc/skel/.config/autostart/macromag-installer.desktop"
+[Desktop Entry]
+Type=Application
+Name=MacroMag Setup Wizard
+Exec=/usr/local/bin/launch-installer.sh
+EOINSTAUTO10
+
+# === 3. ODSWIEZENIE KATALOGU DOMOWEGO I PONOWNE SPAKOWANIE SQUASHFS ===
 rm -rf "$ROOTFS/home/macromag/.config"
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
