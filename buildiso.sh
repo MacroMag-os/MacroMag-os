@@ -2044,10 +2044,9 @@ cp -f "$ROOTFS/etc/xdg/xfce4/panel/whiskermenu-1.rc" "$ROOTFS/etc/skel/.config/x
 # === 3. SKRYPT STARTOWY (LOGO + KONFIGURATOR UBUNTU-STYLE BEZ SREDNIKOW W .DESKTOP) ===
 cat << 'EOSTART5' > "$ROOTFS/usr/local/bin/macromag-startup"
 #!/bin/sh
-xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true
-xfce4-panel -r &
+(sleep 3; xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true; xfce4-panel -r) &
 /usr/local/bin/macromag-bootsplash
-/usr/local/bin/macromag-installer &
+(sleep 2; /usr/local/bin/macromag-installer) &
 EOSTART5
 chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
 
