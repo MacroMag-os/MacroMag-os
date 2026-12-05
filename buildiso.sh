@@ -2833,6 +2833,15 @@ rm -rf "$ROOTFS/home/macromag/.config"
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
+
+# === BEZPIECZNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM ===
+cat << 'EOSTART11' > "$ROOTFS/usr/local/bin/macromag-startup"
+#!/bin/sh
+/usr/local/bin/macromag-bootsplash
+python3 /usr/local/bin/macromag-installer >/tmp/wizard.log 2>&1 &
+EOSTART11
+chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -2872,6 +2881,15 @@ rm -rf "$ROOTFS/home/macromag/.config"
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
+
+# === BEZPIECZNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM ===
+cat << 'EOSTART11' > "$ROOTFS/usr/local/bin/macromag-startup"
+#!/bin/sh
+/usr/local/bin/macromag-bootsplash
+python3 /usr/local/bin/macromag-installer >/tmp/wizard.log 2>&1 &
+EOSTART11
+chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
