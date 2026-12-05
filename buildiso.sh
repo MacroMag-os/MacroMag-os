@@ -1651,7 +1651,7 @@ class UbuntuStyleInstaller(Gtk.Window):
             GLib.idle_add(self.pbar.set_fraction, 0.25)
             GLib.idle_add(self.status_lbl.set_text, f"Setting keyboard ({kb}) and timezone ({tz})...")
             subprocess.run(["setxkbmap", kb], stderr=subprocess.DEVNULL)
-            subprocess.run(["sudo", "ln", "-sf", f"/usr/share/zoneinfo/{tz}", "/etc/localtime"], stderr=subprocess.DEVNULL)
+            subprocess.run(["sudo", "ln", "-sf", "/usr/share/zoneinfo/" + tz, "/etc/localtime"], stderr=subprocess.DEVNULL)
 
             GLib.idle_add(self.pbar.set_fraction, 0.55)
             if user and pw:
@@ -2363,7 +2363,7 @@ class SetupWizard(Gtk.Window):
             GLib.idle_add(self.pb.set_fraction, 0.3)
             GLib.idle_add(self.st.set_text, "Applying keyboard and timezone...")
             subprocess.run(["setxkbmap", kb], stderr=subprocess.DEVNULL)
-subprocess.run(["sudo", "ln", "-sf", f"/usr/share/zoneinfo/{tz}", "/etc/localtime"], stderr=subprocess.DEVNULL)
+subprocess.run(["sudo", "ln", "-sf", "/usr/share/zoneinfo/" + tz, "/etc/localtime"], stderr=subprocess.DEVNULL)
 GLib.idle_add(self.pb.set_fraction, 0.6)
 if u and pw:
 subprocess.run(["sudo", "adduser", "-D", "-G", "wheel", u], stderr=subprocess.DEVNULL)
@@ -2443,7 +2443,7 @@ start() {
     modprobe vmwgfx 2>/dev/null || true
     udevadm trigger --action=add 2>/dev/null || true
     mkdir -p /run/plymouth
-    /sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session 2>/dev/null || true
+    PLYMOUTH_FORCE_SPLASH=1 /sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session 2>/dev/null || true
     /bin/plymouth --show-splash 2>/dev/null || true
     eend 0
 }
@@ -2518,7 +2518,7 @@ start() {
     modprobe vmwgfx 2>/dev/null || true
     udevadm trigger --action=add 2>/dev/null || true
     mkdir -p /run/plymouth
-    /sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session 2>/dev/null || true
+    PLYMOUTH_FORCE_SPLASH=1 /sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session 2>/dev/null || true
     /bin/plymouth --show-splash 2>/dev/null || true
     eend 0
 }
@@ -2593,6 +2593,34 @@ for i,l in enumerate(lines):
 open("build_rootfs/usr/local/bin/macromag-installer","w").writelines(out)'
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 sed -i 's|^Exec=.*|Exec=xfce4-appfinder|' "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-10/"*.desktop 2>/dev/null || true
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
+
+# === 1. NAPRAWA PRZYCISKU MACROMAG (WHISKER MENU Z LOGO MM) NA GORNYM PASKU ===
+python3 - << 'EOPAN'
+for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
+           "build_rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"]:
+    try:
+        txt = open(xp).read()
+        txt = txt.replace('<property name="plugin-1" type="empty">', '<property name="plugin-1" type="string" value="whiskermenu">')
+        if '<value type="int" value="1"/>' not in txt:
+            txt = txt.replace('<value type="int" value="20"/>', '<value type="int" value="1"/>\n        <value type="int" value="20"/>')
+        open(xp, "w").write(txt)
+    except Exception:
+        pass
+EOPAN
+
+# === 2. NAPRAWA ZIELONEJ RAKIETY W DOCKU (XFCE4-APPFINDER) ===
+sed -i 's|^Exec=.*|Exec=xfce4-appfinder|' "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-10/"*.desktop 2>/dev/null || true
+chmod +x "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-"*/*.desktop 2>/dev/null || true
+
+# === 3. WERYFIKACJA KREATORA KONFIGURACJI UBUNTU-STYLE ===
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
+
+# === 4. ODŚWIEŻENIE KONFIGURACJI W KATALOGU DOMOWYM ===
+rm -rf "$ROOTFS/home/macromag/.config"
+mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
