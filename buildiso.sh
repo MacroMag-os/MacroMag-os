@@ -2765,11 +2765,72 @@ EOPLYTH6
 find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -6 > "$OLDPWD/$ISO_DIR/boot/initramfs.img")
 rm -rf "$MINI_INIT"
 cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
+insmod all_video
+insmod gfxterm
+insmod png
+set gfxmode=1024x768x24,auto
+set gfxpayload=keep
+terminal_output gfxterm
+background_image /boot/grub/splash.png
 set default=0
-set timeout=3
+set timeout=5
 menuentry "MacroMag OS Desktop (x86_64)" {
-linux /boot/vmlinuz quiet splash vt.global_cursor_default=0 splash vt.global_cursor_default=0 splash loglevel=0 vt.global_cursor_default=0 video=1024x768-24 fbcon=map:9 video=1024x768-24 fbcon=map:9 fbcon=nodefer  rootflags=size=3500M rw
+linux /boot/vmlinuz quiet splash vt.global_cursor_default=0 splash vt.global_cursor_default=0 splash loglevel=0 vt.global_cursor_default=0 video=1024x768-24  video=1024x768-24  fbcon=nodefer  rootflags=size=3500M rw
 initrd /boot/initramfs.img
 }
 GRUBEOF
+
+# === FINALNE DOPINANIE PASKA, KREATORA I OBRAZU GRUB ===
+python3 - << 'EOFINAL'
+from PIL import Image
+import os
+
+# Logo MM w GRUB
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    im = Image.open(src).convert("RGBA")
+    bg = Image.new("RGB", (1024, 768), (5, 7, 12))
+    lg = im.resize((220, 220), Image.LANCZOS)
+    bg.paste(lg, (402, 274), lg)
+    os.makedirs("build_iso/boot/grub", exist_ok=True)
+    bg.save("build_iso/boot/grub/splash.png")
+
+# Przycisk MacroMag + logo MM w plugin-1 (Whisker Menu)
+for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
+           "build_rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"]:
+    if os.path.exists(xp):
+        txt = open(xp).read()
+        txt = txt.replace('<property name="plugin-1" type="empty">', '<property name="plugin-1" type="string" value="whiskermenu">')
+        if '<value type="int" value="1"/>' not in txt:
+            txt = txt.replace('<value type="int" value="20"/>', '<value type="int" value="1"/>' + chr(10) + '        <value type="int" value="20"/>')
+        if 'name="button-title"' not in txt:
+            rep = '<property name="plugin-1" type="string" value="whiskermenu">' + chr(10) + \
+                  '      <property name="button-title" type="string" value=" MacroMag"/>' + chr(10) + \
+                  '      <property name="button-icon" type="string" value="/usr/share/pixmaps/macromag-logo.png"/>' + chr(10) + \
+                  '      <property name="show-button-title" type="bool" value="true"/>' + chr(10) + \
+                  '      <property name="show-button-icon" type="bool" value="true"/>'
+            txt = txt.replace('<property name="plugin-1" type="string" value="whiskermenu">', rep)
+        open(xp, "w").write(txt)
+EOFINAL
+
+# Niezalezny autostart kreatora Ubuntu-style (uruchamia sie zawsze po wejsciu na pulpit)
+cat << 'EOINSTAUTO' > "$ROOTFS/etc/skel/.config/autostart/macromag-installer.desktop"
+[Desktop Entry]
+Type=Application
+Name=MacroMag Setup Wizard
+Exec=sh -c "sleep 3 && python3 /usr/local/bin/macromag-installer"
+EOINSTAUTO
+
+# Dzialajaca zielona rakieta w docku (xfce4-appfinder)
+sed -i 's|^Exec=.*|Exec=xfce4-appfinder|' "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-10/"*.desktop 2>/dev/null || true
+chmod +x "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-"*/*.desktop 2>/dev/null || true
+
+# Kopia do katalogu domowego + ponowne spakowanie squashfs z tymi zmianami
+rm -rf "$ROOTFS/home/macromag/.config"
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+rm -f "$ISO_DIR/boot/filesystem.squashfs"
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
