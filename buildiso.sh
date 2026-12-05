@@ -2441,6 +2441,10 @@ depend() {
     before checkfs fsck networking lightdm
 }
 start() {
+    modprobe simpledrm 2>/dev/null || true
+    modprobe drm 2>/dev/null || true
+    modprobe vmwgfx 2>/dev/null || true
+    udevadm trigger --action=add 2>/dev/null || true
     mkdir -p /run/plymouth
     /sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session 2>/dev/null || true
     /bin/plymouth --show-splash 2>/dev/null || true
@@ -2512,6 +2516,10 @@ depend() {
     before checkfs fsck networking lightdm
 }
 start() {
+    modprobe simpledrm 2>/dev/null || true
+    modprobe drm 2>/dev/null || true
+    modprobe vmwgfx 2>/dev/null || true
+    udevadm trigger --action=add 2>/dev/null || true
     mkdir -p /run/plymouth
     /sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session 2>/dev/null || true
     /bin/plymouth --show-splash 2>/dev/null || true
@@ -2544,6 +2552,40 @@ cat << 'EOSTARTV' > "$ROOTFS/usr/local/bin/macromag-startup"
 python3 /usr/local/bin/macromag-installer &
 EOSTARTV
 chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
+
+
+# === 1. NADANIE CHMOD +X WSZYSTKIM IKONOM W DOCKU (ZEBY KAZDA REAGOWALA NA KLIKNIECIE) ===
+chmod +x "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-"*/*.desktop 2>/dev/null || true
+chmod +x "$ROOTFS/usr/share/applications/"*.desktop 2>/dev/null || true
+
+# === 2. GWARANTOWANY PRZYCISK MACROMAG (WHISKER MENU Z SEARCH) NA POCZATKU GORNEGO PASKA ===
+python3 - << 'EOPAN8'
+for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
+           "build_rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"]:
+    try:
+        txt = open(xp).read()
+        if '<value type="int" value="1"/>' not in txt:
+            txt = txt.replace('<value type="int" value="20"/>', '<value type="int" value="1"/>
+        <value type="int" value="20"/>')
+        open(xp, "w").write(txt)
+    except Exception:
+        pass
+EOPAN8
+
+# === 3. PEWNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM (NOHUP + DISPLAY=:0) ===
+cat << 'EOSTART8' > "$ROOTFS/usr/local/bin/macromag-startup"
+#!/bin/sh
+export DISPLAY=:0
+/usr/local/bin/macromag-bootsplash
+nohup python3 /usr/local/bin/macromag-installer >/tmp/macromag-installer.log 2>&1 &
+EOSTART8
+chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
+
+# === 4. ODŚWIEŻENIE KONFIGURACJI W KATALOGU DOMOWYM ===
+rm -rf "$ROOTFS/home/macromag/.config"
+mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
