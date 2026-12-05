@@ -1,7 +1,7 @@
  # MacroMag OS: Modular Linux Distribution with Xfce by Adrian Morawski
 
 <p align="center">
-  <img src="hero.jpg" alt="MacroMag OS Demo" width="100%">
+  <img src="img.jpg" alt="MacroMag OS Demo" width="100%">
 </p>
 
 
