@@ -1657,7 +1657,7 @@ class UbuntuStyleInstaller(Gtk.Window):
             if user and pw:
                 GLib.idle_add(self.status_lbl.set_text, f"Creating user account '{user}'...")
                 subprocess.run(["sudo", "adduser", "-D", "-G", "wheel", user], stderr=subprocess.DEVNULL)
-                subprocess.run(["sudo", "chpasswd"], input=f"{user}:{pw}".encode(), stderr=subprocess.DEVNULL)
+                    subprocess.run(["sudo", "chpasswd"], input=f"{user}:{pw}".encode(), stderr=subprocess.DEVNULL)
             if host:
                 subprocess.run(["sudo", "hostname", host], stderr=subprocess.DEVNULL)
 
@@ -2367,7 +2367,7 @@ subprocess.run(["sudo", "ln", "-sf", f"/usr/share/zoneinfo/{tz}", "/etc/localtim
 GLib.idle_add(self.pb.set_fraction, 0.6)
 if u and pw:
 subprocess.run(["sudo", "adduser", "-D", "-G", "wheel", u], stderr=subprocess.DEVNULL)
-subprocess.run(["sudo", "chpasswd"], input=f"{u}:{pw}".encode(), stderr=subprocess.DEVNULL)
+    subprocess.run(["sudo", "chpasswd"], input=f"{u}:{pw}".encode(), stderr=subprocess.DEVNULL)
 if h:
 subprocess.run(["sudo", "hostname", h], stderr=subprocess.DEVNULL)
 if dk and dk != "live":
@@ -2580,6 +2580,12 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
 # === 4. ODŚWIEŻENIE KONFIGURACJI W KATALOGU DOMOWYM ===
 rm -rf "$ROOTFS/home/macromag/.config"
 mkdir -p "$ROOTFS/home/macromag/.config"
+cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
+chown -R 1000:1000 "$ROOTFS/home/macromag"
+
+sed -i 's|type="empty">|type="string" value="whiskermenu">|g' "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" 2>/dev/null || true
+sed -i 's|Exec=libreoffice %U|Exec=soffice|g' "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-14/"*.desktop 2>/dev/null || true
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
