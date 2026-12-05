@@ -2585,7 +2585,9 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 sed -i 's|type="empty">|type="string" value="whiskermenu">|g' "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" 2>/dev/null || true
 sed -i 's|Exec=libreoffice %U|Exec=soffice|g' "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-14/"*.desktop 2>/dev/null || true
+sed -i '139,142s/^/    /' "$ROOTFS/usr/local/bin/macromag-installer"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
+sed -i 's|^Exec=.*|Exec=xfce4-appfinder|' "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-10/"*.desktop 2>/dev/null || true
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
