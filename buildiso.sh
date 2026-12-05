@@ -3042,6 +3042,18 @@ EOWIZ12
 chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 
+
+# === ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU) ===
+chroot "$ROOTFS" sh -c "apk add --no-cache fastfetch || true"
+if [ -f "$ROOTFS/usr/bin/fastfetch" ]; then
+    cp -f "$ROOTFS/usr/bin/fastfetch" "$ROOTFS/usr/local/bin/fastfetch-real"
+    cat << 'EOFFWRAP' > "$ROOTFS/usr/local/bin/fastfetch"
+#!/bin/sh
+exec /usr/local/bin/fastfetch-real --logo /etc/macromag-ascii.txt --logo-color-1 cyan --logo-color-2 white --os-format "MacroMag OS 3.0 Xfce (x86_64)" "$@"
+EOFFWRAP
+    chmod +x "$ROOTFS/usr/local/bin/fastfetch"
+fi
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -3289,6 +3301,18 @@ Gtk.main()
 EOWIZ12
 chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
+
+
+# === ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU) ===
+chroot "$ROOTFS" sh -c "apk add --no-cache fastfetch || true"
+if [ -f "$ROOTFS/usr/bin/fastfetch" ]; then
+    cp -f "$ROOTFS/usr/bin/fastfetch" "$ROOTFS/usr/local/bin/fastfetch-real"
+    cat << 'EOFFWRAP' > "$ROOTFS/usr/local/bin/fastfetch"
+#!/bin/sh
+exec /usr/local/bin/fastfetch-real --logo /etc/macromag-ascii.txt --logo-color-1 cyan --logo-color-2 white --os-format "MacroMag OS 3.0 Xfce (x86_64)" "$@"
+EOFFWRAP
+    chmod +x "$ROOTFS/usr/local/bin/fastfetch"
+fi
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
