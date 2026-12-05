@@ -2044,7 +2044,7 @@ cp -f "$ROOTFS/etc/xdg/xfce4/panel/whiskermenu-1.rc" "$ROOTFS/etc/skel/.config/x
 # === 3. SKRYPT STARTOWY (LOGO + KONFIGURATOR UBUNTU-STYLE BEZ SREDNIKOW W .DESKTOP) ===
 cat << 'EOSTART5' > "$ROOTFS/usr/local/bin/macromag-startup"
 #!/bin/sh
-(sleep 3; xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true; xfce4-panel -r) &
+(sleep 3; xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true; ) &
 /usr/local/bin/macromag-bootsplash
 (sleep 2; /usr/local/bin/macromag-installer) &
 EOSTART5
@@ -2467,6 +2467,84 @@ chmod +x "$ROOTFS/etc/init.d/plymouth-quit"
 chroot "$ROOTFS" rc-update add plymouth-start sysinit 2>/dev/null || true
 chroot "$ROOTFS" rc-update add plymouth-quit default 2>/dev/null || true
 
+
+# === A. PRAWDZIWY BOOT SPLASH PLYMOUTH W OPENRC (SYSINIT -> LIGHTDM) ===
+chroot "$ROOTFS" apk add --no-cache plymouth 2>/dev/null || true
+
+PLY_R="$ROOTFS/usr/share/plymouth/themes/macromag"
+mkdir -p "$PLY_R" "$ROOTFS/etc/plymouth" "$ROOTFS/run/plymouth"
+
+python3 - << 'EOPLYV'
+from PIL import Image
+import os
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    Image.open(src).convert("RGBA").resize((220, 220), Image.LANCZOS).save("build_rootfs/usr/share/plymouth/themes/macromag/logo.png")
+EOPLYV
+
+cat << 'EOPCONFV' > "$ROOTFS/etc/plymouth/plymouthd.conf"
+[Daemon]
+Theme=macromag
+ShowDelay=0
+DeviceTimeout=5
+EOPCONFV
+
+cat << 'EOPTHV' > "$PLY_R/macromag.plymouth"
+[Plymouth Theme]
+Name=MacroMag
+Description=MacroMag OS Boot Splash
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/macromag
+HorizontalAlignment=.5
+VerticalAlignment=.5
+Transition=none
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
+EOPTHV
+
+cat << 'EOINITPLYV' > "$ROOTFS/etc/init.d/plymouth-start"
+#!/sbin/openrc-run
+description="Start Plymouth Boot Splash"
+depend() {
+    need dev
+    before checkfs fsck networking lightdm
+}
+start() {
+    mkdir -p /run/plymouth
+    /sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session 2>/dev/null || true
+    /bin/plymouth --show-splash 2>/dev/null || true
+    eend 0
+}
+EOINITPLYV
+chmod +x "$ROOTFS/etc/init.d/plymouth-start"
+
+cat << 'EOQUITPLYV' > "$ROOTFS/etc/init.d/plymouth-quit"
+#!/sbin/openrc-run
+description="Quit Plymouth Boot Splash before LightDM"
+depend() {
+    after local
+    before lightdm
+}
+start() {
+    /bin/plymouth quit --retain-splash 2>/dev/null || true
+    eend 0
+}
+EOQUITPLYV
+chmod +x "$ROOTFS/etc/init.d/plymouth-quit"
+
+chroot "$ROOTFS" rc-update add plymouth-start sysinit 2>/dev/null || true
+chroot "$ROOTFS" rc-update add plymouth-quit default 2>/dev/null || true
+
+# === B. CZYSTY SKRYPT STARTOWY (BEZ UKRYWANIA PANELI + OTWARCIE KREATORA UBUNTU) ===
+cat << 'EOSTARTV' > "$ROOTFS/usr/local/bin/macromag-startup"
+#!/bin/sh
+/usr/local/bin/macromag-bootsplash
+python3 /usr/local/bin/macromag-installer &
+EOSTARTV
+chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
@@ -2611,7 +2689,7 @@ cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
 set default=0
 set timeout=3
 menuentry "MacroMag OS Desktop (x86_64)" {
-linux /boot/vmlinuz quiet splash vt.global_cursor_default=0 splash loglevel=0 vt.global_cursor_default=0 video=1024x768-24 fbcon=map:9 video=1024x768-24 fbcon=map:9 fbcon=nodefer  rootflags=size=3500M rw
+linux /boot/vmlinuz quiet splash vt.global_cursor_default=0 splash vt.global_cursor_default=0 splash loglevel=0 vt.global_cursor_default=0 video=1024x768-24 fbcon=map:9 video=1024x768-24 fbcon=map:9 fbcon=nodefer  rootflags=size=3500M rw
 initrd /boot/initramfs.img
 }
 GRUBEOF
