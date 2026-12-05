@@ -126,8 +126,7 @@ cat << 'EOX' > "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-
       <property name="position-locked" type="bool" value="true"/>
       <property name="size" type="uint" value="28"/>
       <property name="plugin-ids" type="array">
-        <value type="int" value="1"/>
-        <value type="int" value="20"/>
+        <value type="int" value="1"/>" + chr(10) + "        <value type="int" value="20"/>
         <value type="int" value="21"/>
         <value type="int" value="22"/>
         <value type="int" value="23"/>
@@ -567,8 +566,7 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         <value type="double" value="0.95"/>
       </property>
       <property name="plugin-ids" type="array">
-        <value type="int" value="1"/>
-        <value type="int" value="20"/>
+        <value type="int" value="1"/>" + chr(10) + "        <value type="int" value="20"/>
         <value type="int" value="21"/>
         <value type="int" value="22"/>
         <value type="int" value="23"/>
@@ -853,8 +851,7 @@ cat << 'EOXP' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         <value type="double" value="0.72"/>
       </property>
       <property name="plugin-ids" type="array">
-        <value type="int" value="1"/>
-        <value type="int" value="20"/>
+        <value type="int" value="1"/>" + chr(10) + "        <value type="int" value="20"/>
         <value type="int" value="21"/>
         <value type="int" value="22"/>
         <value type="int" value="23"/>
@@ -2565,8 +2562,7 @@ for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
     try:
         txt = open(xp).read()
         if '<value type="int" value="1"/>' not in txt:
-            txt = txt.replace('<value type="int" value="20"/>', '<value type="int" value="1"/>
-        <value type="int" value="20"/>')
+            txt = txt.replace('<value type="int" value="20"/>', '<value type="int" value="1"/>" + chr(10) + "        <value type="int" value="20"/>')
         open(xp, "w").write(txt)
     except Exception:
         pass
