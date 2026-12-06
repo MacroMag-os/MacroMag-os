@@ -1,0 +1,44 @@
+name: Build MacroMag OS RPi Zero WH (ARMv6)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-rpi-zero:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-linux-gnueabihf parted dosfstools e2fsprogs curl binutils
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: arm-unknown-linux-musleabihf
+
+      - name: Build Raspberry Pi Zero WH image
+        run: ./buildimg-rpi-zero.sh
+
+      - name: Compress image
+        run: xz -9 -T0 MacroMag-rpi-zero-armv6.img
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MacroMag-rpi-zero-armv6-img
+          path: MacroMag-rpi-zero-armv6.img.xz
+
+      - name: Attach to GitHub Release on tag
+        if: startsWith(github.ref, refs/tags/)
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MacroMag-rpi-zero-armv6.img.xz
