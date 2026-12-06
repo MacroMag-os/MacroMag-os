@@ -199,7 +199,7 @@ parted -s "$IMG_NAME" mkpart primary ext4 "${BOOT_SIZE_MB}MiB" 100%
 LOOP_DEV=$(sudo losetup --find --show --partscan "$IMG_NAME")
 trap "sudo umount "$BUILD_DIR/mnt_boot" "$BUILD_DIR/mnt_root" 2>/dev/null || true; sudo losetup -d "$LOOP_DEV" 2>/dev/null || true" EXIT
 
-sudo mkfs.vfat -F 32 -n "MACROMAG_BOOT" "${LOOP_DEV}p1" >/dev/null
+sudo mkfs.vfat -F 32 -n "MMAG_BOOT" "${LOOP_DEV}p1" >/dev/null
 sudo mkfs.ext4 -F -L "MACROMAG_ROOT" "${LOOP_DEV}p2" >/dev/null
 
 mkdir -p "$BUILD_DIR/mnt_boot" "$BUILD_DIR/mnt_root"
