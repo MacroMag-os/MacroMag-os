@@ -38,7 +38,7 @@ jobs:
           path: MacroMag-rpi-zero-armv6.img.xz
 
       - name: Attach to GitHub Release on tag
-        if: startsWith(github.ref, refs/tags/)
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: MacroMag-rpi-zero-armv6.img.xz
