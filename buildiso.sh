@@ -3215,7 +3215,7 @@ def cmd_get_net():
 
 def main():
     print(CYAN + BOLD + "MacroMag Virtual Object Shell (VOS 1.0)" + RESET)
-    print(GRAY + "Open-source PowerShell-inspired shell for MacroMag OS. Type 'Get-Help' for commands." + RESET + "\n")
+    print(GRAY + "Autorska obiektowa powloka systemowa dla MacroMag OS. Wpisz 'Get-Help', aby zobaczyc liste polecen." + RESET + "\n")
     while True:
         try:
             cwd = os.getcwd().replace(os.path.expanduser("~"), "~")
@@ -3274,7 +3274,7 @@ chmod +x "$ROOTFS/usr/local/bin/vos"
 cat << 'EOVOSDESK' > "$ROOTFS/usr/share/applications/macromag-vos.desktop"
 [Desktop Entry]
 Type=Application
-Name=VOS Shell (PowerShell-style)
+Name=VOS Shell (MacroMag Object Shell)
 Comment=MacroMag Virtual Object Shell
 Exec=xfce4-terminal --title="MacroMag VOS Shell" -e /usr/local/bin/vos
 Icon=utilities-terminal
@@ -3358,6 +3358,48 @@ position=50%,center 46%,center
 user-background=false
 hide-user-image=false
 EOGDMCONF
+
+
+# === CZYSTY EKRAN LOGOWANIA BEZ PROSTOKATA + TYPOWY AWATAR UZYTKOWNIKA ===
+cat << 'EOGREETFIX' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+[greeter]
+background=/usr/share/macromag/login-bg.png
+theme-name=Adwaita-dark
+icon-theme-name=Papirus-Dark
+font-name=Sans 11
+default-user-image=avatar-default
+show-clock=true
+clock-format=%d %b  %H:%M
+indicators=~spacer;~clock;~spacer;~a11y;~power
+position=50%,center 46%,center
+user-background=false
+hide-user-image=false
+EOGREETFIX
+
+cat << 'EOGTKLOGIN' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+.lightdm-gtk-greeter #login_window,
+#login_window,
+#login_window frame,
+#login_window box {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+#login_window entry {
+    background-color: rgba(44, 46, 54, 0.92);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 9px 14px;
+}
+#login_window button {
+    background-color: rgba(44, 46, 54, 0.92);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+}
+EOGTKLOGIN
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
@@ -3780,7 +3822,7 @@ def cmd_get_net():
 
 def main():
     print(CYAN + BOLD + "MacroMag Virtual Object Shell (VOS 1.0)" + RESET)
-    print(GRAY + "Open-source PowerShell-inspired shell for MacroMag OS. Type 'Get-Help' for commands." + RESET + "\n")
+    print(GRAY + "Autorska obiektowa powloka systemowa dla MacroMag OS. Wpisz 'Get-Help', aby zobaczyc liste polecen." + RESET + "\n")
     while True:
         try:
             cwd = os.getcwd().replace(os.path.expanduser("~"), "~")
@@ -3839,7 +3881,7 @@ chmod +x "$ROOTFS/usr/local/bin/vos"
 cat << 'EOVOSDESK' > "$ROOTFS/usr/share/applications/macromag-vos.desktop"
 [Desktop Entry]
 Type=Application
-Name=VOS Shell (PowerShell-style)
+Name=VOS Shell (MacroMag Object Shell)
 Comment=MacroMag Virtual Object Shell
 Exec=xfce4-terminal --title="MacroMag VOS Shell" -e /usr/local/bin/vos
 Icon=utilities-terminal
@@ -3923,6 +3965,48 @@ position=50%,center 46%,center
 user-background=false
 hide-user-image=false
 EOGDMCONF
+
+
+# === CZYSTY EKRAN LOGOWANIA BEZ PROSTOKATA + TYPOWY AWATAR UZYTKOWNIKA ===
+cat << 'EOGREETFIX' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+[greeter]
+background=/usr/share/macromag/login-bg.png
+theme-name=Adwaita-dark
+icon-theme-name=Papirus-Dark
+font-name=Sans 11
+default-user-image=avatar-default
+show-clock=true
+clock-format=%d %b  %H:%M
+indicators=~spacer;~clock;~spacer;~a11y;~power
+position=50%,center 46%,center
+user-background=false
+hide-user-image=false
+EOGREETFIX
+
+cat << 'EOGTKLOGIN' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
+.lightdm-gtk-greeter #login_window,
+#login_window,
+#login_window frame,
+#login_window box {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+#login_window entry {
+    background-color: rgba(44, 46, 54, 0.92);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 9px 14px;
+}
+#login_window button {
+    background-color: rgba(44, 46, 54, 0.92);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+}
+EOGTKLOGIN
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
