@@ -3485,46 +3485,66 @@ chroot "$ROOTFS" apk add --no-cache lightdm-dev 2>/dev/null || true
 
 cat << 'EOGREETPY' > "$ROOTFS/usr/local/bin/macromag-greeter"
 #!/usr/bin/env python3
-import gi, os, time
+import gi, time, subprocess
 gi.require_version("Gtk", "3.0")
 gi.require_version("LightDM", "1")
 from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, LightDM
 
 CSS = b'''
-window { background-color: #1a1b20; color: #ffffff; }
-.top-bar { background-color: rgba(15, 16, 20, 0.75); padding: 6px 16px; }
+window { background-color: #1c1d22; color: #ffffff; }
+.top-bar { background-color: #141519; padding: 6px 18px; }
 .clock-lbl { font-size: 13px; font-weight: 700; color: #e2e8f0; }
-.user-lbl { font-size: 18px; font-weight: 700; color: #ffffff; }
+.avatar-circle {
+    background-color: #2f3139;
+    border-radius: 999px;
+    padding: 22px;
+}
+.user-lbl { font-size: 18px; font-weight: 600; color: #f1f5f9; }
 entry {
-    background-color: #2c2e36;
+    background-color: #32343d;
+    background-image: none;
     color: #ffffff;
-    border: 1px solid #3f424e;
+    border: 1px solid #454854;
     border-radius: 10px;
     padding: 10px 14px;
     font-size: 14px;
+    caret-color: #ffffff;
 }
-entry:focus { border-color: #3b82f6; }
-button.login-btn {
-    background-color: #2563eb;
-    color: #ffffff;
-    border-radius: 10px;
-    padding: 9px 24px;
-    font-weight: 700;
+entry:focus { border-color: #60a5fa; }
+button.round-btn {
+    background-color: #32343d;
+    background-image: none;
+    color: #e2e8f0;
+    border: 1px solid #454854;
+    border-radius: 999px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0px;
+}
+button.round-btn:hover { background-color: #40434e; }
+button.power-btn {
+    background-color: transparent;
+    background-image: none;
     border: none;
+    color: #e2e8f0;
+    padding: 2px 6px;
 }
-button.login-btn:hover { background-color: #3b82f6; }
 .err-lbl { color: #f87171; font-size: 13px; }
-.brand-lbl { font-size: 20px; font-weight: 700; color: #d7dae0; }
+.brand-lbl { font-size: 22px; font-weight: 700; color: #d1d5db; }
 '''
 
 class MacroMagGreeter(Gtk.Window):
     def __init__(self):
         super().__init__()
-        self.fullscreen()
         self.set_decorated(False)
+        scr = Gdk.Screen.get_default()
+        self.set_default_size(scr.get_width(), scr.get_height())
+        self.resize(scr.get_width(), scr.get_height())
+        self.move(0, 0)
+
         prov = Gtk.CssProvider()
         prov.load_from_data(CSS)
-        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        Gtk.StyleContext.add_provider_for_screen(scr, prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
         self.greeter = LightDM.Greeter()
         self.greeter.connect("show-prompt", self.on_prompt)
@@ -3534,24 +3554,34 @@ class MacroMagGreeter(Gtk.Window):
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.add(root)
 
-        # Gorny pasek z zegarem
+        # Gorny pasek (wyśrodkowany zegar + ikona zasilania po prawej)
         top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         top.get_style_context().add_class("top-bar")
         self.clock = Gtk.Label()
         self.clock.get_style_context().add_class("clock-lbl")
         top.set_center_widget(self.clock)
+
+        pwr = Gtk.Button.new_from_icon_name("system-shutdown-symbolic", Gtk.IconSize.MENU)
+        pwr.get_style_context().add_class("power-btn")
+        pwr.connect("clicked", lambda _: subprocess.run(["poweroff"]))
+        top.pack_end(pwr, False, False, 0)
         root.pack_start(top, False, False, 0)
+
         self.tick()
         GLib.timeout_add(1000, self.tick)
 
-        # Srodek: awatar, nazwa uzytkownika, pole hasla (bez zadnego bialego prostokata!)
-        center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        # Srodek ekranu (identyczny uklad jak w Debianie 13)
+        center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         center.set_valign(Gtk.Align.CENTER)
         center.set_halign(Gtk.Align.CENTER)
 
+        av_box = Gtk.Box()
+        av_box.get_style_context().add_class("avatar-circle")
+        av_box.set_halign(Gtk.Align.CENTER)
         av = Gtk.Image.new_from_icon_name("avatar-default-symbolic", Gtk.IconSize.DIALOG)
-        av.set_pixel_size(84)
-        center.pack_start(av, False, False, 4)
+        av.set_pixel_size(72)
+        av_box.add(av)
+        center.pack_start(av_box, False, False, 2)
 
         users = LightDM.UserList.get_instance().get_users()
         self.username = users[0].get_name() if users else "macromag"
@@ -3561,17 +3591,25 @@ class MacroMagGreeter(Gtk.Window):
         ulbl.get_style_context().add_class("user-lbl")
         center.pack_start(ulbl, False, False, 2)
 
+        # Poziomy pasek: okragly przycisk strzalki + pole Password z ikona oka
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        row.set_halign(Gtk.Align.CENTER)
+
+        back_btn = Gtk.Button(label="‹")
+        back_btn.get_style_context().add_class("round-btn")
+        back_btn.connect("clicked", lambda _: self.pw.set_text(""))
+        row.pack_start(back_btn, False, False, 0)
+
         self.pw = Gtk.Entry()
         self.pw.set_visibility(False)
         self.pw.set_placeholder_text("Password")
-        self.pw.set_size_request(260, -1)
+        self.pw.set_size_request(250, -1)
+        self.pw.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY, "view-reveal-symbolic")
+        self.pw.connect("icon-press", self.toggle_pw)
         self.pw.connect("activate", self.start_auth)
-        center.pack_start(self.pw, False, False, 2)
+        row.pack_start(self.pw, False, False, 0)
 
-        btn = Gtk.Button(label="Log In")
-        btn.get_style_context().add_class("login-btn")
-        btn.connect("clicked", self.start_auth)
-        center.pack_start(btn, False, False, 2)
+        center.pack_start(row, False, False, 2)
 
         self.err = Gtk.Label(label="")
         self.err.get_style_context().add_class("err-lbl")
@@ -3579,12 +3617,12 @@ class MacroMagGreeter(Gtk.Window):
 
         root.pack_start(center, True, True, 0)
 
-        # Dol: logo MM i napis MacroMag OS
+        # Dol ekranu: logo MM i napis MacroMag OS
         bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         bottom.set_halign(Gtk.Align.CENTER)
-        bottom.set_margin_bottom(32)
+        bottom.set_margin_bottom(38)
         try:
-            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 34, 34, True)
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 36, 36, True)
             bottom.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
         except Exception:
             pass
@@ -3594,6 +3632,9 @@ class MacroMagGreeter(Gtk.Window):
         root.pack_end(bottom, False, False, 0)
 
         self.pw.grab_focus()
+
+    def toggle_pw(self, entry, icon_pos, event):
+        entry.set_visibility(not entry.get_visibility())
 
     def tick(self):
         self.clock.set_text(time.strftime("%d %b  %H:%M"))
