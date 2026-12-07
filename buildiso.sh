@@ -3466,6 +3466,19 @@ clock-format=%d %b  %H:%M
 EOSLICK
 fi
 
+
+chroot "$ROOTFS" apk add --no-cache gnome-themes-extra adwaita-icon-theme 2>/dev/null || true
+sed -i "s|theme-name=.*|theme-name=Adwaita-dark|g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+cat << 'EOCSS2' > "$ROOTFS/etc/lightdm/greeter.css"
+window, #login_window, #login_window frame, #login_window box {
+    background-color: #1a1b20;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+}
+EOCSS2
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4137,6 +4150,19 @@ show-keyboard=false
 clock-format=%d %b  %H:%M
 EOSLICK
 fi
+
+
+chroot "$ROOTFS" apk add --no-cache gnome-themes-extra adwaita-icon-theme 2>/dev/null || true
+sed -i "s|theme-name=.*|theme-name=Adwaita-dark|g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+cat << 'EOCSS2' > "$ROOTFS/etc/lightdm/greeter.css"
+window, #login_window, #login_window frame, #login_window box {
+    background-color: #1a1b20;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+}
+EOCSS2
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
