@@ -3054,6 +3054,233 @@ EOFFWRAP
     chmod +x "$ROOTFS/usr/local/bin/fastfetch"
 fi
 
+
+# === 1. PRZEZROCZYSTY, SZKLANY EKRAN LOGOWANIA LIGHTDM (Z TAPETA I LOGO MM) ===
+mkdir -p "$ROOTFS/etc/lightdm" "$ROOTFS/usr/share/macromag"
+cp -f "$ROOTFS/usr/share/backgrounds/"* "$ROOTFS/usr/share/macromag/login-bg.png" 2>/dev/null || cp -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" "$ROOTFS/usr/share/macromag/login-bg.png"
+
+cat << 'EOGREETCSS' > "$ROOTFS/etc/lightdm/greeter.css"
+#login_window, #panel_window {
+    background-color: rgba(12, 16, 24, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    color: #ffffff;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+}
+#panel_window {
+    border-radius: 0px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+entry {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+button {
+    background-color: rgba(37, 99, 235, 0.88);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 8px 18px;
+    font-weight: 700;
+    border: none;
+}
+button:hover {
+    background-color: rgba(59, 130, 246, 0.98);
+}
+EOGREETCSS
+
+cat << 'EOLIGHTDM' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+[greeter]
+background=/usr/share/macromag/login-bg.png
+theme-name=Adwaita-dark
+icon-theme-name=Papirus-Dark
+font-name=Sans 11
+default-user-image=/usr/share/pixmaps/macromag-logo.png
+show-clock=true
+clock-format=%H:%M  •  %d %b %Y
+indicators=~host;~spacer;~clock;~spacer;~power
+position=50%,center 52%,center
+user-background=false
+hide-user-image=false
+screensaver-timeout=60
+EOLIGHTDM
+
+# === 2. MOZLIWOSC UTWORZENIA WLASNEGO UZYTKOWNIKA I PRZELACZENIA LOGOWANIA W KREATORZE ===
+# Dopisujemy ustawienie domyslnego uzytkownika w LightDM po utworzeniu nowego konta w macromag-installer
+sed -i 's|subprocess.run(\["sudo", "chpasswd"\], input=(u + ":" + pw).encode(), stderr=subprocess.DEVNULL)|subprocess.run(["sudo", "chpasswd"], input=(u + ":" + pw).encode(), stderr=subprocess.DEVNULL); subprocess.run(["sudo", "sh", "-c", "mkdir -p /home/" + u + "/.config \&\& cp -rf /etc/skel/.config/. /home/" + u + "/.config/ \&\& chown -R " + u + ":" + u + " /home/" + u])|g' "$ROOTFS/usr/local/bin/macromag-installer" 2>/dev/null || true
+
+# === 3. WBUDOWANA NA STALE AUTORSKA POWLOKA OBIEKTOWA VOS (WZOROWANA NA POWERSHELL BEZ .NET) ===
+cat << 'EOVOS' > "$ROOTFS/usr/local/bin/vos"
+#!/usr/bin/env python3
+import os, sys, shutil, subprocess, platform, datetime, getpass, socket
+
+CYAN = "\033[96m"
+BLUE = "\033[94m"
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+GRAY = "\033[90m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+def print_table(headers, rows):
+    if not rows:
+        print(GRAY + "(No objects returned)" + RESET)
+        return
+    widths = [len(h) for h in headers]
+    for r in rows:
+        for i, val in enumerate(r):
+            widths[i] = max(widths[i], len(str(val)))
+    fmt = "  ".join("{:<" + str(w) + "}" for w in widths)
+    print(CYAN + BOLD + fmt.format(*headers) + RESET)
+    print(GRAY + fmt.format(*["-" * w for w in widths]) + RESET)
+    for r in rows:
+        print(fmt.format(*[str(v) for v in r]))
+
+def cmd_get_process(filt=None):
+    rows = []
+    for pid in sorted(os.listdir("/proc"), key=lambda x: int(x) if x.isdigit() else 999999):
+        if not pid.isdigit():
+            continue
+        try:
+            name = open(f"/proc/{pid}/comm").read().strip()
+            if filt and filt.lower() not in name.lower():
+                continue
+            status = open(f"/proc/{pid}/status").read()
+            vm = "0 MB"
+            for line in status.splitlines():
+                if line.startswith("VmRSS:"):
+                    kb = int(line.split()[1])
+                    vm = f"{kb / 1024:.1f} MB"
+                    break
+            rows.append([pid, name, vm])
+        except Exception:
+            pass
+    print_table(["PID", "ProcessName", "Memory(WS)"], rows[:35])
+
+def cmd_get_childitem(path="."):
+    target = os.path.expanduser(path)
+    if not os.path.exists(target):
+        print(YELLOW + f"Get-ChildItem: Cannot find path '{target}'" + RESET)
+        return
+    rows = []
+    for entry in sorted(os.listdir(target)):
+        full = os.path.join(target, entry)
+        try:
+            st = os.stat(full)
+            mode = "d----" if os.path.isdir(full) else "-a---"
+            mtime = datetime.datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M")
+            size = "<DIR>" if os.path.isdir(full) else f"{st.st_size} B"
+            rows.append([mode, mtime, size, entry])
+        except Exception:
+            pass
+    print_table(["Mode", "LastWriteTime", "Length", "Name"], rows)
+
+def cmd_get_sysinfo():
+    mem = {}
+    try:
+        for l in open("/proc/meminfo"):
+            if ":" in l:
+                k, v = l.split(":", 1)
+                mem[k] = int(v.strip().split()[0])
+    except Exception:
+        pass
+    tot = mem.get("MemTotal", 0) / 1024
+    avail = mem.get("MemAvailable", 0) / 1024
+    du = shutil.disk_usage("/")
+    rows = [
+        ["OS Name", "MacroMag OS 3.0 Xfce (x86_64)"],
+        ["Shell Engine", "VOS 1.0 (Object-Oriented Open Source Shell)"],
+        ["Host Name", socket.gethostname()],
+        ["Current User", getpass.getuser()],
+        ["Kernel", platform.release()],
+        ["Memory (RAM)", f"{tot - avail:.0f} MB used / {tot:.0f} MB total"],
+        ["Root Disk (/)", f"{du.used / (1024**3):.2f} GB used / {du.total / (1024**3):.2f} GB total"],
+    ]
+    print_table(["Property", "Value"], rows)
+
+def cmd_get_net():
+    rows = []
+    for iface in sorted(os.listdir("/sys/class/net")):
+        state = "unknown"
+        mac = "-"
+        try:
+            state = open(f"/sys/class/net/{iface}/operstate").read().strip()
+            mac = open(f"/sys/class/net/{iface}/address").read().strip()
+        except Exception:
+            pass
+        rows.append([iface, state.upper(), mac])
+    print_table(["InterfaceAlias", "Status", "MacAddress"], rows)
+
+def main():
+    print(CYAN + BOLD + "MacroMag Virtual Object Shell (VOS 1.0)" + RESET)
+    print(GRAY + "Open-source PowerShell-inspired shell for MacroMag OS. Type 'Get-Help' for commands." + RESET + "\n")
+    while True:
+        try:
+            cwd = os.getcwd().replace(os.path.expanduser("~"), "~")
+            prompt = f"{BLUE}VOS{RESET} {GREEN}{cwd}{RESET}> "
+            line = input(prompt).strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not line:
+            continue
+        parts = line.split()
+        cmd = parts[0].lower()
+        arg = " ".join(parts[1:]) if len(parts) > 1 else ""
+
+        if cmd in ("exit", "quit"):
+            break
+        elif cmd in ("get-help", "help"):
+            print_table(
+                ["Cmdlet", "Alias", "Description"],
+                [
+                    ["Get-ChildItem [path]", "gci, ls, dir", "List files and directories as structured objects"],
+                    ["Get-Process [filter]", "ps, gps", "List active system processes and RAM usage"],
+                    ["Get-SystemInfo", "sysinfo", "Display MacroMag OS hardware and memory properties"],
+                    ["Get-NetAdapter", "netinfo", "Display network interfaces and MAC addresses"],
+                    ["Set-Location <path>", "cd, sl", "Change current working directory"],
+                    ["Clear-Host", "cls, clear", "Clear the VOS terminal screen"],
+                    ["Invoke-Package <pkg>", "mur install", "Install software via MacroMag User Repository"],
+                ]
+            )
+        elif cmd in ("get-childitem", "gci", "dir", "ls"):
+            cmd_get_childitem(arg or ".")
+        elif cmd in ("get-process", "gps", "ps"):
+            cmd_get_process(arg or None)
+        elif cmd in ("get-systeminfo", "sysinfo"):
+            cmd_get_sysinfo()
+        elif cmd in ("get-netadapter", "netinfo"):
+            cmd_get_net()
+        elif cmd in ("set-location", "sl", "cd"):
+            target_dir = os.path.expanduser(arg or "~")
+            try:
+                os.chdir(target_dir)
+            except Exception as e:
+                print(YELLOW + f"Set-Location: {e}" + RESET)
+        elif cmd in ("clear-host", "cls", "clear"):
+            os.system("clear")
+        elif cmd == "invoke-package" and arg:
+            os.system(f"sudo mur install {arg}")
+        else:
+            os.system(line)
+
+if __name__ == "__main__":
+    main()
+EOVOS
+chmod +x "$ROOTFS/usr/local/bin/vos"
+
+cat << 'EOVOSDESK' > "$ROOTFS/usr/share/applications/macromag-vos.desktop"
+[Desktop Entry]
+Type=Application
+Name=VOS Shell (PowerShell-style)
+Comment=MacroMag Virtual Object Shell
+Exec=xfce4-terminal --title="MacroMag VOS Shell" -e /usr/local/bin/vos
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+EOVOSDESK
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -3313,6 +3540,233 @@ exec /usr/local/bin/fastfetch-real --logo /etc/macromag-ascii.txt --logo-color-1
 EOFFWRAP
     chmod +x "$ROOTFS/usr/local/bin/fastfetch"
 fi
+
+
+# === 1. PRZEZROCZYSTY, SZKLANY EKRAN LOGOWANIA LIGHTDM (Z TAPETA I LOGO MM) ===
+mkdir -p "$ROOTFS/etc/lightdm" "$ROOTFS/usr/share/macromag"
+cp -f "$ROOTFS/usr/share/backgrounds/"* "$ROOTFS/usr/share/macromag/login-bg.png" 2>/dev/null || cp -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" "$ROOTFS/usr/share/macromag/login-bg.png"
+
+cat << 'EOGREETCSS' > "$ROOTFS/etc/lightdm/greeter.css"
+#login_window, #panel_window {
+    background-color: rgba(12, 16, 24, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    color: #ffffff;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+}
+#panel_window {
+    border-radius: 0px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+entry {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+button {
+    background-color: rgba(37, 99, 235, 0.88);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 8px 18px;
+    font-weight: 700;
+    border: none;
+}
+button:hover {
+    background-color: rgba(59, 130, 246, 0.98);
+}
+EOGREETCSS
+
+cat << 'EOLIGHTDM' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+[greeter]
+background=/usr/share/macromag/login-bg.png
+theme-name=Adwaita-dark
+icon-theme-name=Papirus-Dark
+font-name=Sans 11
+default-user-image=/usr/share/pixmaps/macromag-logo.png
+show-clock=true
+clock-format=%H:%M  •  %d %b %Y
+indicators=~host;~spacer;~clock;~spacer;~power
+position=50%,center 52%,center
+user-background=false
+hide-user-image=false
+screensaver-timeout=60
+EOLIGHTDM
+
+# === 2. MOZLIWOSC UTWORZENIA WLASNEGO UZYTKOWNIKA I PRZELACZENIA LOGOWANIA W KREATORZE ===
+# Dopisujemy ustawienie domyslnego uzytkownika w LightDM po utworzeniu nowego konta w macromag-installer
+sed -i 's|subprocess.run(\["sudo", "chpasswd"\], input=(u + ":" + pw).encode(), stderr=subprocess.DEVNULL)|subprocess.run(["sudo", "chpasswd"], input=(u + ":" + pw).encode(), stderr=subprocess.DEVNULL); subprocess.run(["sudo", "sh", "-c", "mkdir -p /home/" + u + "/.config \&\& cp -rf /etc/skel/.config/. /home/" + u + "/.config/ \&\& chown -R " + u + ":" + u + " /home/" + u])|g' "$ROOTFS/usr/local/bin/macromag-installer" 2>/dev/null || true
+
+# === 3. WBUDOWANA NA STALE AUTORSKA POWLOKA OBIEKTOWA VOS (WZOROWANA NA POWERSHELL BEZ .NET) ===
+cat << 'EOVOS' > "$ROOTFS/usr/local/bin/vos"
+#!/usr/bin/env python3
+import os, sys, shutil, subprocess, platform, datetime, getpass, socket
+
+CYAN = "\033[96m"
+BLUE = "\033[94m"
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+GRAY = "\033[90m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+def print_table(headers, rows):
+    if not rows:
+        print(GRAY + "(No objects returned)" + RESET)
+        return
+    widths = [len(h) for h in headers]
+    for r in rows:
+        for i, val in enumerate(r):
+            widths[i] = max(widths[i], len(str(val)))
+    fmt = "  ".join("{:<" + str(w) + "}" for w in widths)
+    print(CYAN + BOLD + fmt.format(*headers) + RESET)
+    print(GRAY + fmt.format(*["-" * w for w in widths]) + RESET)
+    for r in rows:
+        print(fmt.format(*[str(v) for v in r]))
+
+def cmd_get_process(filt=None):
+    rows = []
+    for pid in sorted(os.listdir("/proc"), key=lambda x: int(x) if x.isdigit() else 999999):
+        if not pid.isdigit():
+            continue
+        try:
+            name = open(f"/proc/{pid}/comm").read().strip()
+            if filt and filt.lower() not in name.lower():
+                continue
+            status = open(f"/proc/{pid}/status").read()
+            vm = "0 MB"
+            for line in status.splitlines():
+                if line.startswith("VmRSS:"):
+                    kb = int(line.split()[1])
+                    vm = f"{kb / 1024:.1f} MB"
+                    break
+            rows.append([pid, name, vm])
+        except Exception:
+            pass
+    print_table(["PID", "ProcessName", "Memory(WS)"], rows[:35])
+
+def cmd_get_childitem(path="."):
+    target = os.path.expanduser(path)
+    if not os.path.exists(target):
+        print(YELLOW + f"Get-ChildItem: Cannot find path '{target}'" + RESET)
+        return
+    rows = []
+    for entry in sorted(os.listdir(target)):
+        full = os.path.join(target, entry)
+        try:
+            st = os.stat(full)
+            mode = "d----" if os.path.isdir(full) else "-a---"
+            mtime = datetime.datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M")
+            size = "<DIR>" if os.path.isdir(full) else f"{st.st_size} B"
+            rows.append([mode, mtime, size, entry])
+        except Exception:
+            pass
+    print_table(["Mode", "LastWriteTime", "Length", "Name"], rows)
+
+def cmd_get_sysinfo():
+    mem = {}
+    try:
+        for l in open("/proc/meminfo"):
+            if ":" in l:
+                k, v = l.split(":", 1)
+                mem[k] = int(v.strip().split()[0])
+    except Exception:
+        pass
+    tot = mem.get("MemTotal", 0) / 1024
+    avail = mem.get("MemAvailable", 0) / 1024
+    du = shutil.disk_usage("/")
+    rows = [
+        ["OS Name", "MacroMag OS 3.0 Xfce (x86_64)"],
+        ["Shell Engine", "VOS 1.0 (Object-Oriented Open Source Shell)"],
+        ["Host Name", socket.gethostname()],
+        ["Current User", getpass.getuser()],
+        ["Kernel", platform.release()],
+        ["Memory (RAM)", f"{tot - avail:.0f} MB used / {tot:.0f} MB total"],
+        ["Root Disk (/)", f"{du.used / (1024**3):.2f} GB used / {du.total / (1024**3):.2f} GB total"],
+    ]
+    print_table(["Property", "Value"], rows)
+
+def cmd_get_net():
+    rows = []
+    for iface in sorted(os.listdir("/sys/class/net")):
+        state = "unknown"
+        mac = "-"
+        try:
+            state = open(f"/sys/class/net/{iface}/operstate").read().strip()
+            mac = open(f"/sys/class/net/{iface}/address").read().strip()
+        except Exception:
+            pass
+        rows.append([iface, state.upper(), mac])
+    print_table(["InterfaceAlias", "Status", "MacAddress"], rows)
+
+def main():
+    print(CYAN + BOLD + "MacroMag Virtual Object Shell (VOS 1.0)" + RESET)
+    print(GRAY + "Open-source PowerShell-inspired shell for MacroMag OS. Type 'Get-Help' for commands." + RESET + "\n")
+    while True:
+        try:
+            cwd = os.getcwd().replace(os.path.expanduser("~"), "~")
+            prompt = f"{BLUE}VOS{RESET} {GREEN}{cwd}{RESET}> "
+            line = input(prompt).strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not line:
+            continue
+        parts = line.split()
+        cmd = parts[0].lower()
+        arg = " ".join(parts[1:]) if len(parts) > 1 else ""
+
+        if cmd in ("exit", "quit"):
+            break
+        elif cmd in ("get-help", "help"):
+            print_table(
+                ["Cmdlet", "Alias", "Description"],
+                [
+                    ["Get-ChildItem [path]", "gci, ls, dir", "List files and directories as structured objects"],
+                    ["Get-Process [filter]", "ps, gps", "List active system processes and RAM usage"],
+                    ["Get-SystemInfo", "sysinfo", "Display MacroMag OS hardware and memory properties"],
+                    ["Get-NetAdapter", "netinfo", "Display network interfaces and MAC addresses"],
+                    ["Set-Location <path>", "cd, sl", "Change current working directory"],
+                    ["Clear-Host", "cls, clear", "Clear the VOS terminal screen"],
+                    ["Invoke-Package <pkg>", "mur install", "Install software via MacroMag User Repository"],
+                ]
+            )
+        elif cmd in ("get-childitem", "gci", "dir", "ls"):
+            cmd_get_childitem(arg or ".")
+        elif cmd in ("get-process", "gps", "ps"):
+            cmd_get_process(arg or None)
+        elif cmd in ("get-systeminfo", "sysinfo"):
+            cmd_get_sysinfo()
+        elif cmd in ("get-netadapter", "netinfo"):
+            cmd_get_net()
+        elif cmd in ("set-location", "sl", "cd"):
+            target_dir = os.path.expanduser(arg or "~")
+            try:
+                os.chdir(target_dir)
+            except Exception as e:
+                print(YELLOW + f"Set-Location: {e}" + RESET)
+        elif cmd in ("clear-host", "cls", "clear"):
+            os.system("clear")
+        elif cmd == "invoke-package" and arg:
+            os.system(f"sudo mur install {arg}")
+        else:
+            os.system(line)
+
+if __name__ == "__main__":
+    main()
+EOVOS
+chmod +x "$ROOTFS/usr/local/bin/vos"
+
+cat << 'EOVOSDESK' > "$ROOTFS/usr/share/applications/macromag-vos.desktop"
+[Desktop Entry]
+Type=Application
+Name=VOS Shell (PowerShell-style)
+Comment=MacroMag Virtual Object Shell
+Exec=xfce4-terminal --title="MacroMag VOS Shell" -e /usr/local/bin/vos
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+EOVOSDESK
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
