@@ -4517,40 +4517,51 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
-# === PELNOEKRANOWY GREETER Z MENEDZEREM OKIEN XFWM4 W TLE ===
+# === PELNOEKRANOWY PRZEZROCZYSTY GREETER Z TWORZENIEM KONTA I LOGOWANIEM BEZ HASLA ===
+python3 - << 'EOBLURBG'
+from PIL import Image, ImageFilter, ImageEnhance
+import os
+src = "tape.png" if os.path.exists("tape.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    im = Image.open(src).convert("RGB").resize((1920, 1080), Image.LANCZOS)
+    im = im.filter(ImageFilter.GaussianBlur(radius=22))
+    im = ImageEnhance.Brightness(im).enhance(0.45)
+    os.makedirs("build_rootfs/usr/share/macromag", exist_ok=True)
+    im.save("build_rootfs/usr/share/macromag/login-blur.png")
+EOBLURBG
+
 cat << 'EOGREETWRAP' > "$ROOTFS/usr/local/bin/macromag-greeter-run"
 #!/bin/sh
-xfwm4 --compositor=off --daemon 2>/dev/null || true
-xsetroot -solid "#1c1d22" 2>/dev/null || true
+xfwm4 --compositor=on --daemon 2>/dev/null || true
+if command -v feh >/dev/null 2>&1 && [ -f /usr/share/macromag/login-blur.png ]; then
+    feh --bg-fill /usr/share/macromag/login-blur.png 2>/dev/null || true
+fi
 exec python3 /usr/local/bin/macromag-greeter
 EOGREETWRAP
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter-run"
 
-sed -i "s|Exec=/usr/local/bin/macromag-greeter|Exec=/usr/local/bin/macromag-greeter-run|g" "$ROOTFS/usr/share/xgreeters/macromag-greeter.desktop"
-
-# Nadpisujemy skrypt greetera tak, aby zawsze rozciagal sie na pelny ekran monitora
 cat << 'EOGREETPY2' > "$ROOTFS/usr/local/bin/macromag-greeter"
 #!/usr/bin/env python3
-import gi, time, subprocess
+import gi, time, subprocess, os
 gi.require_version("Gtk", "3.0")
 gi.require_version("LightDM", "1")
 from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, LightDM
 
 CSS = b'''
-window { background-color: #1c1d22; color: #ffffff; }
-.top-bar { background-color: #141519; padding: 6px 18px; }
+window { background-color: rgba(22, 24, 30, 0.72); color: #ffffff; }
+.top-bar { background-color: rgba(14, 15, 19, 0.78); padding: 6px 18px; }
 .clock-lbl { font-size: 13px; font-weight: 700; color: #e2e8f0; }
 .avatar-circle {
-    background-color: #2f3139;
+    background-color: rgba(47, 49, 57, 0.85);
     border-radius: 999px;
     padding: 24px;
 }
 .user-lbl { font-size: 18px; font-weight: 600; color: #f1f5f9; }
 entry {
-    background-color: #32343d;
+    background-color: rgba(50, 52, 61, 0.88);
     background-image: none;
     color: #ffffff;
-    border: 1px solid #454854;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 10px;
     padding: 10px 14px;
     font-size: 14px;
@@ -4558,16 +4569,27 @@ entry {
 }
 entry:focus { border-color: #60a5fa; }
 button.round-btn {
-    background-color: #32343d;
+    background-color: rgba(50, 52, 61, 0.88);
     background-image: none;
     color: #e2e8f0;
-    border: 1px solid #454854;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
     min-width: 36px;
     min-height: 36px;
     padding: 0px;
 }
-button.round-btn:hover { background-color: #40434e; }
+button.round-btn:hover { background-color: rgba(70, 74, 88, 0.95); }
+button.action-pill {
+    background-color: rgba(255, 255, 255, 0.10);
+    background-image: none;
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+}
+button.action-pill:hover { background-color: rgba(59, 130, 246, 0.85); color: #ffffff; }
 button.power-btn {
     background-color: transparent;
     background-image: none;
@@ -4583,6 +4605,12 @@ class MacroMagGreeter(Gtk.Window):
     def __init__(self):
         super().__init__()
         self.set_decorated(False)
+        scr = Gdk.Screen.get_default()
+        vis = scr.get_rgba_visual()
+        if vis and scr.is_composited():
+            self.set_visual(vis)
+        self.set_app_paintable(True)
+
         disp = Gdk.Display.get_default()
         mon = disp.get_primary_monitor() or disp.get_monitor(0)
         geo = mon.get_geometry()
@@ -4593,7 +4621,7 @@ class MacroMagGreeter(Gtk.Window):
 
         prov = Gtk.CssProvider()
         prov.load_from_data(CSS)
-        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        Gtk.StyleContext.add_provider_for_screen(scr, prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
         self.greeter = LightDM.Greeter()
         self.greeter.connect("show-prompt", self.on_prompt)
@@ -4618,25 +4646,28 @@ class MacroMagGreeter(Gtk.Window):
         self.tick()
         GLib.timeout_add(1000, self.tick)
 
-        center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        center.set_valign(Gtk.Align.CENTER)
-        center.set_halign(Gtk.Align.CENTER)
+        self.stack = Gtk.Stack()
+        self.stack.set_valign(Gtk.Align.CENTER)
+        self.stack.set_halign(Gtk.Align.CENTER)
+        root.pack_start(self.stack, True, True, 0)
 
+        # WIDOK 1: LOGOWANIE
+        login_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         av_box = Gtk.Box()
         av_box.get_style_context().add_class("avatar-circle")
         av_box.set_halign(Gtk.Align.CENTER)
         av = Gtk.Image.new_from_icon_name("avatar-default-symbolic", Gtk.IconSize.DIALOG)
         av.set_pixel_size(76)
         av_box.add(av)
-        center.pack_start(av_box, False, False, 2)
+        login_box.pack_start(av_box, False, False, 2)
 
         users = LightDM.UserList.get_instance().get_users()
         self.username = users[0].get_name() if users else "macromag"
         disp_name = users[0].get_display_name() if users else "MacroMag User"
 
-        ulbl = Gtk.Label(label=disp_name)
-        ulbl.get_style_context().add_class("user-lbl")
-        center.pack_start(ulbl, False, False, 2)
+        self.ulbl = Gtk.Label(label=disp_name)
+        self.ulbl.get_style_context().add_class("user-lbl")
+        login_box.pack_start(self.ulbl, False, False, 2)
 
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         row.set_halign(Gtk.Align.CENTER)
@@ -4654,15 +4685,67 @@ class MacroMagGreeter(Gtk.Window):
         self.pw.connect("icon-press", self.toggle_pw)
         self.pw.connect("activate", self.start_auth)
         row.pack_start(self.pw, False, False, 0)
+        login_box.pack_start(row, False, False, 2)
 
-        center.pack_start(row, False, False, 2)
+        # Przyciski: Wejscie bez hasla (Live) oraz Utworz wlasne konto
+        pills = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        pills.set_halign(Gtk.Align.CENTER)
+
+        live_btn = Gtk.Button(label="Live Session (No Password)")
+        live_btn.get_style_context().add_class("action-pill")
+        live_btn.connect("clicked", self.login_live_auto)
+        pills.pack_start(live_btn, False, False, 0)
+
+        new_btn = Gtk.Button(label="+ Create Account")
+        new_btn.get_style_context().add_class("action-pill")
+        new_btn.connect("clicked", lambda _: self.stack.set_visible_child_name("create"))
+        pills.pack_start(new_btn, False, False, 0)
+        login_box.pack_start(pills, False, False, 4)
 
         self.err = Gtk.Label(label="")
         self.err.get_style_context().add_class("err-lbl")
-        center.pack_start(self.err, False, False, 0)
+        login_box.pack_start(self.err, False, False, 0)
 
-        root.pack_start(center, True, True, 0)
+        self.stack.add_named(login_box, "login")
 
+        # WIDOK 2: TWORZENIE WLASNEGO KONTA
+        create_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        ctitle = Gtk.Label(label="Create Your Account")
+        ctitle.get_style_context().add_class("user-lbl")
+        create_box.pack_start(ctitle, False, False, 4)
+
+        self.new_user = Gtk.Entry()
+        self.new_user.set_placeholder_text("New username (e.g. alex)")
+        self.new_user.set_size_request(260, -1)
+        create_box.pack_start(self.new_user, False, False, 0)
+
+        self.new_pass = Gtk.Entry()
+        self.new_pass.set_visibility(False)
+        self.new_pass.set_placeholder_text("New password")
+        self.new_pass.set_size_request(260, -1)
+        create_box.pack_start(self.new_pass, False, False, 0)
+
+        cpills = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        cpills.set_halign(Gtk.Align.CENTER)
+
+        cancel_btn = Gtk.Button(label="Back")
+        cancel_btn.get_style_context().add_class("action-pill")
+        cancel_btn.connect("clicked", lambda _: self.stack.set_visible_child_name("login"))
+        cpills.pack_start(cancel_btn, False, False, 0)
+
+        save_btn = Gtk.Button(label="Create & Log In")
+        save_btn.get_style_context().add_class("action-pill")
+        save_btn.connect("clicked", self.create_and_login)
+        cpills.pack_start(save_btn, False, False, 0)
+        create_box.pack_start(cpills, False, False, 4)
+
+        self.cerr = Gtk.Label(label="")
+        self.cerr.get_style_context().add_class("err-lbl")
+        create_box.pack_start(self.cerr, False, False, 0)
+
+        self.stack.add_named(create_box, "create")
+
+        # Dol ekranu: logo MM i napis MacroMag OS
         bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         bottom.set_halign(Gtk.Align.CENTER)
         bottom.set_margin_bottom(38)
@@ -4678,37 +4761,51 @@ class MacroMagGreeter(Gtk.Window):
 
         self.pw.grab_focus()
 
-    def toggle_pw(self, entry, icon_pos, event):
-        entry.set_visibility(not entry.get_visibility())
-
-    def tick(self):
-        self.clock.set_text(time.strftime("%d %b  %H:%M"))
-        return True
-
-    def start_auth(self, _=None):
-        self.err.set_text("")
-        if self.greeter.get_in_authentication():
-            self.greeter.cancel_authentication()
-        self.greeter.authenticate(self.username)
-
-    def on_prompt(self, greeter, text, prompt_type):
-        self.greeter.respond(self.pw.get_text())
-
-    def on_auth_done(self, greeter):
-        if self.greeter.get_is_authenticated():
-            subprocess.run(["pkill", "xfwm4"], stderr=subprocess.DEVNULL)
-            self.greeter.start_session_sync("xfce")
-        else:
-            self.err.set_text("Incorrect password, please try again.")
-            self.pw.set_text("")
-
+Używaj kodu z rozwagą.
+def toggle_pw(self, entry, icon_pos, event):
+entry.set_visibility(not entry.get_visibility())
+def tick(self):
+self.clock.set_text(time.strftime("%d %b  %H:%M"))
+return True
+def login_live_auto(self, _):
+self.username = "macromag"
+self.pw.set_text("macromag")
+self.start_auth()
+def create_and_login(self, _):
+u = self.new_user.get_text().strip().lower()
+p = self.new_pass.get_text()
+if not u or not p or not u.isalnum():
+self.cerr.set_text("Enter alphanumeric username and password.")
+return
+subprocess.run(["adduser", "-D", "-G", "wheel", u], stderr=subprocess.DEVNULL)
+subprocess.run(["chpasswd"], input=(u + ":" + p).encode(), stderr=subprocess.DEVNULL)
+os.makedirs(f"/home/{u}/.config", exist_ok=True)
+subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"], stderr=subprocess.DEVNULL)
+subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"], stderr=subprocess.DEVNULL)
+self.username = u
+self.pw.set_text(p)
+self.stack.set_visible_child_name("login")
+self.start_auth()
+def start_auth(self, _=None):
+self.err.set_text("")
+if self.greeter.get_in_authentication():
+self.greeter.cancel_authentication()
+self.greeter.authenticate(self.username)
+def on_prompt(self, greeter, text, prompt_type):
+self.greeter.respond(self.pw.get_text())
+def on_auth_done(self, greeter):
+if self.greeter.get_is_authenticated():
+subprocess.run(["pkill", "xfwm4"], stderr=subprocess.DEVNULL)
+self.greeter.start_session_sync("xfce")
+else:
+self.err.set_text("Incorrect password, please try again.")
+self.pw.set_text("")
 w = MacroMagGreeter()
 w.show_all()
 Gtk.main()
 EOGREETPY2
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
-
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
