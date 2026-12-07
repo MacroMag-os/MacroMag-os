@@ -3308,7 +3308,7 @@ EOGDMBG
 
 cat << 'EOGDMCSS' > "$ROOTFS/etc/lightdm/greeter.css"
 #login_window {
-    background-color: transparent;
+    background-color: #1a1b20;
     border: none;
     box-shadow: none;
     color: #ffffff;
@@ -3380,8 +3380,10 @@ cat << 'EOGTKLOGIN' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
 .lightdm-gtk-greeter #login_window,
 #login_window,
 #login_window frame,
-#login_window box {
-    background-color: transparent;
+#login_window box,
+#login_window window {
+    background-color: #1a1b20;
+    background-color: #1a1b20;
     background-image: none;
     border: none;
     box-shadow: none;
@@ -3915,7 +3917,7 @@ EOGDMBG
 
 cat << 'EOGDMCSS' > "$ROOTFS/etc/lightdm/greeter.css"
 #login_window {
-    background-color: transparent;
+    background-color: #1a1b20;
     border: none;
     box-shadow: none;
     color: #ffffff;
@@ -3987,8 +3989,10 @@ cat << 'EOGTKLOGIN' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
 .lightdm-gtk-greeter #login_window,
 #login_window,
 #login_window frame,
-#login_window box {
-    background-color: transparent;
+#login_window box,
+#login_window window {
+    background-color: #1a1b20;
+    background-color: #1a1b20;
     background-image: none;
     border: none;
     box-shadow: none;
