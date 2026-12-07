@@ -4797,12 +4797,12 @@ def on_prompt(self, greeter, text, prompt_type):
 self.greeter.respond(self.pw.get_text())
 def on_auth_done(self, greeter):
         pass
-if self.greeter.get_is_authenticated():
-subprocess.run(["pkill", "xfwm4"], stderr=subprocess.DEVNULL)
-self.greeter.start_session_sync("xfce")
-else:
-self.err.set_text("Incorrect password, please try again.")
-self.pw.set_text("")
+        if self.greeter.get_is_authenticated():
+            subprocess.run(["pkill", "xfwm4"], stderr=subprocess.DEVNULL)
+            self.greeter.start_session_sync("xfce")
+        else:
+            self.err.set_text("Incorrect password, please try again.")
+            self.pw.set_text("")
 w = MacroMagGreeter()
 w.show_all()
 Gtk.main()
