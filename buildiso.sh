@@ -4761,7 +4761,7 @@ class MacroMagGreeter(Gtk.Window):
 
         self.pw.grab_focus()
 
-Używaj kodu z rozwagą.
+
 def toggle_pw(self, entry, icon_pos, event):
 entry.set_visibility(not entry.get_visibility())
 def tick(self):
