@@ -3450,6 +3450,22 @@ cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glas
 sed -i "s/theme-name=Adwaita-dark/theme-name=MacroMag-Glass/g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glass/gtk-3.0/gtk.css" 2>/dev/null || true
 
+
+chroot "$ROOTFS" apk add --no-cache lightdm-slick-greeter 2>/dev/null || true
+if [ -f "$ROOTFS/usr/sbin/slick-greeter" ]; then
+    sed -i "s|greeter-session=.*|greeter-session=lightdm-slick-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
+    cat << 'EOSLICK' > "$ROOTFS/etc/lightdm/slick-greeter.conf"
+[Greeter]
+background=/usr/share/macromag/login-bg.png
+draw-user-backgrounds=false
+draw-grid=false
+show-hostname=false
+show-a11y=false
+show-keyboard=false
+clock-format=%d %b  %H:%M
+EOSLICK
+fi
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4105,6 +4121,22 @@ cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glas
 
 sed -i "s/theme-name=Adwaita-dark/theme-name=MacroMag-Glass/g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glass/gtk-3.0/gtk.css" 2>/dev/null || true
+
+
+chroot "$ROOTFS" apk add --no-cache lightdm-slick-greeter 2>/dev/null || true
+if [ -f "$ROOTFS/usr/sbin/slick-greeter" ]; then
+    sed -i "s|greeter-session=.*|greeter-session=lightdm-slick-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
+    cat << 'EOSLICK' > "$ROOTFS/etc/lightdm/slick-greeter.conf"
+[Greeter]
+background=/usr/share/macromag/login-bg.png
+draw-user-backgrounds=false
+draw-grid=false
+show-hostname=false
+show-a11y=false
+show-keyboard=false
+clock-format=%d %b  %H:%M
+EOSLICK
+fi
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
