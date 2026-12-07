@@ -3438,6 +3438,10 @@ chown -R lightdm:lightdm "$ROOTFS/var/lib/lightdm" 2>/dev/null || true
 sed -i "s/theme-name=Adwaita-dark/theme-name=MacroMag-Glass/g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glass/gtk-3.0/gtk.css" 2>/dev/null || true
 
+
+sed -i "s/theme-name=Adwaita-dark/theme-name=MacroMag-Glass/g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glass/gtk-3.0/gtk.css" 2>/dev/null || true
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4077,6 +4081,10 @@ mkdir -p "$ROOTFS/var/lib/lightdm/.config/gtk-3.0"
 printf "[Settings]\ngtk-application-prefer-dark-theme=1\n" > "$ROOTFS/var/lib/lightdm/.config/gtk-3.0/settings.ini"
 cp -f "$ROOTFS/etc/lightdm/greeter.css" "$ROOTFS/var/lib/lightdm/.config/gtk-3.0/gtk.css"
 chown -R lightdm:lightdm "$ROOTFS/var/lib/lightdm" 2>/dev/null || true
+
+
+sed -i "s/theme-name=Adwaita-dark/theme-name=MacroMag-Glass/g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glass/gtk-3.0/gtk.css" 2>/dev/null || true
 
 
 sed -i "s/theme-name=Adwaita-dark/theme-name=MacroMag-Glass/g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
