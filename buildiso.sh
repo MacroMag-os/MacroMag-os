@@ -3403,6 +3403,31 @@ cat << 'EOGTKLOGIN' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
 }
 EOGTKLOGIN
 
+
+cat << 'EOCSSFINAL' > "$ROOTFS/etc/lightdm/greeter.css"
+window, window.background, #login_window, #login_window frame, #login_window box {
+    background-color: #1a1b20;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+}
+entry {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border: 1px solid #3f424e;
+    border-radius: 10px;
+    padding: 9px 14px;
+}
+button {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border: 1px solid #3f424e;
+    border-radius: 10px;
+}
+EOCSSFINAL
+sed -i "/\[greeter\]/a user-css=/etc/lightdm/greeter.css" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4011,6 +4036,31 @@ cat << 'EOGTKLOGIN' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
     border-radius: 10px;
 }
 EOGTKLOGIN
+
+
+cat << 'EOCSSFINAL' > "$ROOTFS/etc/lightdm/greeter.css"
+window, window.background, #login_window, #login_window frame, #login_window box {
+    background-color: #1a1b20;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+}
+entry {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border: 1px solid #3f424e;
+    border-radius: 10px;
+    padding: 9px 14px;
+}
+button {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border: 1px solid #3f424e;
+    border-radius: 10px;
+}
+EOCSSFINAL
+sed -i "/\[greeter\]/a user-css=/etc/lightdm/greeter.css" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
