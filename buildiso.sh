@@ -3479,6 +3479,160 @@ window, #login_window, #login_window frame, #login_window box {
 }
 EOCSS2
 
+
+# === WLASNY, BEZRAMKOWY EKRAN LOGOWANIA W STYLU DEBIAN/GNOME (ZERO BIALEGO PROSTOKATA!) ===
+chroot "$ROOTFS" apk add --no-cache lightdm-dev 2>/dev/null || true
+
+cat << 'EOGREETPY' > "$ROOTFS/usr/local/bin/macromag-greeter"
+#!/usr/bin/env python3
+import gi, os, time
+gi.require_version("Gtk", "3.0")
+gi.require_version("LightDM", "1")
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, LightDM
+
+CSS = b'''
+window { background-color: #1a1b20; color: #ffffff; }
+.top-bar { background-color: rgba(15, 16, 20, 0.75); padding: 6px 16px; }
+.clock-lbl { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+.user-lbl { font-size: 18px; font-weight: 700; color: #ffffff; }
+entry {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border: 1px solid #3f424e;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+entry:focus { border-color: #3b82f6; }
+button.login-btn {
+    background-color: #2563eb;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 9px 24px;
+    font-weight: 700;
+    border: none;
+}
+button.login-btn:hover { background-color: #3b82f6; }
+.err-lbl { color: #f87171; font-size: 13px; }
+.brand-lbl { font-size: 20px; font-weight: 700; color: #d7dae0; }
+'''
+
+class MacroMagGreeter(Gtk.Window):
+    def __init__(self):
+        super().__init__()
+        self.fullscreen()
+        self.set_decorated(False)
+        prov = Gtk.CssProvider()
+        prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        self.greeter = LightDM.Greeter()
+        self.greeter.connect("show-prompt", self.on_prompt)
+        self.greeter.connect("authentication-complete", self.on_auth_done)
+        self.greeter.connect_to_daemon_sync()
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.add(root)
+
+        # Gorny pasek z zegarem
+        top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        top.get_style_context().add_class("top-bar")
+        self.clock = Gtk.Label()
+        self.clock.get_style_context().add_class("clock-lbl")
+        top.set_center_widget(self.clock)
+        root.pack_start(top, False, False, 0)
+        self.tick()
+        GLib.timeout_add(1000, self.tick)
+
+        # Srodek: awatar, nazwa uzytkownika, pole hasla (bez zadnego bialego prostokata!)
+        center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        center.set_valign(Gtk.Align.CENTER)
+        center.set_halign(Gtk.Align.CENTER)
+
+        av = Gtk.Image.new_from_icon_name("avatar-default-symbolic", Gtk.IconSize.DIALOG)
+        av.set_pixel_size(84)
+        center.pack_start(av, False, False, 4)
+
+        users = LightDM.UserList.get_instance().get_users()
+        self.username = users[0].get_name() if users else "macromag"
+        disp_name = users[0].get_display_name() if users else "MacroMag User"
+
+        ulbl = Gtk.Label(label=disp_name)
+        ulbl.get_style_context().add_class("user-lbl")
+        center.pack_start(ulbl, False, False, 2)
+
+        self.pw = Gtk.Entry()
+        self.pw.set_visibility(False)
+        self.pw.set_placeholder_text("Password")
+        self.pw.set_size_request(260, -1)
+        self.pw.connect("activate", self.start_auth)
+        center.pack_start(self.pw, False, False, 2)
+
+        btn = Gtk.Button(label="Log In")
+        btn.get_style_context().add_class("login-btn")
+        btn.connect("clicked", self.start_auth)
+        center.pack_start(btn, False, False, 2)
+
+        self.err = Gtk.Label(label="")
+        self.err.get_style_context().add_class("err-lbl")
+        center.pack_start(self.err, False, False, 0)
+
+        root.pack_start(center, True, True, 0)
+
+        # Dol: logo MM i napis MacroMag OS
+        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        bottom.set_halign(Gtk.Align.CENTER)
+        bottom.set_margin_bottom(32)
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 34, 34, True)
+            bottom.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
+        except Exception:
+            pass
+        bl = Gtk.Label(label="MacroMag OS")
+        bl.get_style_context().add_class("brand-lbl")
+        bottom.pack_start(bl, False, False, 0)
+        root.pack_end(bottom, False, False, 0)
+
+        self.pw.grab_focus()
+
+    def tick(self):
+        self.clock.set_text(time.strftime("%d %b  %H:%M"))
+        return True
+
+    def start_auth(self, _=None):
+        self.err.set_text("")
+        if self.greeter.get_in_authentication():
+            self.greeter.cancel_authentication()
+        self.greeter.authenticate(self.username)
+
+    def on_prompt(self, greeter, text, prompt_type):
+        self.greeter.respond(self.pw.get_text())
+
+    def on_auth_done(self, greeter):
+        if self.greeter.get_is_authenticated():
+            self.greeter.start_session_sync("xfce")
+        else:
+            self.err.set_text("Incorrect password, please try again.")
+            self.pw.set_text("")
+
+w = MacroMagGreeter()
+w.show_all()
+Gtk.main()
+EOGREETPY
+chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+
+mkdir -p "$ROOTFS/usr/share/xgreeters"
+cat << 'EOGREETDESK' > "$ROOTFS/usr/share/xgreeters/macromag-greeter.desktop"
+[Desktop Entry]
+Name=MacroMag Greeter
+Comment=Clean Dark Greeter for MacroMag OS
+Exec=/usr/local/bin/macromag-greeter
+Type=Application
+EOGREETDESK
+
+sed -i "s|greeter-session=.*|greeter-session=macromag-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4163,6 +4317,160 @@ window, #login_window, #login_window frame, #login_window box {
     color: #ffffff;
 }
 EOCSS2
+
+
+# === WLASNY, BEZRAMKOWY EKRAN LOGOWANIA W STYLU DEBIAN/GNOME (ZERO BIALEGO PROSTOKATA!) ===
+chroot "$ROOTFS" apk add --no-cache lightdm-dev 2>/dev/null || true
+
+cat << 'EOGREETPY' > "$ROOTFS/usr/local/bin/macromag-greeter"
+#!/usr/bin/env python3
+import gi, os, time
+gi.require_version("Gtk", "3.0")
+gi.require_version("LightDM", "1")
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, LightDM
+
+CSS = b'''
+window { background-color: #1a1b20; color: #ffffff; }
+.top-bar { background-color: rgba(15, 16, 20, 0.75); padding: 6px 16px; }
+.clock-lbl { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+.user-lbl { font-size: 18px; font-weight: 700; color: #ffffff; }
+entry {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border: 1px solid #3f424e;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+}
+entry:focus { border-color: #3b82f6; }
+button.login-btn {
+    background-color: #2563eb;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 9px 24px;
+    font-weight: 700;
+    border: none;
+}
+button.login-btn:hover { background-color: #3b82f6; }
+.err-lbl { color: #f87171; font-size: 13px; }
+.brand-lbl { font-size: 20px; font-weight: 700; color: #d7dae0; }
+'''
+
+class MacroMagGreeter(Gtk.Window):
+    def __init__(self):
+        super().__init__()
+        self.fullscreen()
+        self.set_decorated(False)
+        prov = Gtk.CssProvider()
+        prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        self.greeter = LightDM.Greeter()
+        self.greeter.connect("show-prompt", self.on_prompt)
+        self.greeter.connect("authentication-complete", self.on_auth_done)
+        self.greeter.connect_to_daemon_sync()
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.add(root)
+
+        # Gorny pasek z zegarem
+        top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        top.get_style_context().add_class("top-bar")
+        self.clock = Gtk.Label()
+        self.clock.get_style_context().add_class("clock-lbl")
+        top.set_center_widget(self.clock)
+        root.pack_start(top, False, False, 0)
+        self.tick()
+        GLib.timeout_add(1000, self.tick)
+
+        # Srodek: awatar, nazwa uzytkownika, pole hasla (bez zadnego bialego prostokata!)
+        center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        center.set_valign(Gtk.Align.CENTER)
+        center.set_halign(Gtk.Align.CENTER)
+
+        av = Gtk.Image.new_from_icon_name("avatar-default-symbolic", Gtk.IconSize.DIALOG)
+        av.set_pixel_size(84)
+        center.pack_start(av, False, False, 4)
+
+        users = LightDM.UserList.get_instance().get_users()
+        self.username = users[0].get_name() if users else "macromag"
+        disp_name = users[0].get_display_name() if users else "MacroMag User"
+
+        ulbl = Gtk.Label(label=disp_name)
+        ulbl.get_style_context().add_class("user-lbl")
+        center.pack_start(ulbl, False, False, 2)
+
+        self.pw = Gtk.Entry()
+        self.pw.set_visibility(False)
+        self.pw.set_placeholder_text("Password")
+        self.pw.set_size_request(260, -1)
+        self.pw.connect("activate", self.start_auth)
+        center.pack_start(self.pw, False, False, 2)
+
+        btn = Gtk.Button(label="Log In")
+        btn.get_style_context().add_class("login-btn")
+        btn.connect("clicked", self.start_auth)
+        center.pack_start(btn, False, False, 2)
+
+        self.err = Gtk.Label(label="")
+        self.err.get_style_context().add_class("err-lbl")
+        center.pack_start(self.err, False, False, 0)
+
+        root.pack_start(center, True, True, 0)
+
+        # Dol: logo MM i napis MacroMag OS
+        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        bottom.set_halign(Gtk.Align.CENTER)
+        bottom.set_margin_bottom(32)
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 34, 34, True)
+            bottom.pack_start(Gtk.Image.new_from_pixbuf(pb), False, False, 0)
+        except Exception:
+            pass
+        bl = Gtk.Label(label="MacroMag OS")
+        bl.get_style_context().add_class("brand-lbl")
+        bottom.pack_start(bl, False, False, 0)
+        root.pack_end(bottom, False, False, 0)
+
+        self.pw.grab_focus()
+
+    def tick(self):
+        self.clock.set_text(time.strftime("%d %b  %H:%M"))
+        return True
+
+    def start_auth(self, _=None):
+        self.err.set_text("")
+        if self.greeter.get_in_authentication():
+            self.greeter.cancel_authentication()
+        self.greeter.authenticate(self.username)
+
+    def on_prompt(self, greeter, text, prompt_type):
+        self.greeter.respond(self.pw.get_text())
+
+    def on_auth_done(self, greeter):
+        if self.greeter.get_is_authenticated():
+            self.greeter.start_session_sync("xfce")
+        else:
+            self.err.set_text("Incorrect password, please try again.")
+            self.pw.set_text("")
+
+w = MacroMagGreeter()
+w.show_all()
+Gtk.main()
+EOGREETPY
+chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+
+mkdir -p "$ROOTFS/usr/share/xgreeters"
+cat << 'EOGREETDESK' > "$ROOTFS/usr/share/xgreeters/macromag-greeter.desktop"
+[Desktop Entry]
+Name=MacroMag Greeter
+Comment=Clean Dark Greeter for MacroMag OS
+Exec=/usr/local/bin/macromag-greeter
+Type=Application
+EOGREETDESK
+
+sed -i "s|greeter-session=.*|greeter-session=macromag-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
