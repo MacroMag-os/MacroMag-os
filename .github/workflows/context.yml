@@ -25,7 +25,7 @@ jobs:
           for f in Cargo.toml buildiso.sh userspace/vos/src/main.rs userspace/vos/src/vos_builtins.rs userspace/mur/src/main.rs; do
             if [ -f "$f" ]; then echo -e "
 ### $f
-\`\`\`rust" >> CONTEXT.md; cat "$f" >> CONTEXT.md; echo -e "
+            \`\`\`rust" >> CONTEXT.md; cat "$f" >> CONTEXT.md; echo -e "
 \`\`\`" >> CONTEXT.md; fi
           done
       - name: Commit CONTEXT.md
