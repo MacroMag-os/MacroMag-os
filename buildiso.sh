@@ -3281,6 +3281,84 @@ Icon=utilities-terminal
 Categories=System;TerminalEmulator;
 EOVOSDESK
 
+
+# === EKRAN LOGOWANIA W STYLU GDM (CIEMNE TLO + LOGO MM I NAPIS MACROMAG OS NA DOLE) ===
+python3 - << 'EOGDMBG'
+from PIL import Image, ImageDraw, ImageFont
+import os
+
+W, H = 1920, 1080
+bg = Image.new("RGB", (W, H), (26, 27, 32))
+draw = ImageDraw.Draw(bg)
+
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    lg = Image.open(src).convert("RGBA").resize((46, 46), Image.LANCZOS)
+    bg.paste(lg, (W // 2 - 145, H - 105), lg)
+
+try:
+    font = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf", 30)
+except Exception:
+    font = ImageFont.load_default()
+
+draw.text((W // 2 - 88, H - 98), "MacroMag OS", fill=(215, 218, 224), font=font)
+os.makedirs("build_rootfs/usr/share/macromag", exist_ok=True)
+bg.save("build_rootfs/usr/share/macromag/login-bg.png")
+EOGDMBG
+
+cat << 'EOGDMCSS' > "$ROOTFS/etc/lightdm/greeter.css"
+#login_window {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+}
+#panel_window {
+    background-color: rgba(18, 19, 24, 0.85);
+    border: none;
+    color: #e2e8f0;
+}
+#user_image {
+    border-radius: 999px;
+}
+entry {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border: 1px solid #3f424e;
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-width: 240px;
+}
+entry:focus {
+    border-color: #3b82f6;
+}
+button {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 8px 16px;
+    border: 1px solid #3f424e;
+}
+button:hover {
+    background-color: #3a3d47;
+}
+EOGDMCSS
+
+cat << 'EOGDMCONF' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+[greeter]
+background=/usr/share/macromag/login-bg.png
+theme-name=Adwaita-dark
+icon-theme-name=Papirus-Dark
+font-name=Sans 11
+default-user-image=/usr/share/pixmaps/macromag-logo.png
+show-clock=true
+clock-format=%d %b  %H:%M
+indicators=~spacer;~clock;~spacer;~a11y;~power
+position=50%,center 46%,center
+user-background=false
+hide-user-image=false
+EOGDMCONF
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -3767,6 +3845,84 @@ Exec=xfce4-terminal --title="MacroMag VOS Shell" -e /usr/local/bin/vos
 Icon=utilities-terminal
 Categories=System;TerminalEmulator;
 EOVOSDESK
+
+
+# === EKRAN LOGOWANIA W STYLU GDM (CIEMNE TLO + LOGO MM I NAPIS MACROMAG OS NA DOLE) ===
+python3 - << 'EOGDMBG'
+from PIL import Image, ImageDraw, ImageFont
+import os
+
+W, H = 1920, 1080
+bg = Image.new("RGB", (W, H), (26, 27, 32))
+draw = ImageDraw.Draw(bg)
+
+src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
+if os.path.exists(src):
+    lg = Image.open(src).convert("RGBA").resize((46, 46), Image.LANCZOS)
+    bg.paste(lg, (W // 2 - 145, H - 105), lg)
+
+try:
+    font = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf", 30)
+except Exception:
+    font = ImageFont.load_default()
+
+draw.text((W // 2 - 88, H - 98), "MacroMag OS", fill=(215, 218, 224), font=font)
+os.makedirs("build_rootfs/usr/share/macromag", exist_ok=True)
+bg.save("build_rootfs/usr/share/macromag/login-bg.png")
+EOGDMBG
+
+cat << 'EOGDMCSS' > "$ROOTFS/etc/lightdm/greeter.css"
+#login_window {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+}
+#panel_window {
+    background-color: rgba(18, 19, 24, 0.85);
+    border: none;
+    color: #e2e8f0;
+}
+#user_image {
+    border-radius: 999px;
+}
+entry {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border: 1px solid #3f424e;
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-width: 240px;
+}
+entry:focus {
+    border-color: #3b82f6;
+}
+button {
+    background-color: #2c2e36;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 8px 16px;
+    border: 1px solid #3f424e;
+}
+button:hover {
+    background-color: #3a3d47;
+}
+EOGDMCSS
+
+cat << 'EOGDMCONF' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
+[greeter]
+background=/usr/share/macromag/login-bg.png
+theme-name=Adwaita-dark
+icon-theme-name=Papirus-Dark
+font-name=Sans 11
+default-user-image=/usr/share/pixmaps/macromag-logo.png
+show-clock=true
+clock-format=%d %b  %H:%M
+indicators=~spacer;~clock;~spacer;~a11y;~power
+position=50%,center 46%,center
+user-background=false
+hide-user-image=false
+EOGDMCONF
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
