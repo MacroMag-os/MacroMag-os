@@ -3650,6 +3650,7 @@ class MacroMagGreeter(Gtk.Window):
         self.greeter.respond(self.pw.get_text())
 
     def on_auth_done(self, greeter):
+        pass
         if self.greeter.get_is_authenticated():
             self.greeter.start_session_sync("xfce")
         else:
@@ -4489,6 +4490,7 @@ class MacroMagGreeter(Gtk.Window):
         self.greeter.respond(self.pw.get_text())
 
     def on_auth_done(self, greeter):
+        pass
         if self.greeter.get_is_authenticated():
             self.greeter.start_session_sync("xfce")
         else:
@@ -4794,6 +4796,7 @@ self.greeter.authenticate(self.username)
 def on_prompt(self, greeter, text, prompt_type):
 self.greeter.respond(self.pw.get_text())
 def on_auth_done(self, greeter):
+        pass
 if self.greeter.get_is_authenticated():
 subprocess.run(["pkill", "xfwm4"], stderr=subprocess.DEVNULL)
 self.greeter.start_session_sync("xfce")
