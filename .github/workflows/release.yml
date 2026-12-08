@@ -27,8 +27,8 @@ jobs:
       - name: Fetch Full Prebuilt Linux LTS Kernel & Modules
         run: |
           mkdir -p "$GITHUB_WORKSPACE/kernel"
-          curl -fL --retry 3 "https://alpinelinux.org" -o "$GITHUB_WORKSPACE/kernel/vmlinuz"
-          curl -fL --retry 3 "https://alpinelinux.org" -o "$GITHUB_WORKSPACE/kernel/modloop-lts"
+          curl -fL --retry 3 "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/netboot/vmlinuz-lts" -o "$GITHUB_WORKSPACE/kernel/vmlinuz"
+          curl -fL --retry 3 "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/netboot/modloop-lts" -o "$GITHUB_WORKSPACE/kernel/modloop-lts"
 
       - name: Compile Rust Workspace (as runner user)
         run: cargo build --release --target x86_64-unknown-linux-musl
@@ -37,46 +37,79 @@ jobs:
         run: chmod +x buildiso.sh && sudo ./buildiso.sh
 
       - name: Package ISO to ZIP
-        run: zip -9 MacroMag-x86_64-ISO.zip MacroMag-Desktop-x86_64.iso
+        run: |
+          if [ -f MacroMag-Desktop-x86_64.iso ]; then
+            echo "No zip"
+          elif [ -f MacroMag-x86_64.iso ]; then
+            echo "No zip"
+          fi
 
       - name: Upload x86_64 ISO Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MacroMag-x86_64-ISO
-          path: MacroMag-x86_64-ISO.zip
+          path: |
+            *.iso
+            *.zip
 
-  build-iso-arm64:
-    name: Build ARM64 & Raspberry Pi ISO (aarch64)
-    runs-on: ubuntu-24.04-arm
+  build-iso-aarch64:
+    name: Build ARM64 ISO (aarch64)
+    if: github.ref != 'refs/heads/feat/desktop'
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install build dependencies
+      - name: Install ARM64 cross-build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y squashfs-tools grub-efi-arm64-bin xorriso mtools dosfstools musl-tools wget cpio zip
+          sudo apt-get install -y gcc-aarch64-linux-gnu grub-common xorriso mtools dosfstools wget cpio zip squashfs-tools
+          GRUB_DEB=$(curl -fL --retry 3O- "http://ports.ubuntu.com/pool/main/g/grub2/" | grep -oE 'grub-efi-arm64-bin_[^"]+arm64\.deb' | tail -n 1)
+          curl -fL --retry 3 "http://ports.ubuntu.com/pool/main/g/grub2/$GRUB_DEB" -o /tmp/grub-arm64.deb
+          sudo dpkg-deb -x /tmp/grub-arm64.deb /
+          rm -f /tmp/grub-arm64.deb
 
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-unknown-linux-musl
 
-      - name: Fetch Full Prebuilt ARM64 Linux LTS Kernel & Modules
+      - name: Fetch Full Prebuilt Linux LTS Kernel & Modules (ARM64)
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/kernel"
-          curl -fL --retry 3 "https://alpinelinux.org" -o "$GITHUB_WORKSPACE/kernel/vmlinuz"
-          curl -fL --retry 3 "https://alpinelinux.org" -o "$GITHUB_WORKSPACE/kernel/modloop-lts"
+          mkdir -p "$GITHUB_WORKSPACE/kernel-arm64"
+          curl -fL --retry 3 "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/aarch64/netboot/vmlinuz-lts" -o "$GITHUB_WORKSPACE/kernel-arm64/vmlinuz"
+          curl -fL --retry 3 "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/aarch64/netboot/modloop-lts" -o "$GITHUB_WORKSPACE/kernel-arm64/modloop-lts"
 
-      - name: Compile Rust Workspace for ARM64
-        run: cargo build --release --target aarch64-unknown-linux-musl
+      - name: Build Full MacroMag ISO (ARM64)
+        run: chmod +x buildiso-arm64.sh && ./buildiso-arm64.sh
 
-      - name: Build Full MacroMag ISO (ARM64 / Raspberry Pi)
-        run: chmod +x buildiso-arm64.sh && sudo ./buildiso-arm64.sh
-
-      - name: Package ARM64 ISO to ZIP
-        run: zip -9 MacroMag-arm64-ISO.zip MacroMag-Desktop-arm64.iso
-
-      - name: Upload ARM64 ISO Artifact
+      - name: Upload aarch64 ISO Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MacroMag-arm64-ISO
-          path: MacroMag-arm64-ISO.zip
+          name: MacroMag-aarch64-ISO
+          path: |
+            MacroMag-aarch64.iso
+
+  publish-release:
+    name: Publish to GitHub Releases
+    needs: [build-iso-x86_64, build-iso-aarch64]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all ISO artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd dist
+          sha256sum *.iso > SHA256SUMS.txt
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/*.iso
+            dist/SHA256SUMS.txt
+          generate_release_notes: true

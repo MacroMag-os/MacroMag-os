@@ -30,7 +30,7 @@ mkdir -p "$ROOTFS/etc/ssl/certs" "$ROOTFS/usr/bin"
 
 echo "=== [4/8] Wypakowanie modulow jadra Linux LTS (ZACHOWUJEMY GPU I SOUND!) ==="
 mkdir -p "$ROOTFS/lib"
-unsquashfs -f -d /tmp/modloop kernel/modloop-lts
+unsquashfs -f -d /tmp/modloop kernel-arm64/modloop-lts
 rm -rf /tmp/modloop/modules/*/kernel/drivers/media \
        /tmp/modloop/modules/*/kernel/drivers/infiniband
 cp -r /tmp/modloop/modules "$ROOTFS/lib/"
@@ -985,7 +985,7 @@ EOINI
 cp -rn "$ROOTFS/etc/skel/." "$ROOTFS/home/macromag/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
-cp kernel/vmlinuz* "$ISO_DIR/boot/vmlinuz"
+cp kernel-arm64/vmlinuz* "$ISO_DIR/boot/vmlinuz"
 
 # Odstepy miedzy przyciskami na gornym pasku Apple
 cat << 'EOCSS2' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
@@ -5167,10 +5167,10 @@ chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/n
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
-# skipped: grub-mkrescue -o MacroMag-Desktop-arm64.iso "$ISO_DIR"
+# skipped: grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
 
 # === ROZBUDOWANA APLIKACJA MACROMAG SETTINGS (100% ENGLISH) ===
-sed -i '/grub-mkrescue -o MacroMag-Desktop-arm64.iso/i \
+sed -i '/grub-mkrescue -o MacroMag-aarch64.iso/i \
 cat << "EOSET" > "$ROOTFS/usr/local/bin/macromag-settings"\
 #!/usr/bin/env python3\
 import gi, subprocess, shutil, platform, socket, getpass\
@@ -5211,7 +5211,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === VIRTUAL MACHINE (GNOME BOXES) Z IKONA "V" (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
-sed -i '/grub-mkrescue -o MacroMag-Desktop-arm64.iso/i \
+sed -i '/grub-mkrescue -o MacroMag-aarch64.iso/i \
 chroot "$ROOTFS" apk add --no-cache gnome-boxes qemu-system-aarch64 libvirt-daemon 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag libvirt 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag kvm 2>/dev/null || true\
@@ -5235,7 +5235,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === PRZYWROCENIE POWIADOMIEN SYSTEMOWYCH (XFCE4-NOTIFYD) ===
-sed -i '/grub-mkrescue -o MacroMag-Desktop-arm64.iso/i \
+sed -i '/grub-mkrescue -o MacroMag-aarch64.iso/i \
 chroot "$ROOTFS" apk add --no-cache xfce4-notifyd 2>/dev/null || true\
 mkdir -p "$ROOTFS/etc/skel/.config/autostart"\
 printf "[Desktop Entry]\\nType=Application\\nName=Notification Daemon\\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\\n" > "$ROOTFS/etc/skel/.config/autostart/xfce4-notifyd.desktop"\
@@ -5375,7 +5375,7 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
-sed -i '/grub-mkrescue -o MacroMag-Desktop-arm64.iso/i \
+sed -i '/grub-mkrescue -o MacroMag-aarch64.iso/i \
 find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
   -e "s/2\.1v/3.0/g" \
   -e "s/MacroMag Apple-Style Environment/MacroMag Desktop Environment (Xfce)/g" \
@@ -5679,4 +5679,4 @@ EORPICMD
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
-grub-mkrescue -o MacroMag-Desktop-arm64.iso "$ISO_DIR"
+grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
