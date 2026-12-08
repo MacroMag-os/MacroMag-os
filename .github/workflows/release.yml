@@ -61,11 +61,7 @@ jobs:
       - name: Install ARM64 cross-build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu grub-common xorriso mtools dosfstools wget cpio zip squashfs-tools
-          GRUB_DEB=$(curl -fL --retry 3O- "http://ports.ubuntu.com/pool/main/g/grub2/" | grep -oE 'grub-efi-arm64-bin_[^"]+arm64\.deb' | tail -n 1)
-          curl -fL --retry 3 "http://ports.ubuntu.com/pool/main/g/grub2/$GRUB_DEB" -o /tmp/grub-arm64.deb
-          sudo dpkg-deb -x /tmp/grub-arm64.deb /
-          rm -f /tmp/grub-arm64.deb
+          sudo apt-get install -y qemu-user-static binfmt-support gcc-aarch64-linux-gnu grub-common grub-efi-arm64-bin xorriso mtools dosfstools wget cpio zip squashfs-tools
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -78,7 +74,7 @@ jobs:
           curl -fL --retry 3 "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/aarch64/netboot/modloop-lts" -o "$GITHUB_WORKSPACE/kernel-arm64/modloop-lts"
 
       - name: Build Full MacroMag ISO (ARM64)
-        run: chmod +x buildiso-arm64.sh && ./buildiso-arm64.sh
+        run: chmod +x buildiso-arm64.sh && sudo ./buildiso-arm64.sh
 
       - name: Upload aarch64 ISO Artifact
         uses: actions/upload-artifact@v4
