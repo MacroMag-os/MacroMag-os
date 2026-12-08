@@ -5285,6 +5285,25 @@ printf "[Desktop Entry]\nType=Application\nName=SSH Server\nComment=Start OpenSS
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
+
+# === LICENCJA BSL 1.1 DLA VOS (CZYSTA FORMA BEZ KORPORACYJNEGO ZARGONU) ===
+mkdir -p "$ROOTFS/usr/share/licenses/vos"
+cat << 'EOBSL' > "$ROOTFS/usr/share/licenses/vos/LICENSE"
+MacroMag Virtual Object Shell (VOS) - Business Source License 1.1 (BSL 1.1)
+Copyright (c) 2026 Adrian Morawski / MacroMag OS Project. All rights reserved.
+
+1. Licensed Work: MacroMag Virtual Object Shell (VOS).
+2. Permitted Use: You may inspect, run, and use VOS exclusively as part of MacroMag OS
+   for personal, educational, and non-commercial purposes.
+3. Restrictions: Copying, redistributing, bundling VOS into other operating systems,
+   or offering VOS as a commercial/hosted product is strictly prohibited without
+   written permission from the Licensor.
+4. Change Date & Change License: 2030-01-01 | GNU General Public License v3.0 (GPL-3.0).
+5. Disclaimer: Provided "AS IS", without warranty of any kind.
+EOBSL
+rm -f "$ISO_DIR/boot/filesystem.squashfs"
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
 python3 -c "import os; import os; from PIL import Image, ImageDraw, ImageFilter; im=Image.new(\x27RGB\x27,(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); im.filter(ImageFilter.GaussianBlur(95)).save(\x27$ROOTFS/usr/share/macromag/login-blue.png\x27)"\
 cat << "EOGREETNEW" > "$ROOTFS/usr/local/bin/macromag-greeter"\
