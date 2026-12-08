@@ -3687,6 +3687,84 @@ im = im.filter(ImageFilter.GaussianBlur(radius=95))
 im.save("build_rootfs/usr/share/macromag/login-blue.png")
 EOBLUE
 
+
+# === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
+chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
+chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
+chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
+chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
+
+# Niebieska ikona chmury Docker (SVG)
+mkdir -p "$ROOTFS/usr/share/pixmaps" "$ROOTFS/usr/share/applications"
+cat << 'EODOCKSVG' > "$ROOTFS/usr/share/pixmaps/macromag-docker-cloud.svg"
+<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <path d="M20 44h26a10 10 0 0 0 1.4-19.9A13 13 0 0 0 22.3 20a11 11 0 0 0-2.3 24z" fill="#2496ed"/>
+  <rect x="23" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="30" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="37" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="30" y="23" width="5" height="4" rx="1" fill="#ffffff"/>
+</svg>
+EODOCKSVG
+
+# Interaktywny kreator kontenerow (sam wlacza usluge docker i pyta tylko o niezbedne dane)
+cat << 'EODOCKSH' > "$ROOTFS/usr/local/bin/macromag-docker-app"
+#!/bin/sh
+clear
+printf "\033[96m\033[1m=== MacroMag Cloud & Docker Launcher ===\033[0m\n"
+printf "\033[90mSprawdzanie i uruchamianie uslugi Docker w tle...\033[0m\n"
+
+if ! pgrep -x dockerd >/dev/null 2>&1; then
+    sudo service cgroups start >/dev/null 2>&1 || true
+    sudo service docker start >/dev/null 2>&1
+    sleep 2
+fi
+
+printf "\033[92m[OK] Usluga Docker jest aktywna!\033[0m\n\n"
+printf "\033[1mAktualne kontenery:\033[0m\n"
+sudo docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+echo ""
+
+printf "1. Podaj nazwe obrazu do pobrania/uruchomienia [domyslnie: nginx:alpine]: "
+read IMG
+[ -z "$IMG" ] && IMG="nginx:alpine"
+
+printf "2. Podaj nazwe swojego kontenera [domyslnie: moj-serwer]: "
+read CNAME
+[ -z "$CNAME" ] && CNAME="moj-serwer"
+
+printf "3. Przekierowanie portu localhost (np. 8080:80 lub Enter aby pominac): "
+read PORTS
+
+echo ""
+printf "\033[96mUruchamianie kontenera '%s' z obrazu '%s'...\033[0m\n" "$CNAME" "$IMG"
+sudo docker rm -f "$CNAME" >/dev/null 2>&1 || true
+
+if [ -n "$PORTS" ]; then
+    HOST_PORT=$(echo "$PORTS" | cut -d: -f1)
+    sudo docker run -d --name "$CNAME" -p "$PORTS" "$IMG"
+    printf "\n\033[92mGotowe! Twoja usluga dziala pod adresem: http://localhost:%s\033[0m\n" "$HOST_PORT"
+else
+    sudo docker run -dit --name "$CNAME" "$IMG"
+    printf "\n\033[92mGotowe! Kontener '%s' dziala w tle (wejscie: sudo docker exec -it %s sh)\033[0m\n" "$CNAME" "$CNAME"
+fi
+
+echo ""
+printf "Nacisnij Enter, aby zamknac to okno..."
+read _
+EODOCKSH
+chmod +x "$ROOTFS/usr/local/bin/macromag-docker-app"
+
+cat << 'EODOCKDESK' > "$ROOTFS/usr/share/applications/macromag-docker.desktop"
+[Desktop Entry]
+Type=Application
+Name=Docker Cloud
+Comment=Uruchom kontener Docker i lokalny serwer localhost
+Exec=xfce4-terminal --title="MacroMag Docker Cloud" -e /usr/local/bin/macromag-docker-app
+Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
+Categories=Development;System;
+EODOCKDESK
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4538,6 +4616,84 @@ im = im.filter(ImageFilter.GaussianBlur(radius=95))
 im.save("build_rootfs/usr/share/macromag/login-blue.png")
 EOBLUE
 
+
+# === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
+chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
+chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
+chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
+chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
+
+# Niebieska ikona chmury Docker (SVG)
+mkdir -p "$ROOTFS/usr/share/pixmaps" "$ROOTFS/usr/share/applications"
+cat << 'EODOCKSVG' > "$ROOTFS/usr/share/pixmaps/macromag-docker-cloud.svg"
+<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <path d="M20 44h26a10 10 0 0 0 1.4-19.9A13 13 0 0 0 22.3 20a11 11 0 0 0-2.3 24z" fill="#2496ed"/>
+  <rect x="23" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="30" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="37" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="30" y="23" width="5" height="4" rx="1" fill="#ffffff"/>
+</svg>
+EODOCKSVG
+
+# Interaktywny kreator kontenerow (sam wlacza usluge docker i pyta tylko o niezbedne dane)
+cat << 'EODOCKSH' > "$ROOTFS/usr/local/bin/macromag-docker-app"
+#!/bin/sh
+clear
+printf "\033[96m\033[1m=== MacroMag Cloud & Docker Launcher ===\033[0m\n"
+printf "\033[90mSprawdzanie i uruchamianie uslugi Docker w tle...\033[0m\n"
+
+if ! pgrep -x dockerd >/dev/null 2>&1; then
+    sudo service cgroups start >/dev/null 2>&1 || true
+    sudo service docker start >/dev/null 2>&1
+    sleep 2
+fi
+
+printf "\033[92m[OK] Usluga Docker jest aktywna!\033[0m\n\n"
+printf "\033[1mAktualne kontenery:\033[0m\n"
+sudo docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+echo ""
+
+printf "1. Podaj nazwe obrazu do pobrania/uruchomienia [domyslnie: nginx:alpine]: "
+read IMG
+[ -z "$IMG" ] && IMG="nginx:alpine"
+
+printf "2. Podaj nazwe swojego kontenera [domyslnie: moj-serwer]: "
+read CNAME
+[ -z "$CNAME" ] && CNAME="moj-serwer"
+
+printf "3. Przekierowanie portu localhost (np. 8080:80 lub Enter aby pominac): "
+read PORTS
+
+echo ""
+printf "\033[96mUruchamianie kontenera '%s' z obrazu '%s'...\033[0m\n" "$CNAME" "$IMG"
+sudo docker rm -f "$CNAME" >/dev/null 2>&1 || true
+
+if [ -n "$PORTS" ]; then
+    HOST_PORT=$(echo "$PORTS" | cut -d: -f1)
+    sudo docker run -d --name "$CNAME" -p "$PORTS" "$IMG"
+    printf "\n\033[92mGotowe! Twoja usluga dziala pod adresem: http://localhost:%s\033[0m\n" "$HOST_PORT"
+else
+    sudo docker run -dit --name "$CNAME" "$IMG"
+    printf "\n\033[92mGotowe! Kontener '%s' dziala w tle (wejscie: sudo docker exec -it %s sh)\033[0m\n" "$CNAME" "$CNAME"
+fi
+
+echo ""
+printf "Nacisnij Enter, aby zamknac to okno..."
+read _
+EODOCKSH
+chmod +x "$ROOTFS/usr/local/bin/macromag-docker-app"
+
+cat << 'EODOCKDESK' > "$ROOTFS/usr/share/applications/macromag-docker.desktop"
+[Desktop Entry]
+Type=Application
+Name=Docker Cloud
+Comment=Uruchom kontener Docker i lokalny serwer localhost
+Exec=xfce4-terminal --title="MacroMag Docker Cloud" -e /usr/local/bin/macromag-docker-app
+Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
+Categories=Development;System;
+EODOCKDESK
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4746,6 +4902,84 @@ d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
 im.save("build_rootfs/usr/share/macromag/login-blue.png")
 EOBLUE
+
+
+# === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
+chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
+chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
+chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
+chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
+
+# Niebieska ikona chmury Docker (SVG)
+mkdir -p "$ROOTFS/usr/share/pixmaps" "$ROOTFS/usr/share/applications"
+cat << 'EODOCKSVG' > "$ROOTFS/usr/share/pixmaps/macromag-docker-cloud.svg"
+<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <path d="M20 44h26a10 10 0 0 0 1.4-19.9A13 13 0 0 0 22.3 20a11 11 0 0 0-2.3 24z" fill="#2496ed"/>
+  <rect x="23" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="30" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="37" y="29" width="5" height="4" rx="1" fill="#ffffff"/>
+  <rect x="30" y="23" width="5" height="4" rx="1" fill="#ffffff"/>
+</svg>
+EODOCKSVG
+
+# Interaktywny kreator kontenerow (sam wlacza usluge docker i pyta tylko o niezbedne dane)
+cat << 'EODOCKSH' > "$ROOTFS/usr/local/bin/macromag-docker-app"
+#!/bin/sh
+clear
+printf "\033[96m\033[1m=== MacroMag Cloud & Docker Launcher ===\033[0m\n"
+printf "\033[90mSprawdzanie i uruchamianie uslugi Docker w tle...\033[0m\n"
+
+if ! pgrep -x dockerd >/dev/null 2>&1; then
+    sudo service cgroups start >/dev/null 2>&1 || true
+    sudo service docker start >/dev/null 2>&1
+    sleep 2
+fi
+
+printf "\033[92m[OK] Usluga Docker jest aktywna!\033[0m\n\n"
+printf "\033[1mAktualne kontenery:\033[0m\n"
+sudo docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+echo ""
+
+printf "1. Podaj nazwe obrazu do pobrania/uruchomienia [domyslnie: nginx:alpine]: "
+read IMG
+[ -z "$IMG" ] && IMG="nginx:alpine"
+
+printf "2. Podaj nazwe swojego kontenera [domyslnie: moj-serwer]: "
+read CNAME
+[ -z "$CNAME" ] && CNAME="moj-serwer"
+
+printf "3. Przekierowanie portu localhost (np. 8080:80 lub Enter aby pominac): "
+read PORTS
+
+echo ""
+printf "\033[96mUruchamianie kontenera '%s' z obrazu '%s'...\033[0m\n" "$CNAME" "$IMG"
+sudo docker rm -f "$CNAME" >/dev/null 2>&1 || true
+
+if [ -n "$PORTS" ]; then
+    HOST_PORT=$(echo "$PORTS" | cut -d: -f1)
+    sudo docker run -d --name "$CNAME" -p "$PORTS" "$IMG"
+    printf "\n\033[92mGotowe! Twoja usluga dziala pod adresem: http://localhost:%s\033[0m\n" "$HOST_PORT"
+else
+    sudo docker run -dit --name "$CNAME" "$IMG"
+    printf "\n\033[92mGotowe! Kontener '%s' dziala w tle (wejscie: sudo docker exec -it %s sh)\033[0m\n" "$CNAME" "$CNAME"
+fi
+
+echo ""
+printf "Nacisnij Enter, aby zamknac to okno..."
+read _
+EODOCKSH
+chmod +x "$ROOTFS/usr/local/bin/macromag-docker-app"
+
+cat << 'EODOCKDESK' > "$ROOTFS/usr/share/applications/macromag-docker.desktop"
+[Desktop Entry]
+Type=Application
+Name=Docker Cloud
+Comment=Uruchom kontener Docker i lokalny serwer localhost
+Exec=xfce4-terminal --title="MacroMag Docker Cloud" -e /usr/local/bin/macromag-docker-app
+Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
+Categories=Development;System;
+EODOCKDESK
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
