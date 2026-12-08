@@ -5592,6 +5592,53 @@ find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
   -e "s/2\.1v/3.0/g" \
   -e "s/MacroMag Apple-Style Environment/MacroMag Desktop Environment (Xfce)/g" \
   -e "s/Apple-Style/MacroMag Native/g" {} + 2>/dev/null || true
+
+# === DEMON TWORZENIA KONT DZIALAJACY JAKO PRAWDZIWY ROOT W OPENRC (OMJA NOSUID W LIVE ISO) ===
+cat << 'EOUSERD' > "$ROOTFS/usr/local/bin/mm-userd"
+#!/usr/bin/env python3
+import socket, subprocess, os
+srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+srv.bind(("127.0.0.1", 49152))
+srv.listen(5)
+while True:
+    conn, _ = srv.accept()
+    data = conn.recv(512).decode(errors="ignore").strip()
+    if ":" in data:
+        u, pw = data.split(":", 1)
+        if u.isalnum() and pw and not os.path.exists(f"/home/{u}"):
+            subprocess.run(["adduser", "-D", "-s", "/bin/sh", "-G", "wheel", u])
+            subprocess.run(["passwd", "-u", u])
+            subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
+            os.makedirs(f"/home/{u}/.config", exist_ok=True)
+            subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
+            subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+    conn.sendall(b"OK")
+    conn.close()
+EOUSERD
+chmod +x "$ROOTFS/usr/local/bin/mm-userd"
+
+cat << 'EOINIT' > "$ROOTFS/etc/init.d/mm-userd"
+#!/sbin/openrc-run
+command="/usr/local/bin/mm-userd"
+command_background="yes"
+pidfile="/run/mm-userd.pid"
+EOINIT
+chmod +x "$ROOTFS/etc/init.d/mm-userd"
+chroot "$ROOTFS" rc-update add mm-userd default 2>/dev/null || true
+
+python3 - "$ROOTFS" << 'EOPATCHG'
+import sys
+gr_f = f"{sys.argv[1]}/usr/local/bin/macromag-greeter"
+g = open(gr_f).read()
+g = g.replace("import gi, time, subprocess, os", "import gi, time, subprocess, os, socket")
+old_call = "subprocess.run([\"/usr/local/bin/mm-create-user\", u, pw])"
+new_call = "s=socket.socket(); s.connect((\"127.0.0.1\",49152)); s.sendall(f\"{u}:{pw}\".encode()); s.recv(16); s.close()"
+g = g.replace(old_call, new_call)
+open(gr_f, "w").write(g)
+EOPATCHG
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
