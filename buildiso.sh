@@ -3684,7 +3684,7 @@ d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save("build_rootfs/usr/share/macromag/login-blue.png")
+im.save("$ROOTFS/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
@@ -4674,7 +4674,7 @@ d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save("build_rootfs/usr/share/macromag/login-blue.png")
+im.save("$ROOTFS/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
@@ -5022,7 +5022,7 @@ d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save("build_rootfs/usr/share/macromag/login-blue.png")
+im.save("$ROOTFS/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
@@ -5257,7 +5257,7 @@ mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompressio
 
 # === FINALNY EKRAN LOGOWANIA: NIEBIESKO-BIALA TAPETA W GTK.OVERLAY + WLASNY USERNAME I HASLO BEZ PRZYCISKU + ===
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
-python3 -c "from PIL import Image, ImageDraw, ImageFilter; im=Image.new(\x27RGB\x27,(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); im.filter(ImageFilter.GaussianBlur(95)).save(\x27build_rootfs/usr/share/macromag/login-blue.png\x27)"\
+python3 -c "import os; from PIL import Image, ImageDraw, ImageFilter; im=Image.new(\x27RGB\x27,(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); im.filter(ImageFilter.GaussianBlur(95)).save(\x27$ROOTFS/usr/share/macromag/login-blue.png\x27)"\
 cat << "EOGREETNEW" > "$ROOTFS/usr/local/bin/macromag-greeter"\
 #!/usr/bin/env python3\
 import gi, time, subprocess, os\
@@ -5303,7 +5303,7 @@ mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompressio
 # === SSH SERVER APP Z IKONA SERWERA (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
 
 # === NADPISANIE EKRANU LOGOWANIA NA SAMYM KONCU (NIEBIESKO-BIALA TAPETA + USERNAME/PASSWORD) ===
-python3 -c "from PIL import Image, ImageDraw, ImageFilter; im=Image.new('RGB',(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); im.filter(ImageFilter.GaussianBlur(95)).save('build_rootfs/usr/share/macromag/login-blue.png')"
+python3 -c "import os; from PIL import Image, ImageDraw, ImageFilter; im=Image.new('RGB',(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); os.makedirs('$ROOTFS/usr/share/macromag',exist_ok=True); im.filter(ImageFilter.GaussianBlur(95)).save('$ROOTFS/usr/share/macromag/login-blue.png')"
 cat << 'EOGREETFINAL' > "$ROOTFS/usr/local/bin/macromag-greeter"
 #!/usr/bin/env python3
 import gi, time, subprocess, os
