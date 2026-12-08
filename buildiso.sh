@@ -3665,8 +3665,8 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 python3 -c 'lines=open("build_rootfs/usr/local/bin/macromag-greeter").readlines(); out=[]
 for i,l in enumerate(lines):
     out.append(l)
-    if l.strip().startswith("def ") and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
-        lines[i+1]="        "+lines[i+1].lstrip()
+    if (l.strip().startswith("def ") or l.strip().startswith("if ") or l.strip().startswith("else:")) and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
+        lines[i+1]=(" "*(len(l)-len(l.lstrip())+4))+lines[i+1].lstrip()
         for j in range(i+2, len(lines)):
             if lines[j].strip()=="" or lines[j].startswith("w = ") or lines[j].lstrip().startswith("def "): break
             lines[j]="        "+lines[j].lstrip()
@@ -4514,8 +4514,8 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 python3 -c 'lines=open("build_rootfs/usr/local/bin/macromag-greeter").readlines(); out=[]
 for i,l in enumerate(lines):
     out.append(l)
-    if l.strip().startswith("def ") and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
-        lines[i+1]="        "+lines[i+1].lstrip()
+    if (l.strip().startswith("def ") or l.strip().startswith("if ") or l.strip().startswith("else:")) and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
+        lines[i+1]=(" "*(len(l)-len(l.lstrip())+4))+lines[i+1].lstrip()
         for j in range(i+2, len(lines)):
             if lines[j].strip()=="" or lines[j].startswith("w = ") or lines[j].lstrip().startswith("def "): break
             lines[j]="        "+lines[j].lstrip()
@@ -4829,8 +4829,8 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 python3 -c 'lines=open("build_rootfs/usr/local/bin/macromag-greeter").readlines(); out=[]
 for i,l in enumerate(lines):
     out.append(l)
-    if l.strip().startswith("def ") and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
-        lines[i+1]="        "+lines[i+1].lstrip()
+    if (l.strip().startswith("def ") or l.strip().startswith("if ") or l.strip().startswith("else:")) and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
+        lines[i+1]=(" "*(len(l)-len(l.lstrip())+4))+lines[i+1].lstrip()
         for j in range(i+2, len(lines)):
             if lines[j].strip()=="" or lines[j].startswith("w = ") or lines[j].lstrip().startswith("def "): break
             lines[j]="        "+lines[j].lstrip()
