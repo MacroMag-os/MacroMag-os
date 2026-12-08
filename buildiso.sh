@@ -5303,7 +5303,7 @@ mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompressio
 # === SSH SERVER APP Z IKONA SERWERA (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
 
 # === NADPISANIE EKRANU LOGOWANIA NA SAMYM KONCU (NIEBIESKO-BIALA TAPETA + USERNAME/PASSWORD) ===
-python3 -c "import os; from PIL import Image, ImageDraw, ImageFilter; im=Image.new('RGB',(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); os.makedirs('$ROOTFS/usr/share/macromag',exist_ok=True); im.filter(ImageFilter.GaussianBlur(95)).save('$ROOTFS/usr/share/macromag/login-blue.png')"
+python3 -c "import os; from PIL import Image, ImageDraw, ImageFilter; im=Image.new('RGB',(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); os.makedirs("$ROOTFS/usr/share/macromag',exist_ok=True); im.filter(ImageFilter.GaussianBlur(95)).save("$ROOTFS/usr/share/macromag/login-blue.png")"
 cat << 'EOGREETFINAL' > "$ROOTFS/usr/local/bin/macromag-greeter"
 #!/usr/bin/env python3
 import gi, time, subprocess, os
