@@ -5639,6 +5639,21 @@ open(gr_f, "w").write(g)
 EOPATCHG
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
+
+# === VIRTUAL MACHINE (GNOME BOXES + QEMU/KVM) Z IKONA SERWERA (100% ENGLISH) ===
+chroot "$ROOTFS" apk add --no-cache gnome-boxes qemu-system-x86_64 libvirt-daemon 2>/dev/null || true
+chroot "$ROOTFS" rc-update add libvirtd default 2>/dev/null || true
+printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="14" y="14" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="19" r="2" fill="#22c55e"/><rect x="14" y="27" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="32" r="2" fill="#22c55e"/><rect x="14" y="40" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="45" r="2" fill="#38bdf8"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-vm-server.svg"
+cat << 'EOVMD' > "$ROOTFS/usr/share/applications/macromag-vm.desktop"
+[Desktop Entry]
+Type=Application
+Name=Virtual Machine
+Comment=Create and run virtual machines (GNOME Boxes)
+Exec=gnome-boxes
+Icon=/usr/share/pixmaps/macromag-vm-server.svg
+Categories=System;Emulator;
+EOVMD
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
