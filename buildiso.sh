@@ -5301,6 +5301,117 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === SSH SERVER APP Z IKONA SERWERA (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
+
+# === NADPISANIE EKRANU LOGOWANIA NA SAMYM KONCU (NIEBIESKO-BIALA TAPETA + USERNAME/PASSWORD) ===
+python3 -c "from PIL import Image, ImageDraw, ImageFilter; im=Image.new('RGB',(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); im.filter(ImageFilter.GaussianBlur(95)).save('build_rootfs/usr/share/macromag/login-blue.png')"
+cat << 'EOGREETFINAL' > "$ROOTFS/usr/local/bin/macromag-greeter"
+#!/usr/bin/env python3
+import gi, time, subprocess, os
+gi.require_version("Gtk", "3.0")
+gi.require_version("LightDM", "1")
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, LightDM
+
+CSS = b"window{background:#0f2d69;color:#fff}.bar{background:rgba(10,15,28,0.65);padding:6px 18px}.glass{background:rgba(15,23,42,0.58);border:1px solid rgba(255,255,255,0.22);border-radius:22px;padding:32px 42px}.av{background:rgba(255,255,255,0.14);border-radius:999px;padding:22px}entry{background:rgba(15,23,42,0.78);background-image:none;color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:10px;padding:10px 14px;font-size:14px}entry:focus{border-color:#60a5fa}button{background:transparent;border:none;color:#fff}"
+w = Gtk.Window()
+w.set_decorated(False)
+d = Gdk.Display.get_default()
+g = (d.get_primary_monitor() or d.get_monitor(0)).get_geometry()
+w.set_default_size(g.width, g.height)
+w.resize(g.width, g.height)
+w.move(0, 0)
+w.fullscreen()
+p = Gtk.CssProvider()
+p.load_from_data(CSS)
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
+
+ov = Gtk.Overlay()
+w.add(ov)
+bg_pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/macromag/login-blue.png", g.width, g.height, False)
+ov.add(Gtk.Image.new_from_pixbuf(bg_pb))
+
+root = Gtk.Box(orientation=1)
+ov.add_overlay(root)
+top = Gtk.Box()
+top.get_style_context().add_class("bar")
+clk = Gtk.Label()
+top.set_center_widget(clk)
+pwr = Gtk.Button.new_from_icon_name("system-shutdown-symbolic", 1)
+pwr.connect("clicked", lambda _: subprocess.run(["poweroff"]))
+top.pack_end(pwr, 0, 0, 0)
+root.pack_start(top, 0, 0, 0)
+GLib.timeout_add(1000, lambda: (clk.set_text(time.strftime("%d %b  %H:%M")), True)[1])
+clk.set_text(time.strftime("%d %b  %H:%M"))
+
+card = Gtk.Box(orientation=1, spacing=14)
+card.get_style_context().add_class("glass")
+card.set_valign(Gtk.Align.CENTER)
+card.set_halign(Gtk.Align.CENTER)
+avb = Gtk.Box()
+avb.get_style_context().add_class("av")
+avb.set_halign(Gtk.Align.CENTER)
+av = Gtk.Image.new_from_icon_name("avatar-default-symbolic", 6)
+av.set_pixel_size(72)
+avb.add(av)
+card.pack_start(avb, 0, 0, 2)
+
+ue = Gtk.Entry()
+ue.set_placeholder_text("Create or enter Username")
+ue.set_size_request(260, -1)
+card.pack_start(ue, 0, 0, 0)
+
+pe = Gtk.Entry()
+pe.set_visibility(False)
+pe.set_placeholder_text("Create or enter Password")
+pe.set_size_request(260, -1)
+pe.set_icon_from_icon_name(1, "view-reveal-symbolic")
+pe.connect("icon-press", lambda e, i, ev: e.set_visibility(not e.get_visibility()))
+card.pack_start(pe, 0, 0, 0)
+
+err = Gtk.Label(label="")
+card.pack_start(err, 0, 0, 0)
+root.pack_start(card, 1, 1, 0)
+
+bot = Gtk.Box(spacing=10)
+bot.set_halign(Gtk.Align.CENTER)
+bot.set_margin_bottom(32)
+bot.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 34, 34, True)), 0, 0, 0)
+bl = Gtk.Label()
+bl.set_markup("<span size='x-large' weight='bold'>MacroMag OS 3.0</span>")
+bot.pack_start(bl, 0, 0, 0)
+root.pack_end(bot, 0, 0, 0)
+
+gr = LightDM.Greeter()
+gr.connect_to_daemon_sync()
+gr.connect("show-prompt", lambda g, t, pt: gr.respond(pe.get_text()))
+gr.connect("authentication-complete", lambda g: (subprocess.run(["pkill", "xfwm4"]), gr.start_session_sync("xfce")) if gr.get_is_authenticated() else err.set_text("Invalid password"))
+
+def do_login(_=None):
+    u = ue.get_text().strip().lower()
+    pw = pe.get_text()
+    if not u or not pw or not u.isalnum():
+        err.set_text("Enter letters/digits for username & password")
+        return
+    if not os.path.exists(f"/home/{u}"):
+        subprocess.run(["adduser", "-D", "-G", "wheel", u])
+        subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
+        os.makedirs(f"/home/{u}/.config", exist_ok=True)
+        subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
+        subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+    if gr.get_in_authentication():
+        gr.cancel_authentication()
+    gr.authenticate(u)
+
+ue.connect("activate", lambda _: pe.grab_focus())
+pe.connect("activate", do_login)
+ue.grab_focus()
+w.show_all()
+Gtk.main()
+EOGREETFINAL
+chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+rm -f "$ISO_DIR/boot/filesystem.squashfs"
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
 chroot "$ROOTFS" apk add --no-cache openssh 2>/dev/null || true\
 cat << "EOSSHSVG" > "$ROOTFS/usr/share/pixmaps/macromag-ssh-server.svg"\
