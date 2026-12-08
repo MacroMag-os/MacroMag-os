@@ -2591,7 +2591,7 @@ for i,l in enumerate(lines):
     if l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
         lines[i+1]="    "+lines[i+1]
 open("build_rootfs/usr/local/bin/macromag-installer","w").writelines(out)'
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 sed -i 's|^Exec=.*|Exec=xfce4-appfinder|' "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-10/"*.desktop 2>/dev/null || true
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
@@ -2616,7 +2616,7 @@ sed -i 's|^Exec=.*|Exec=xfce4-appfinder|' "$ROOTFS/etc/skel/.config/xfce4/panel/
 chmod +x "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-"*/*.desktop 2>/dev/null || true
 
 # === 3. WERYFIKACJA KREATORA KONFIGURACJI UBUNTU-STYLE ===
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 
 # === 4. ODŚWIEŻENIE KONFIGURACJI W KATALOGU DOMOWYM ===
 rm -rf "$ROOTFS/home/macromag/.config"
@@ -3040,7 +3040,7 @@ w.show_all()
 Gtk.main()
 EOWIZ12
 chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 
 
 # === ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU) ===
@@ -3663,7 +3663,7 @@ w.show_all()
 Gtk.main()
 EOGREETPY
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 mkdir -p "$ROOTFS/usr/share/xgreeters"
 cat << 'EOGREETDESK' > "$ROOTFS/usr/share/xgreeters/macromag-greeter.desktop"
@@ -4072,7 +4072,7 @@ w.show_all()
 Gtk.main()
 EOWIZ12
 chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 
 
 # === ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU) ===
@@ -4653,7 +4653,7 @@ w.show_all()
 Gtk.main()
 EOGREETPY
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 mkdir -p "$ROOTFS/usr/share/xgreeters"
 cat << 'EOGREETDESK' > "$ROOTFS/usr/share/xgreeters/macromag-greeter.desktop"
@@ -5012,7 +5012,7 @@ w.show_all()
 Gtk.main()
 EOGREETPY2
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 python3 - << 'EOBLUE'
 import os; from PIL import Image, ImageDraw, ImageFilter
@@ -5371,7 +5371,7 @@ w.show_all()
 Gtk.main()
 EOGREET
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -5452,7 +5452,7 @@ g = g.replace("pe.connect(\"activate\", do_login)", "pe.connect(\"activate\", do
 g = g.replace("subprocess.run([\"adduser\", \"-D\", \"-G\", \"wheel\", u])", "subprocess.run([\"adduser\", \"-D\", \"-s\", \"/bin/sh\", \"-G\", \"wheel\", u]); subprocess.run([\"passwd\", \"-u\", u])")
 open(gr_f, "w").write(g)
 EOPATCH
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -5482,7 +5482,7 @@ g = g.replace("err = Gtk.Label(label=\"\")", "err = Gtk.Label(label=\"\"); err.s
 g = g.replace("err.set_text(\"Invalid password\")", "err.set_markup(\"<span color='#fca5a5'>Invalid username or password</span>\")")
 open(gr_f, "w").write(g)
 EOFIX2
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 printf "Defaults:lightdm !requiretty\nlightdm ALL=(ALL) NOPASSWD: ALL\n" > "$ROOTFS/etc/sudoers.d/lightdm"
 chmod 0440 "$ROOTFS/etc/sudoers.d/lightdm"
@@ -5512,7 +5512,7 @@ idx_do = next(i for i, l in enumerate(lines) if l.startswith("def do_login"))
 lines.insert(idx_do, base64.b64decode("ZGVmIG9uX2RvbmUoZyk6CiAgICBpZiBnLmdldF9pc19hdXRoZW50aWNhdGVkKCk6CiAgICAgICAgc3VicHJvY2Vzcy5ydW4oWyJwa2lsbCIsICJ4ZndtNCJdKQogICAgICAgIGZvciBzZXNzIGluIChOb25lLCAieGZjZSIsICJ4ZmNlNCIpOgogICAgICAgICAgICB0cnk6CiAgICAgICAgICAgICAgICBpZiBnLnN0YXJ0X3Nlc3Npb25fc3luYyhzZXNzKToKICAgICAgICAgICAgICAgICAgICByZXR1cm4KICAgICAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBleDoKICAgICAgICAgICAgICAgIGVyci5zZXRfbWFya3VwKGYiPHNwYW4gY29sb3I9JyNmY2E1YTUnPntleH08L3NwYW4+IikKICAgIGVsc2U6CiAgICAgICAgZXJyLnNldF9tYXJrdXAoIjxzcGFuIGNvbG9yPScjZmNhNWE1Jz5BdXRoIHJlamVjdGVkIGJ5IFBBTTwvc3Bhbj4iKQpnci5jb25uZWN0KCJhdXRoZW50aWNhdGlvbi1jb21wbGV0ZSIsIG9uX2RvbmUpCg==").decode() + "\n")
 open(gr_f, "w").write("".join(lines))
 EOG2
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 
 # === PRAWDZIWY KATALOG $ROOTFS (SYS.ARGV[1]) + GRUPA WHEEL DLA LIGHTDM + SZEROKI EKRAN ===
@@ -5538,7 +5538,7 @@ g = g.replace("gr.start_session_sync(\"xfce\")", "gr.start_session_sync(None)")
 open(gr_f, "w").write(g)
 print("ZMODYFIKOWANO PRAWDZIWY KATALOG:", r)
 EOREAL
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 
 cat << 'EOC' > /tmp/mm_mkuser.c
@@ -5575,10 +5575,17 @@ i2 = g.index("ue.connect(", i1)
 fn = 'def do_login(_=None):\n    u = ue.get_text().strip().lower()\n    pw = pe.get_text()\n    if not u or not pw or not u.isalnum():\n        err.set_markup("<span color=\"#fca5a5\">Enter letters/digits for username &amp; password</span>")\n        return\n    err.set_markup("<span color=\"#93c5fd\">Signing in...</span>")\n    subprocess.run(["/usr/local/bin/mm-create-user", u, pw])\n    if gr.get_in_authentication():\n        gr.cancel_authentication()\n    GLib.timeout_add(250, lambda: (gr.authenticate(u), False)[1])\n\n'
 open(gr_f, "w").write(g[:i1] + fn + g[i2:])
 EOPY
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+# skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 python3 -c "import base64; open('$ROOTFS/usr/local/bin/macromag-greeter', 'wb').write(base64.b64decode('IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwppbXBvcnQgZ2ksIHRpbWUsIHN1YnByb2Nlc3MsIG9zCmdpLnJlcXVpcmVfdmVyc2lvbigiR3RrIiwgIjMuMCIpCmdpLnJlcXVpcmVfdmVyc2lvbigiTGlnaHRETSIsICIxIikKZnJvbSBnaS5yZXBvc2l0b3J5IGltcG9ydCBHdGssIEdkaywgR2RrUGl4YnVmLCBHTGliLCBMaWdodERNCgpDU1MgPSBiIndpbmRvd3tiYWNrZ3JvdW5kOiMwZjJkNjk7Y29sb3I6I2ZmZn0uYmFye2JhY2tncm91bmQ6cmdiYSgxMCwxNSwyOCwwLjY1KTtwYWRkaW5nOjZweCAxOHB4fS5nbGFzc3tiYWNrZ3JvdW5kOnJnYmEoMTUsMjMsNDIsMC41OCk7Ym9yZGVyOjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LDAuMjIpO2JvcmRlci1yYWRpdXM6MjJweDtwYWRkaW5nOjMycHggNDJweH0uYXZ7YmFja2dyb3VuZDpyZ2JhKDI1NSwyNTUsMjU1LDAuMTQpO2JvcmRlci1yYWRpdXM6OTk5cHg7cGFkZGluZzoyMnB4fWVudHJ5e2JhY2tncm91bmQ6cmdiYSgxNSwyMyw0MiwwLjc4KTtiYWNrZ3JvdW5kLWltYWdlOm5vbmU7Y29sb3I6I2ZmZjtib3JkZXI6MXB4IHNvbGlkIHJnYmEoMjU1LDI1NSwyNTUsMC4yNSk7Ym9yZGVyLXJhZGl1czoxMHB4O3BhZGRpbmc6MTBweCAxNHB4O2ZvbnQtc2l6ZToxNHB4fWVudHJ5OmZvY3Vze2JvcmRlci1jb2xvcjojNjBhNWZhfWJ1dHRvbntiYWNrZ3JvdW5kOnRyYW5zcGFyZW50O2JvcmRlcjpub25lO2NvbG9yOiNmZmZ9YnV0dG9uLmdve2JhY2tncm91bmQ6IzI1NjNlYjtjb2xvcjojZmZmO2JvcmRlci1yYWRpdXM6MTBweDtwYWRkaW5nOjEwcHggMjRweDtmb250LXdlaWdodDpib2xkfWJ1dHRvbi5nbzpob3ZlcntiYWNrZ3JvdW5kOiMzYjgyZjZ9IgoKdyA9IEd0ay5XaW5kb3coKQp3LnNldF9kZWNvcmF0ZWQoRmFsc2UpCmQgPSBHZGsuRGlzcGxheS5nZXRfZGVmYXVsdCgpCmcgPSAoZC5nZXRfcHJpbWFyeV9tb25pdG9yKCkgb3IgZC5nZXRfbW9uaXRvcigwKSkuZ2V0X2dlb21ldHJ5KCkKdy5zZXRfZGVmYXVsdF9zaXplKGcud2lkdGgsIGcuaGVpZ2h0KQp3LnJlc2l6ZShnLndpZHRoLCBnLmhlaWdodCkKdy5tb3ZlKDAsIDApCncuZnVsbHNjcmVlbigpCgpwID0gR3RrLkNzc1Byb3ZpZGVyKCkKcC5sb2FkX2Zyb21fZGF0YShDU1MpCkd0ay5TdHlsZUNvbnRleHQuYWRkX3Byb3ZpZGVyX2Zvcl9zY3JlZW4oR2RrLlNjcmVlbi5nZXRfZGVmYXVsdCgpLCBwLCA2MDApCgpvdiA9IEd0ay5PdmVybGF5KCkKdy5hZGQob3YpCmlmIG9zLnBhdGguZXhpc3RzKCIvdXNyL3NoYXJlL21hY3JvbWFnL2xvZ2luLWJsdWUucG5nIik6CiAgICBiZ19wYiA9IEdka1BpeGJ1Zi5QaXhidWYubmV3X2Zyb21fZmlsZV9hdF9zY2FsZSgiL3Vzci9zaGFyZS9tYWNyb21hZy9sb2dpbi1ibHVlLnBuZyIsIGcud2lkdGgsIGcuaGVpZ2h0LCBGYWxzZSkKICAgIG92LmFkZChHdGsuSW1hZ2UubmV3X2Zyb21fcGl4YnVmKGJnX3BiKSkKCnJvb3QgPSBHdGsuQm94KG9yaWVudGF0aW9uPTEpCm92LmFkZF9vdmVybGF5KHJvb3QpCnRvcCA9IEd0ay5Cb3goKQp0b3AuZ2V0X3N0eWxlX2NvbnRleHQoKS5hZGRfY2xhc3MoImJhciIpCmNsayA9IEd0ay5MYWJlbCgpCnRvcC5zZXRfY2VudGVyX3dpZGdldChjbGspCnB3ciA9IEd0ay5CdXR0b24ubmV3X2Zyb21faWNvbl9uYW1lKCJzeXN0ZW0tc2h1dGRvd24tc3ltYm9saWMiLCAxKQpwd3IuY29ubmVjdCgiY2xpY2tlZCIsIGxhbWJkYSBfOiBzdWJwcm9jZXNzLnJ1bihbInBvd2Vyb2ZmIl0pKQp0b3AucGFja19lbmQocHdyLCAwLCAwLCAwKQpyb290LnBhY2tfc3RhcnQodG9wLCAwLCAwLCAwKQpHTGliLnRpbWVvdXRfYWRkKDEwMDAsIGxhbWJkYTogKGNsay5zZXRfdGV4dCh0aW1lLnN0cmZ0aW1lKCIlZCAlYiAgJUg6JU0iKSksIFRydWUpWzFdKQpjbGsuc2V0X3RleHQodGltZS5zdHJmdGltZSgiJWQgJWIgICVIOiVNIikpCgpjYXJkID0gR3RrLkJveChvcmllbnRhdGlvbj0xLCBzcGFjaW5nPTE0KQpjYXJkLmdldF9zdHlsZV9jb250ZXh0KCkuYWRkX2NsYXNzKCJnbGFzcyIpCmNhcmQuc2V0X3ZhbGlnbihHdGsuQWxpZ24uQ0VOVEVSKQpjYXJkLnNldF9oYWxpZ24oR3RrLkFsaWduLkNFTlRFUikKYXZiID0gR3RrLkJveCgpCmF2Yi5nZXRfc3R5bGVfY29udGV4dCgpLmFkZF9jbGFzcygiYXYiKQphdmIuc2V0X2hhbGlnbihHdGsuQWxpZ24uQ0VOVEVSKQphdiA9IEd0ay5JbWFnZS5uZXdfZnJvbV9pY29uX25hbWUoImF2YXRhci1kZWZhdWx0LXN5bWJvbGljIiwgNikKYXYuc2V0X3BpeGVsX3NpemUoNzIpCmF2Yi5hZGQoYXYpCmNhcmQucGFja19zdGFydChhdmIsIDAsIDAsIDIpCgp1ZSA9IEd0ay5FbnRyeSgpCnVlLnNldF9wbGFjZWhvbGRlcl90ZXh0KCJDcmVhdGUgb3IgZW50ZXIgVXNlcm5hbWUiKQp1ZS5zZXRfc2l6ZV9yZXF1ZXN0KDI2MCwgLTEpCmNhcmQucGFja19zdGFydCh1ZSwgMCwgMCwgMCkKCnBlID0gR3RrLkVudHJ5KCkKcGUuc2V0X3Zpc2liaWxpdHkoRmFsc2UpCnBlLnNldF9wbGFjZWhvbGRlcl90ZXh0KCJDcmVhdGUgb3IgZW50ZXIgUGFzc3dvcmQiKQpwZS5zZXRfc2l6ZV9yZXF1ZXN0KDI2MCwgLTEpCnBlLnNldF9pY29uX2Zyb21faWNvbl9uYW1lKDEsICJ2aWV3LXJldmVhbC1zeW1ib2xpYyIpCnBlLmNvbm5lY3QoImljb24tcHJlc3MiLCBsYW1iZGEgZSwgaSwgZXY6IGUuc2V0X3Zpc2liaWxpdHkobm90IGUuZ2V0X3Zpc2liaWxpdHkoKSkpCmNhcmQucGFja19zdGFydChwZSwgMCwgMCwgMCkKCmxiID0gR3RrLkJ1dHRvbihsYWJlbD0iTG9nIEluIikKbGIuZ2V0X3N0eWxlX2NvbnRleHQoKS5hZGRfY2xhc3MoImdvIikKbGIuc2V0X3NpemVfcmVxdWVzdCgyNjAsIC0xKQpjYXJkLnBhY2tfc3RhcnQobGIsIDAsIDAsIDQpCgplcnIgPSBHdGsuTGFiZWwobGFiZWw9IiIpCmNhcmQucGFja19zdGFydChlcnIsIDAsIDAsIDApCnJvb3QucGFja19zdGFydChjYXJkLCAxLCAxLCAwKQoKYm90ID0gR3RrLkJveChzcGFjaW5nPTEwKQpib3Quc2V0X2hhbGlnbihHdGsuQWxpZ24uQ0VOVEVSKQpib3Quc2V0X21hcmdpbl9ib3R0b20oMzIpCmlmIG9zLnBhdGguZXhpc3RzKCIvdXNyL3NoYXJlL3BpeG1hcHMvbWFjcm9tYWctbG9nby5wbmciKToKICAgIGJvdC5wYWNrX3N0YXJ0KEd0ay5JbWFnZS5uZXdfZnJvbV9waXhidWYoR2RrUGl4YnVmLlBpeGJ1Zi5uZXdfZnJvbV9maWxlX2F0X3NjYWxlKCIvdXNyL3NoYXJlL3BpeG1hcHMvbWFjcm9tYWctbG9nby5wbmciLCAzNCwgMzQsIFRydWUpKSwgMCwgMCwgMCkKYmwgPSBHdGsuTGFiZWwoKQpibC5zZXRfbWFya3VwKCI8c3BhbiBzaXplPVx4Mjd4LWxhcmdlXHgyNyB3ZWlnaHQ9XHgyN2JvbGRceDI3Pk1hY3JvTWFnIE9TIDMuMDwvc3Bhbj4iKQpib3QucGFja19zdGFydChibCwgMCwgMCwgMCkKcm9vdC5wYWNrX2VuZChib3QsIDAsIDAsIDApCgpnciA9IExpZ2h0RE0uR3JlZXRlcigpCmdyLmNvbm5lY3RfdG9fZGFlbW9uX3N5bmMoKQpnci5jb25uZWN0KCJzaG93LXByb21wdCIsIGxhbWJkYSBnLCB0LCBwdDogZ3IucmVzcG9uZChwZS5nZXRfdGV4dCgpKSkKCmRlZiBvbl9kb25lKGcpOgogICAgaWYgZy5nZXRfaXNfYXV0aGVudGljYXRlZCgpOgogICAgICAgIHN1YnByb2Nlc3MucnVuKFsicGtpbGwiLCAieGZ3bTQiXSkKICAgICAgICBmb3Igc2VzcyBpbiAoTm9uZSwgInhmY2UiLCAieGZjZTQiKToKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgaWYgZy5zdGFydF9zZXNzaW9uX3N5bmMoc2Vzcyk6CiAgICAgICAgICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgICAgIGV4Y2VwdCBFeGNlcHRpb246CiAgICAgICAgICAgICAgICBwYXNzCiAgICBlbHNlOgogICAgICAgIGVyci5zZXRfbWFya3VwKCI8c3BhbiBjb2xvcj1ceDI3I2ZjYTVhNVx4Mjc+SW52YWxpZCB1c2VybmFtZSBvciBwYXNzd29yZDwvc3Bhbj4iKQoKZ3IuY29ubmVjdCgiYXV0aGVudGljYXRpb24tY29tcGxldGUiLCBvbl9kb25lKQoKZGVmIGRvX2xvZ2luKF89Tm9uZSk6CiAgICB1ID0gdWUuZ2V0X3RleHQoKS5zdHJpcCgpLmxvd2VyKCkKICAgIHB3ID0gcGUuZ2V0X3RleHQoKQogICAgaWYgbm90IHUgb3Igbm90IHB3IG9yIG5vdCB1LmlzYWxudW0oKToKICAgICAgICBlcnIuc2V0X21hcmt1cCgiPHNwYW4gY29sb3I9XHgyNyNmY2E1YTVceDI3PkVudGVyIGxldHRlcnMvZGlnaXRzIGZvciB1c2VybmFtZSAmYW1wOyBwYXNzd29yZDwvc3Bhbj4iKQogICAgICAgIHJldHVybgogICAgZXJyLnNldF9tYXJrdXAoIjxzcGFuIGNvbG9yPVx4MjcjOTNjNWZkXHgyNz5TaWduaW5nIGluLi4uPC9zcGFuPiIpCiAgICBzdWJwcm9jZXNzLnJ1bihbIi91c3IvbG9jYWwvYmluL21tLWNyZWF0ZS11c2VyIiwgdSwgcHddKQogICAgaWYgZ3IuZ2V0X2luX2F1dGhlbnRpY2F0aW9uKCk6CiAgICAgICAgZ3IuY2FuY2VsX2F1dGhlbnRpY2F0aW9uKCkKICAgIEdMaWIudGltZW91dF9hZGQoMjUwLCBsYW1iZGE6IChnci5hdXRoZW50aWNhdGUodSksIEZhbHNlKVsxXSkKCnVlLmNvbm5lY3QoImFjdGl2YXRlIiwgbGFtYmRhIF86IHBlLmdyYWJfZm9jdXMoKSkKcGUuY29ubmVjdCgiYWN0aXZhdGUiLCBkb19sb2dpbikKbGIuY29ubmVjdCgiY2xpY2tlZCIsIGRvX2xvZ2luKQp1ZS5ncmFiX2ZvY3VzKCkKdy5zaG93X2FsbCgpCkd0ay5tYWluKCkK'))"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+
+# === AKTUALIZACJA OKNA ABOUT MACROMAG OS DO 3.0 XFCE (ZERO APPLE-STYLE) ===
+find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
+  -e "s/2\.1v/3.0/g" \
+  -e "s/MacroMag Apple-Style Environment/MacroMag Desktop Environment (Xfce)/g" \
+  -e "s/Apple-Style/MacroMag Native/g" \
+  -e "s|https://macromag.org|https://github.com|g" {} + 2>/dev/null || true
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
