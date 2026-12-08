@@ -5456,4 +5456,34 @@ python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
+
+# === 1. UPRAWNIENIA SUDO DLA LIGHTDM DO TWORZENIA KONT + SZEROKI EKRAN VIRTUAL-1 ===
+mkdir -p "$ROOTFS/etc/sudoers.d"
+printf "lightdm ALL=(ALL) NOPASSWD: ALL\n" > "$ROOTFS/etc/sudoers.d/lightdm"
+chmod 0440 "$ROOTFS/etc/sudoers.d/lightdm"
+
+python3 - << 'EOFIX2'
+import os
+r = os.environ.get("ROOTFS", "build_rootfs")
+run_f = f"{r}/usr/local/bin/macromag-greeter-run"
+if os.path.exists(run_f):
+    t = open(run_f).read()
+    t = t.replace("Virtual1", "Virtual-1")
+    open(run_f, "w").write(t)
+
+gr_f = f"{r}/usr/local/bin/macromag-greeter"
+g = open(gr_f).read()
+g = g.replace("subprocess.run([\"adduser\",", "subprocess.run([\"sudo\", \"adduser\",")
+g = g.replace("subprocess.run([\"passwd\",", "subprocess.run([\"sudo\", \"passwd\",")
+g = g.replace("subprocess.run([\"chpasswd\"]", "subprocess.run([\"sudo\", \"chpasswd\"]")
+g = g.replace("subprocess.run([\"cp\",", "subprocess.run([\"sudo\", \"cp\",")
+g = g.replace("subprocess.run([\"chown\",", "subprocess.run([\"sudo\", \"chown\",")
+g = g.replace("err = Gtk.Label(label=\"\")", "err = Gtk.Label(label=\"\"); err.set_markup(\"\")")
+g = g.replace("err.set_text(\"Invalid password\")", "err.set_markup(\"<span color='#fca5a5'>Invalid username or password</span>\")")
+open(gr_f, "w").write(g)
+EOFIX2
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+rm -f "$ISO_DIR/boot/filesystem.squashfs"
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
