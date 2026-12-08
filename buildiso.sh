@@ -5299,3 +5299,55 @@ EOGREETNEW\
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
+
+# === SSH SERVER APP Z IKONA SERWERA (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
+sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+chroot "$ROOTFS" apk add --no-cache openssh 2>/dev/null || true\
+cat << "EOSSHSVG" > "$ROOTFS/usr/share/pixmaps/macromag-ssh-server.svg"\
+<svg xmlns="http://w3.org" viewBox="0 0 64 64">\
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>\
+  <rect x="14" y="15" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>\
+  <circle cx="20" cy="20" r="2" fill="#22c55e"/>\
+  <rect x="14" y="28" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>\
+  <circle cx="20" cy="33" r="2" fill="#22c55e"/>\
+  <rect x="14" y="41" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>\
+  <circle cx="20" cy="46" r="2" fill="#38bdf8"/>\
+</svg>\
+EOSSHSVG\
+cat << "EOSSHSH" > "$ROOTFS/usr/local/bin/macromag-ssh-app"\
+#!/bin/sh\
+clear\
+printf "\\033[96m\\033[1m=== MacroMag SSH Server Manager ===\\033[0m\\n"\
+printf "\\033[90mPreparing host keys and configuring OpenSSH daemon...\\033[0m\\n"\
+sudo ssh-keygen -A >/dev/null 2>&1 || true\
+sudo sed -i "s/^#*PasswordAuthentication.*/PasswordAuthentication yes/" /etc/ssh/sshd_config 2>/dev/null || true\
+if ! pgrep -x sshd >/dev/null 2>&1; then\
+    sudo service sshd start >/dev/null 2>&1 || sudo /usr/sbin/sshd\
+fi\
+sudo ufw allow 22/tcp >/dev/null 2>&1 || true\
+IP=$(hostname -i 2>/dev/null | awk "{print \$1}")\
+[ -z "$IP" ] && IP="127.0.0.1"\
+USR=$(whoami)\
+printf "\\033[92m[OK] SSH Server is RUNNING on port 22!\\033[0m\\n\\n"\
+printf "Connect from another device using:\\n"\
+printf "  \\033[96m\\033[1mssh %s@%s\\033[0m\\n\\n" "$USR" "$IP"\
+printf "Press [S] to stop SSH Server, or [Enter] to keep it running in background: "\
+read ANS\
+if [ "$ANS" = "s" ] || [ "$ANS" = "S" ]; then\
+    sudo service sshd stop >/dev/null 2>&1 || sudo pkill sshd\
+    printf "\\033[93mSSH Server stopped.\\033[0m\\n"\
+    sleep 1\
+fi\
+EOSSHSH\
+chmod +x "$ROOTFS/usr/local/bin/macromag-ssh-app"\
+cat << "EOSSHDESK" > "$ROOTFS/usr/share/applications/macromag-ssh.desktop"\
+[Desktop Entry]\
+Type=Application\
+Name=SSH Server\
+Comment=Configure and start OpenSSH remote access server\
+Exec=xfce4-terminal --title="MacroMag SSH Server" -e /usr/local/bin/macromag-ssh-app\
+Icon=/usr/share/pixmaps/macromag-ssh-server.svg\
+Categories=Network;System;\
+EOSSHDESK\
+rm -f "$ISO_DIR/boot/filesystem.squashfs"\
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
