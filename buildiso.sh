@@ -3822,6 +3822,10 @@ esac
 EOMMPKG
 chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
+
+# === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
+chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4808,6 +4812,10 @@ esac
 EOMMPKG
 chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
+
+# === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
+chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -5151,6 +5159,10 @@ case "$1" in
 esac
 EOMMPKG
 chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
+
+
+# === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
+chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
