@@ -5540,6 +5540,43 @@ print("ZMODYFIKOWANO PRAWDZIWY KATALOG:", r)
 EOREAL
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
+
+cat << 'EOC' > /tmp/mm_mkuser.c
+#include <unistd.h>
+#include <stdlib.h>
+#include <stdio.h>
+int main(int argc, char **argv) {
+    if (argc < 3) return 1;
+    setuid(0); setgid(0);
+    char cmd[1024];
+    snprintf(cmd, sizeof(cmd),
+        "if ! id '%s' >/dev/null 2>&1; then "
+        "adduser -D -s /bin/sh -G wheel '%s' 2>/dev/null; "
+        "passwd -u '%s' 2>/dev/null; "
+        "echo '%s:%s' | chpasswd; "
+        "mkdir -p /home/'%s'/.config && cp -rf /etc/skel/.config/. /home/'%s'/.config/ && chown -R '%s:%s' /home/'%s'; fi",
+        argv[1], argv[1], argv[1], argv[1], argv[2], argv[1], argv[1], argv[1], argv[1], argv[1]);
+    return system(cmd);
+}
+EOC
+gcc -O2 /tmp/mm_mkuser.c -o "$ROOTFS/usr/local/bin/mm-create-user"
+chown root:root "$ROOTFS/usr/local/bin/mm-create-user"
+chmod 4755 "$ROOTFS/usr/local/bin/mm-create-user"
+rm -f /tmp/mm_mkuser.c
+
+python3 - "$ROOTFS" << 'EOPY'
+import sys
+r = sys.argv[1]
+open(f"{r}/usr/local/bin/macromag-greeter-run", "w").write("#!/bin/sh\nfor OUT in $(xrandr 2>/dev/null | awk '/ connected/{print $1}'); do\n  xrandr --output \"$OUT\" --mode 1920x1080 2>/dev/null || xrandr --output \"$OUT\" --mode 1360x768 2>/dev/null || xrandr --output \"$OUT\" --mode 1280x800 2>/dev/null || xrandr --output \"$OUT\" --auto 2>/dev/null || true\ndone\nxfwm4 --compositor=on --daemon 2>/dev/null || true\nexec python3 /usr/local/bin/macromag-greeter\n")
+gr_f = f"{r}/usr/local/bin/macromag-greeter"
+g = open(gr_f).read()
+i1 = g.index("def do_login(_=None):")
+i2 = g.index("ue.connect(", i1)
+fn = 'def do_login(_=None):\n    u = ue.get_text().strip().lower()\n    pw = pe.get_text()\n    if not u or not pw or not u.isalnum():\n        err.set_markup("<span color=\"#fca5a5\">Enter letters/digits for username &amp; password</span>")\n        return\n    err.set_markup("<span color=\"#93c5fd\">Signing in...</span>")\n    subprocess.run(["/usr/local/bin/mm-create-user", u, pw])\n    if gr.get_in_authentication():\n        gr.cancel_authentication()\n    GLib.timeout_add(250, lambda: (gr.authenticate(u), False)[1])\n\n'
+open(gr_f, "w").write(g[:i1] + fn + g[i2:])
+EOPY
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
