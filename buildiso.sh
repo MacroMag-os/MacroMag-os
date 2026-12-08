@@ -684,7 +684,7 @@ USER_MM=$(find . -maxdepth 3 -iname "mm.png" -o -iname "logo.png" | head -n 1)
 if [ -n "$USER_MM" ] && [ -f "$USER_MM" ]; then
     python3 -c "import PIL" 2>/dev/null || sudo apt-get update -qq && sudo apt-get install -y python3-pil -qq python3-pil
     python3 - << 'EOPIL'
-from PIL import Image
+import os; from PIL import Image
 import glob
 src = glob.glob("**/mm.png", recursive=True) + glob.glob("**/logo.png", recursive=True)
 im = Image.open(src[0]).convert("RGBA")
@@ -770,7 +770,7 @@ cp "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 TAPE_SRC=$(find . -maxdepth 3 -iname "tape.*" | head -n 1)
 if [ -n "$TAPE_SRC" ] && [ -f "$TAPE_SRC" ]; then
     cp "$TAPE_SRC" "build_rootfs/tmp/raw_tape"
-    python3 -c 'from PIL import Image; Image.open("build_rootfs/tmp/raw_tape").convert("RGB").save("build_rootfs/usr/share/backgrounds/macromag/default.png")' 2>/dev/null || cp "$TAPE_SRC" "build_rootfs/usr/share/backgrounds/macromag/default.png"
+    python3 -c 'import os; from PIL import Image; Image.open("build_rootfs/tmp/raw_tape").convert("RGB").save("build_rootfs/usr/share/backgrounds/macromag/default.png")' 2>/dev/null || cp "$TAPE_SRC" "build_rootfs/usr/share/backgrounds/macromag/default.png"
     rm -f "build_rootfs/tmp/raw_tape"
 fi
 
@@ -1180,7 +1180,7 @@ chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr 
 
 # === 1. BOOT SPLASH: GENERUJEMY PRAWIDLOWY PPM P6 1024x768 Z TWOJEGO MM.PNG DO INITRAMFS ===
 python3 - << 'EOBOOT'
-from PIL import Image
+import os; from PIL import Image
 import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -1193,7 +1193,7 @@ EOBOOT
 
 # Generujemy surowy zrzut klatki 1024x768 BGRX (fb0.raw) + fbsplash.cfg, zeby logo MM swiecilo przy boocie na 100%!
 python3 - << 'EORAW'
-from PIL import Image
+import os; from PIL import Image
 import os, struct
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -1211,7 +1211,7 @@ if os.path.exists(src):
 EORAW
 
 python3 - << 'EORAW'
-from PIL import Image
+import os; from PIL import Image
 import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -1965,7 +1965,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 # === 1. GENEROWANIE PEWNEGO LOGO MM DO GRUB (PO INSTALACJI PYTHON3-PIL!) ===
 python3 - << 'EOGRUBIMG'
-from PIL import Image
+import os; from PIL import Image
 import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -2011,7 +2011,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 # === 1. PEWNY OBRAZ SPLASH.PNG W GRUB ===
 python3 - << 'EOGRUB5'
-from PIL import Image
+import os; from PIL import Image
 import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -2169,7 +2169,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 PLY_DIR="$ROOTFS/usr/share/plymouth/themes/macromag"
 mkdir -p "$PLY_DIR" "$ROOTFS/etc/plymouth"
 python3 - << 'EOPLY'
-from PIL import Image
+import os; from PIL import Image
 import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -2400,7 +2400,7 @@ PLY_R="$ROOTFS/usr/share/plymouth/themes/macromag"
 mkdir -p "$PLY_R" "$ROOTFS/etc/plymouth" "$ROOTFS/run/plymouth"
 
 python3 - << 'EOPLYR'
-from PIL import Image
+import os; from PIL import Image
 import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -2476,7 +2476,7 @@ PLY_R="$ROOTFS/usr/share/plymouth/themes/macromag"
 mkdir -p "$PLY_R" "$ROOTFS/etc/plymouth" "$ROOTFS/run/plymouth"
 
 python3 - << 'EOPLYV'
-from PIL import Image
+import os; from PIL import Image
 import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -2635,7 +2635,7 @@ find "$ROOTFS/lib/modules" -type f \( -name "*drm*" -o -name "*vmwgfx*" -o -name
 
 if [ -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" ]; then
     python3 - << 'EOPPM'
-from PIL import Image
+import os; from PIL import Image
 im = Image.open("build_rootfs/usr/share/pixmaps/macromag-logo.png").convert("RGBA")
 bg = Image.new("RGB", (1024, 768), (5, 7, 10))
 lg = im.resize((220, 220), Image.LANCZOS)
@@ -2648,7 +2648,7 @@ fi
 
 if [ -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" ]; then
     python3 - << 'EOBOOT'
-from PIL import Image
+import os; from PIL import Image
 im = Image.open("build_rootfs/usr/share/pixmaps/macromag-logo.png").convert("RGBA")
 bg = Image.new("RGB", (640, 480), (0, 0, 0))
 lg = im.resize((160, 160), Image.LANCZOS)
@@ -2741,7 +2741,7 @@ cp -a "$ROOTFS/usr/lib/libply"* "$ROOTFS/usr/lib/libdrm"* "$MINI_INIT/usr/lib/" 
 cp -a "$ROOTFS/usr/lib/plymouth/"* "$MINI_INIT/usr/lib/plymouth/" 2>/dev/null || true
 cp -a "$ROOTFS/etc/plymouth/plymouthd.conf" "$MINI_INIT/etc/plymouth/" 2>/dev/null || true
 python3 - << 'EOPLY6'
-from PIL import Image
+import os; from PIL import Image
 import os
 src = "mm.png" if os.path.exists("mm.png") else "build_rootfs/usr/share/pixmaps/macromag-logo.png"
 if os.path.exists(src):
@@ -2785,7 +2785,7 @@ GRUBEOF
 
 # === FINALNE DOPINANIE PASKA, KREATORA I OBRAZU GRUB ===
 python3 - << 'EOFINAL'
-from PIL import Image
+import os; from PIL import Image
 import os
 
 # Logo MM w GRUB
@@ -3284,7 +3284,7 @@ EOVOSDESK
 
 # === EKRAN LOGOWANIA W STYLU GDM (CIEMNE TLO + LOGO MM I NAPIS MACROMAG OS NA DOLE) ===
 python3 - << 'EOGDMBG'
-from PIL import Image, ImageDraw, ImageFont
+import os; from PIL import Image, ImageDraw, ImageFont
 import os
 
 W, H = 1920, 1080
@@ -3677,14 +3677,14 @@ EOGREETDESK
 sed -i "s|greeter-session=.*|greeter-session=macromag-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
 
 python3 - << 'EOBLUE'
-from PIL import Image, ImageDraw, ImageFilter
+import os; from PIL import Image, ImageDraw, ImageFilter
 im = Image.new("RGB", (1920, 1080), (18, 52, 110))
 d = ImageDraw.Draw(im)
 d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save("$ROOTFS/usr/share/macromag/login-blue.png")
+im.save(os.environ["ROOTFS"]+"/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
@@ -4316,7 +4316,7 @@ EOVOSDESK
 
 # === EKRAN LOGOWANIA W STYLU GDM (CIEMNE TLO + LOGO MM I NAPIS MACROMAG OS NA DOLE) ===
 python3 - << 'EOGDMBG'
-from PIL import Image, ImageDraw, ImageFont
+import os; from PIL import Image, ImageDraw, ImageFont
 import os
 
 W, H = 1920, 1080
@@ -4667,14 +4667,14 @@ EOGREETDESK
 sed -i "s|greeter-session=.*|greeter-session=macromag-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
 
 python3 - << 'EOBLUE'
-from PIL import Image, ImageDraw, ImageFilter
+import os; from PIL import Image, ImageDraw, ImageFilter
 im = Image.new("RGB", (1920, 1080), (18, 52, 110))
 d = ImageDraw.Draw(im)
 d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save("$ROOTFS/usr/share/macromag/login-blue.png")
+im.save(os.environ["ROOTFS"]+"/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
@@ -5015,14 +5015,14 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 python3 - << 'EOBLUE'
-from PIL import Image, ImageDraw, ImageFilter
+import os; from PIL import Image, ImageDraw, ImageFilter
 im = Image.new("RGB", (1920, 1080), (18, 52, 110))
 d = ImageDraw.Draw(im)
 d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save("$ROOTFS/usr/share/macromag/login-blue.png")
+im.save(os.environ["ROOTFS"]+"/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
@@ -5256,8 +5256,37 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === FINALNY EKRAN LOGOWANIA: NIEBIESKO-BIALA TAPETA W GTK.OVERLAY + WLASNY USERNAME I HASLO BEZ PRZYCISKU + ===
+
+# === SSH SERVER APP (100% ENGLISH, CLEAN SYNTAX) ===
+chroot "$ROOTFS" apk add --no-cache openssh 2>/dev/null || true
+printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="14" y="15" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/><circle cx="20" cy="20" r="2" fill="#22c55e"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-ssh-server.svg"
+cat << 'EOSSH' > "$ROOTFS/usr/local/bin/macromag-ssh-app"
+#!/bin/sh
+clear
+echo "=== MacroMag SSH Server Manager ==="
+sudo ssh-keygen -A >/dev/null 2>&1 || true
+sudo sed -i "s/^#*PasswordAuthentication.*/PasswordAuthentication yes/" /etc/ssh/sshd_config 2>/dev/null || true
+if ! pgrep -x sshd >/dev/null 2>&1; then
+    sudo service sshd start >/dev/null 2>&1 || sudo /usr/sbin/sshd
+fi
+sudo ufw allow 22/tcp >/dev/null 2>&1 || true
+IP=$(hostname -i 2>/dev/null | awk "{print \$1}")
+[ -z "$IP" ] && IP="127.0.0.1"
+echo "[OK] SSH Server is RUNNING on port 22!"
+echo "Connect using: ssh $(whoami)@$IP"
+printf "Press [S] to stop SSH Server, or [Enter] to keep running: "
+read ANS
+if [ "$ANS" = "s" ] || [ "$ANS" = "S" ]; then
+    sudo service sshd stop >/dev/null 2>&1 || sudo pkill sshd
+fi
+EOSSH
+chmod +x "$ROOTFS/usr/local/bin/macromag-ssh-app"
+printf "[Desktop Entry]\nType=Application\nName=SSH Server\nComment=Start OpenSSH Server\nExec=xfce4-terminal -e /usr/local/bin/macromag-ssh-app\nIcon=/usr/share/pixmaps/macromag-ssh-server.svg\nCategories=Network;System;\n" > "$ROOTFS/usr/share/applications/macromag-ssh.desktop"
+rm -f "$ISO_DIR/boot/filesystem.squashfs"
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
-python3 -c "import os; from PIL import Image, ImageDraw, ImageFilter; im=Image.new(\x27RGB\x27,(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); im.filter(ImageFilter.GaussianBlur(95)).save(\x27$ROOTFS/usr/share/macromag/login-blue.png\x27)"\
+python3 -c "import os; import os; from PIL import Image, ImageDraw, ImageFilter; im=Image.new(\x27RGB\x27,(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); im.filter(ImageFilter.GaussianBlur(95)).save(\x27$ROOTFS/usr/share/macromag/login-blue.png\x27)"\
 cat << "EOGREETNEW" > "$ROOTFS/usr/local/bin/macromag-greeter"\
 #!/usr/bin/env python3\
 import gi, time, subprocess, os\
@@ -5300,173 +5329,3 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
-# === SSH SERVER APP Z IKONA SERWERA (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
-
-# === NADPISANIE EKRANU LOGOWANIA NA SAMYM KONCU (NIEBIESKO-BIALA TAPETA + USERNAME/PASSWORD) ===
-python3 -c "import os; from PIL import Image, ImageDraw, ImageFilter; im=Image.new('RGB',(1920,1080),(15,45,105)); d=ImageDraw.Draw(im); d.ellipse((100,50,1100,950),fill=(56,155,250)); d.ellipse((800,180,1850,1060),fill=(225,240,255)); os.makedirs("$ROOTFS/usr/share/macromag',exist_ok=True); im.filter(ImageFilter.GaussianBlur(95)).save("$ROOTFS/usr/share/macromag/login-blue.png")"
-cat << 'EOGREETFINAL' > "$ROOTFS/usr/local/bin/macromag-greeter"
-#!/usr/bin/env python3
-import gi, time, subprocess, os
-gi.require_version("Gtk", "3.0")
-gi.require_version("LightDM", "1")
-from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, LightDM
-
-CSS = b"window{background:#0f2d69;color:#fff}.bar{background:rgba(10,15,28,0.65);padding:6px 18px}.glass{background:rgba(15,23,42,0.58);border:1px solid rgba(255,255,255,0.22);border-radius:22px;padding:32px 42px}.av{background:rgba(255,255,255,0.14);border-radius:999px;padding:22px}entry{background:rgba(15,23,42,0.78);background-image:none;color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:10px;padding:10px 14px;font-size:14px}entry:focus{border-color:#60a5fa}button{background:transparent;border:none;color:#fff}"
-w = Gtk.Window()
-w.set_decorated(False)
-d = Gdk.Display.get_default()
-g = (d.get_primary_monitor() or d.get_monitor(0)).get_geometry()
-w.set_default_size(g.width, g.height)
-w.resize(g.width, g.height)
-w.move(0, 0)
-w.fullscreen()
-p = Gtk.CssProvider()
-p.load_from_data(CSS)
-Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
-
-ov = Gtk.Overlay()
-w.add(ov)
-bg_pb = GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/macromag/login-blue.png", g.width, g.height, False)
-ov.add(Gtk.Image.new_from_pixbuf(bg_pb))
-
-root = Gtk.Box(orientation=1)
-ov.add_overlay(root)
-top = Gtk.Box()
-top.get_style_context().add_class("bar")
-clk = Gtk.Label()
-top.set_center_widget(clk)
-pwr = Gtk.Button.new_from_icon_name("system-shutdown-symbolic", 1)
-pwr.connect("clicked", lambda _: subprocess.run(["poweroff"]))
-top.pack_end(pwr, 0, 0, 0)
-root.pack_start(top, 0, 0, 0)
-GLib.timeout_add(1000, lambda: (clk.set_text(time.strftime("%d %b  %H:%M")), True)[1])
-clk.set_text(time.strftime("%d %b  %H:%M"))
-
-card = Gtk.Box(orientation=1, spacing=14)
-card.get_style_context().add_class("glass")
-card.set_valign(Gtk.Align.CENTER)
-card.set_halign(Gtk.Align.CENTER)
-avb = Gtk.Box()
-avb.get_style_context().add_class("av")
-avb.set_halign(Gtk.Align.CENTER)
-av = Gtk.Image.new_from_icon_name("avatar-default-symbolic", 6)
-av.set_pixel_size(72)
-avb.add(av)
-card.pack_start(avb, 0, 0, 2)
-
-ue = Gtk.Entry()
-ue.set_placeholder_text("Create or enter Username")
-ue.set_size_request(260, -1)
-card.pack_start(ue, 0, 0, 0)
-
-pe = Gtk.Entry()
-pe.set_visibility(False)
-pe.set_placeholder_text("Create or enter Password")
-pe.set_size_request(260, -1)
-pe.set_icon_from_icon_name(1, "view-reveal-symbolic")
-pe.connect("icon-press", lambda e, i, ev: e.set_visibility(not e.get_visibility()))
-card.pack_start(pe, 0, 0, 0)
-
-err = Gtk.Label(label="")
-card.pack_start(err, 0, 0, 0)
-root.pack_start(card, 1, 1, 0)
-
-bot = Gtk.Box(spacing=10)
-bot.set_halign(Gtk.Align.CENTER)
-bot.set_margin_bottom(32)
-bot.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale("/usr/share/pixmaps/macromag-logo.png", 34, 34, True)), 0, 0, 0)
-bl = Gtk.Label()
-bl.set_markup("<span size='x-large' weight='bold'>MacroMag OS 3.0</span>")
-bot.pack_start(bl, 0, 0, 0)
-root.pack_end(bot, 0, 0, 0)
-
-gr = LightDM.Greeter()
-gr.connect_to_daemon_sync()
-gr.connect("show-prompt", lambda g, t, pt: gr.respond(pe.get_text()))
-gr.connect("authentication-complete", lambda g: (subprocess.run(["pkill", "xfwm4"]), gr.start_session_sync("xfce")) if gr.get_is_authenticated() else err.set_text("Invalid password"))
-
-def do_login(_=None):
-    u = ue.get_text().strip().lower()
-    pw = pe.get_text()
-    if not u or not pw or not u.isalnum():
-        err.set_text("Enter letters/digits for username & password")
-        return
-    if not os.path.exists(f"/home/{u}"):
-        subprocess.run(["adduser", "-D", "-G", "wheel", u])
-        subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
-        os.makedirs(f"/home/{u}/.config", exist_ok=True)
-        subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
-        subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
-    if gr.get_in_authentication():
-        gr.cancel_authentication()
-    gr.authenticate(u)
-
-ue.connect("activate", lambda _: pe.grab_focus())
-pe.connect("activate", do_login)
-ue.grab_focus()
-w.show_all()
-Gtk.main()
-EOGREETFINAL
-chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
-python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
-rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
-
-
-# === PELNY BLUETOOTH + WYSYLANIE I ODBIERANIE PLIKOW (BLUEZ + BLUEMAN + OBEX) ===
-chroot "$ROOTFS" apk add --no-cache bluez bluez-obexd blueman 2>/dev/null || true
-chroot "$ROOTFS" addgroup macromag lp 2>/dev/null || true
-chroot "$ROOTFS" rc-update add bluetooth default 2>/dev/null || true
-rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
-
-sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
-chroot "$ROOTFS" apk add --no-cache openssh 2>/dev/null || true\
-cat << "EOSSHSVG" > "$ROOTFS/usr/share/pixmaps/macromag-ssh-server.svg"\
-<svg xmlns="http://w3.org" viewBox="0 0 64 64">\
-  <rect width="64" height="64" rx="14" fill="#0f172a"/>\
-  <rect x="14" y="15" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>\
-  <circle cx="20" cy="20" r="2" fill="#22c55e"/>\
-  <rect x="14" y="28" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>\
-  <circle cx="20" cy="33" r="2" fill="#22c55e"/>\
-  <rect x="14" y="41" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>\
-  <circle cx="20" cy="46" r="2" fill="#38bdf8"/>\
-</svg>\
-EOSSHSVG\
-cat << "EOSSHSH" > "$ROOTFS/usr/local/bin/macromag-ssh-app"\
-#!/bin/sh\
-clear\
-printf "\\033[96m\\033[1m=== MacroMag SSH Server Manager ===\\033[0m\\n"\
-printf "\\033[90mPreparing host keys and configuring OpenSSH daemon...\\033[0m\\n"\
-sudo ssh-keygen -A >/dev/null 2>&1 || true\
-sudo sed -i "s/^#*PasswordAuthentication.*/PasswordAuthentication yes/" /etc/ssh/sshd_config 2>/dev/null || true\
-if ! pgrep -x sshd >/dev/null 2>&1; then\
-    sudo service sshd start >/dev/null 2>&1 || sudo /usr/sbin/sshd\
-fi\
-sudo ufw allow 22/tcp >/dev/null 2>&1 || true\
-IP=$(hostname -i 2>/dev/null | awk "{print \$1}")\
-[ -z "$IP" ] && IP="127.0.0.1"\
-USR=$(whoami)\
-printf "\\033[92m[OK] SSH Server is RUNNING on port 22!\\033[0m\\n\\n"\
-printf "Connect from another device using:\\n"\
-printf "  \\033[96m\\033[1mssh %s@%s\\033[0m\\n\\n" "$USR" "$IP"\
-printf "Press [S] to stop SSH Server, or [Enter] to keep it running in background: "\
-read ANS\
-if [ "$ANS" = "s" ] || [ "$ANS" = "S" ]; then\
-    sudo service sshd stop >/dev/null 2>&1 || sudo pkill sshd\
-    printf "\\033[93mSSH Server stopped.\\033[0m\\n"\
-    sleep 1\
-fi\
-EOSSHSH\
-chmod +x "$ROOTFS/usr/local/bin/macromag-ssh-app"\
-cat << "EOSSHDESK" > "$ROOTFS/usr/share/applications/macromag-ssh.desktop"\
-[Desktop Entry]\
-Type=Application\
-Name=SSH Server\
-Comment=Configure and start OpenSSH remote access server\
-Exec=xfce4-terminal --title="MacroMag SSH Server" -e /usr/local/bin/macromag-ssh-app\
-Icon=/usr/share/pixmaps/macromag-ssh-server.svg\
-Categories=Network;System;\
-EOSSHDESK\
-rm -f "$ISO_DIR/boot/filesystem.squashfs"\
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
