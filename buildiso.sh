@@ -5244,3 +5244,13 @@ cp -rf "$ROOTFS/etc/skel/.config/autostart" "$ROOTFS/home/macromag/.config/"\
 chown -R 1000:1000 "$ROOTFS/home/macromag/.config"\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
+
+# === AKTUALIZACJA OKNA "ABOUT MACROMAG OS" DO WERSJI 3.0 XFCE (ZERO APPLE-STYLE) ===
+sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
+  -e "s/2\.1v/3.0/g" \
+  -e "s/MacroMag Apple-Style Environment/MacroMag Desktop Environment (Xfce)/g" \
+  -e "s/Apple-Style/MacroMag Native/g" \
+  -e "s|https://macromag.org|https://github.com|g" {} + 2>/dev/null || true\
+rm -f "$ISO_DIR/boot/filesystem.squashfs"\
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
