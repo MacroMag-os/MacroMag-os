@@ -54,7 +54,7 @@ jobs:
 
   build-iso-aarch64:
     name: Build ARM64 ISO (aarch64)
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
