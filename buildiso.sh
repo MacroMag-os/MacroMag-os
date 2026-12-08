@@ -5436,11 +5436,22 @@ mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompressio
 
 
 # === NAPRAWA LOGOWANIA NOWEGO KONTA (PASSWD -U), PRZYCISK LOG IN ORAZ SZEROKI EKRAN VMWARE ===
-sed -i "s|xfwm4 --compositor=on --daemon|xrandr --output Virtual1 --mode 1600x900 2>/dev/null || xrandr -s 1600x900 2>/dev/null || true; xfwm4 --compositor=on --daemon|" "$ROOTFS/usr/local/bin/macromag-greeter-run"
-sed -i "s|button{background:transparent;border:none;color:#fff}|button{background:transparent;border:none;color:#fff}button.go{background:#2563eb;color:#fff;border-radius:10px;padding:10px 24px;font-weight:bold}button.go:hover{background:#3b82f6}|" "$ROOTFS/usr/local/bin/macromag-greeter"
-sed -i "s|card.pack_start(pe, 0, 0, 0)|card.pack_start(pe, 0, 0, 0); lb = Gtk.Button(label=\"Log In\"); lb.get_style_context().add_class(\"go\"); lb.set_size_request(260, -1); card.pack_start(lb, 0, 0, 4)|" "$ROOTFS/usr/local/bin/macromag-greeter"
-sed -i "s|pe.connect(\"activate\", do_login)|pe.connect(\"activate\", do_login); lb.connect(\"clicked\", do_login)|" "$ROOTFS/usr/local/bin/macromag-greeter"
-sed -i "s|subprocess.run(\[\"adduser\", \"-D\", \"-G\", \"wheel\", u\])|subprocess.run([\"adduser\", \"-D\", \"-s\", \"/bin/sh\", \"-G\", \"wheel\", u]); subprocess.run([\"passwd\", \"-u\", u])|" "$ROOTFS/usr/local/bin/macromag-greeter"
+python3 - << 'EOPATCH'
+import os
+r = os.environ.get("ROOTFS", "build_rootfs")
+run_f = f"{r}/usr/local/bin/macromag-greeter-run"
+if os.path.exists(run_f):
+    t = open(run_f).read().replace("xfwm4 --compositor=on --daemon", "xrandr --output Virtual1 --mode 1600x900 2>/dev/null || xrandr -s 1600x900 2>/dev/null || true; xfwm4 --compositor=on --daemon")
+    open(run_f, "w").write(t)
+
+gr_f = f"{r}/usr/local/bin/macromag-greeter"
+g = open(gr_f).read()
+g = g.replace("button{background:transparent;border:none;color:#fff}", "button{background:transparent;border:none;color:#fff}button.go{background:#2563eb;color:#fff;border-radius:10px;padding:10px 24px;font-weight:bold}button.go:hover{background:#3b82f6}")
+g = g.replace("card.pack_start(pe, 0, 0, 0)", "card.pack_start(pe, 0, 0, 0); lb = Gtk.Button(label=\"Log In\"); lb.get_style_context().add_class(\"go\"); lb.set_size_request(260, -1); card.pack_start(lb, 0, 0, 4)")
+g = g.replace("pe.connect(\"activate\", do_login)", "pe.connect(\"activate\", do_login); lb.connect(\"clicked\", do_login)")
+g = g.replace("subprocess.run([\"adduser\", \"-D\", \"-G\", \"wheel\", u])", "subprocess.run([\"adduser\", \"-D\", \"-s\", \"/bin/sh\", \"-G\", \"wheel\", u]); subprocess.run([\"passwd\", \"-u\", u])")
+open(gr_f, "w").write(g)
+EOPATCH
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
