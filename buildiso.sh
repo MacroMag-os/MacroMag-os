@@ -5412,6 +5412,14 @@ python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
+
+# === PELNY BLUETOOTH + WYSYLANIE I ODBIERANIE PLIKOW (BLUEZ + BLUEMAN + OBEX) ===
+chroot "$ROOTFS" apk add --no-cache bluez bluez-obexd blueman 2>/dev/null || true
+chroot "$ROOTFS" addgroup macromag lp 2>/dev/null || true
+chroot "$ROOTFS" rc-update add bluetooth default 2>/dev/null || true
+rm -f "$ISO_DIR/boot/filesystem.squashfs"
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
 chroot "$ROOTFS" apk add --no-cache openssh 2>/dev/null || true\
 cat << "EOSSHSVG" > "$ROOTFS/usr/share/pixmaps/macromag-ssh-server.svg"\
