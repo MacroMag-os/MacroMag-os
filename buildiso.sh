@@ -3765,6 +3765,63 @@ Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
 Categories=Development;System;
 EODOCKDESK
 
+
+# === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
+chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+
+# === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
+cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
+NAME="MacroMag OS"
+ID=macromag
+VERSION_ID=3.0
+PRETTY_NAME="MacroMag OS 3.0 (x86_64)"
+HOME_URL="https://github.com"
+SUPPORT_URL="https://github.com"
+BUG_REPORT_URL="https://github.com"
+EOOSREL
+
+cat << 'EOISSUE' > "$ROOTFS/etc/issue"
+Welcome to MacroMag OS 3.0 (\n \l)
+EOISSUE
+
+cat << 'EOMOTD' > "$ROOTFS/etc/motd"
+MacroMag OS 3.0 Desktop | Type 'vos' for Object Shell or 'mm-pkg' to install apps.
+EOMOTD
+
+# === 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB) ===
+cat << 'EOMMPKG' > "$ROOTFS/usr/local/bin/mm-pkg"
+#!/bin/sh
+case "$1" in
+    install|add)
+        shift
+        [ -z "$1" ] && echo "Uzycie: mm-pkg install <nazwa_programu>" && exit 1
+        echo "[MacroMag Package Engine] Szukanie '$1' w repozytoriach MacroMag i Flathub..."
+        if sudo mur install "$1" 2>/dev/null; then
+            exit 0
+        elif sudo apk add --no-cache "$1" 2>/dev/null; then
+            exit 0
+        else
+            echo "[MacroMag Hub] Pobieranie uniwersalnej paczki z Flathub..."
+            flatpak install -y flathub "$1"
+        fi
+        ;;
+    search)
+        shift
+        echo "=== Pakiety systemowe ==="
+        apk search "$1" 2>/dev/null | head -n 15
+        echo "=== Aplikacje graficzne (Flathub) ==="
+        flatpak search "$1" 2>/dev/null | head -n 15
+        ;;
+    *)
+        echo "MacroMag Unified Package Manager (mm-pkg)"
+        echo "  mm-pkg install <nazwa>  - Instaluje program z MUR, bazy systemowej lub Flathub"
+        echo "  mm-pkg search <nazwa>   - Wyszukuje aplikacje i narzedzia"
+        ;;
+esac
+EOMMPKG
+chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4694,6 +4751,63 @@ Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
 Categories=Development;System;
 EODOCKDESK
 
+
+# === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
+chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+
+# === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
+cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
+NAME="MacroMag OS"
+ID=macromag
+VERSION_ID=3.0
+PRETTY_NAME="MacroMag OS 3.0 (x86_64)"
+HOME_URL="https://github.com"
+SUPPORT_URL="https://github.com"
+BUG_REPORT_URL="https://github.com"
+EOOSREL
+
+cat << 'EOISSUE' > "$ROOTFS/etc/issue"
+Welcome to MacroMag OS 3.0 (\n \l)
+EOISSUE
+
+cat << 'EOMOTD' > "$ROOTFS/etc/motd"
+MacroMag OS 3.0 Desktop | Type 'vos' for Object Shell or 'mm-pkg' to install apps.
+EOMOTD
+
+# === 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB) ===
+cat << 'EOMMPKG' > "$ROOTFS/usr/local/bin/mm-pkg"
+#!/bin/sh
+case "$1" in
+    install|add)
+        shift
+        [ -z "$1" ] && echo "Uzycie: mm-pkg install <nazwa_programu>" && exit 1
+        echo "[MacroMag Package Engine] Szukanie '$1' w repozytoriach MacroMag i Flathub..."
+        if sudo mur install "$1" 2>/dev/null; then
+            exit 0
+        elif sudo apk add --no-cache "$1" 2>/dev/null; then
+            exit 0
+        else
+            echo "[MacroMag Hub] Pobieranie uniwersalnej paczki z Flathub..."
+            flatpak install -y flathub "$1"
+        fi
+        ;;
+    search)
+        shift
+        echo "=== Pakiety systemowe ==="
+        apk search "$1" 2>/dev/null | head -n 15
+        echo "=== Aplikacje graficzne (Flathub) ==="
+        flatpak search "$1" 2>/dev/null | head -n 15
+        ;;
+    *)
+        echo "MacroMag Unified Package Manager (mm-pkg)"
+        echo "  mm-pkg install <nazwa>  - Instaluje program z MUR, bazy systemowej lub Flathub"
+        echo "  mm-pkg search <nazwa>   - Wyszukuje aplikacje i narzedzia"
+        ;;
+esac
+EOMMPKG
+chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4980,6 +5094,63 @@ Exec=xfce4-terminal --title="MacroMag Docker Cloud" -e /usr/local/bin/macromag-d
 Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
 Categories=Development;System;
 EODOCKDESK
+
+
+# === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
+chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+
+# === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
+cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
+NAME="MacroMag OS"
+ID=macromag
+VERSION_ID=3.0
+PRETTY_NAME="MacroMag OS 3.0 (x86_64)"
+HOME_URL="https://github.com"
+SUPPORT_URL="https://github.com"
+BUG_REPORT_URL="https://github.com"
+EOOSREL
+
+cat << 'EOISSUE' > "$ROOTFS/etc/issue"
+Welcome to MacroMag OS 3.0 (\n \l)
+EOISSUE
+
+cat << 'EOMOTD' > "$ROOTFS/etc/motd"
+MacroMag OS 3.0 Desktop | Type 'vos' for Object Shell or 'mm-pkg' to install apps.
+EOMOTD
+
+# === 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB) ===
+cat << 'EOMMPKG' > "$ROOTFS/usr/local/bin/mm-pkg"
+#!/bin/sh
+case "$1" in
+    install|add)
+        shift
+        [ -z "$1" ] && echo "Uzycie: mm-pkg install <nazwa_programu>" && exit 1
+        echo "[MacroMag Package Engine] Szukanie '$1' w repozytoriach MacroMag i Flathub..."
+        if sudo mur install "$1" 2>/dev/null; then
+            exit 0
+        elif sudo apk add --no-cache "$1" 2>/dev/null; then
+            exit 0
+        else
+            echo "[MacroMag Hub] Pobieranie uniwersalnej paczki z Flathub..."
+            flatpak install -y flathub "$1"
+        fi
+        ;;
+    search)
+        shift
+        echo "=== Pakiety systemowe ==="
+        apk search "$1" 2>/dev/null | head -n 15
+        echo "=== Aplikacje graficzne (Flathub) ==="
+        flatpak search "$1" 2>/dev/null | head -n 15
+        ;;
+    *)
+        echo "MacroMag Unified Package Manager (mm-pkg)"
+        echo "  mm-pkg install <nazwa>  - Instaluje program z MUR, bazy systemowej lub Flathub"
+        echo "  mm-pkg search <nazwa>   - Wyszukuje aplikacje i narzedzia"
+        ;;
+esac
+EOMMPKG
+chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
