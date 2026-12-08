@@ -5559,7 +5559,7 @@ int main(int argc, char **argv) {
     return system(cmd);
 }
 EOC
-gcc -O2 /tmp/mm_mkuser.c -o "$ROOTFS/usr/local/bin/mm-create-user"
+aarch64-linux-gnu-gcc -O2 /tmp/mm_mkuser.c -o "$ROOTFS/usr/local/bin/mm-create-user"
 chown root:root "$ROOTFS/usr/local/bin/mm-create-user"
 chmod 4755 "$ROOTFS/usr/local/bin/mm-create-user"
 rm -f /tmp/mm_mkuser.c
