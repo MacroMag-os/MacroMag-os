@@ -5495,6 +5495,35 @@ xfwm4 --compositor=on --daemon 2>/dev/null || true
 exec python3 /usr/local/bin/macromag-greeter
 EORUN
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter-run"
+
+# === PELNA DIAGNOSTYKA LOGOWANIA + TRYB SZEROKIEGO EKRANU CVT W VMWARE ===
+python3 - << 'EOGUARD'
+import os
+r = os.environ.get("ROOTFS", "build_rootfs")
+run_f = f"{r}/usr/local/bin/macromag-greeter-run"
+if os.path.exists(run_f):
+    t = open(run_f).read()
+    cvt_cmd = "MODE=$(cvt 1600 900 60 | awk '/Modeline/{print substr($0, index($0,$2))}'); OUT=$(xrandr | awk '/ connected/{print $1; exit}'); [ -n \"$OUT\" ] && { xrandr --newmode $MODE 2>/dev/null || true; xrandr --addmode \"$OUT\" \"1600x900_60.00\" 2>/dev/null || true; xrandr --output \"$OUT\" --mode \"1600x900_60.00\" 2>/dev/null || true; }; "
+    t = t.replace("xfwm4 --compositor=on --daemon", cvt_cmd + "xfwm4 --compositor=on --daemon")
+    open(run_f, "w").write(t)
+
+gr_f = f"{r}/usr/local/bin/macromag-greeter"
+g = open(gr_f).read()
+g = g.replace("gr.connect(\"authentication-complete\", lambda g: (subprocess.run([\"pkill\",\"xfwm4\"]), gr.start_session_sync(None)) if gr.get_is_authenticated() else err.set_markup(\"<span color='#fca5a5'>Invalid username or password</span>\"))", "def on_done(g):
+    if g.get_is_authenticated():
+        subprocess.run([\"pkill\",\"xfwm4\"])
+        for sess in (None, \"xfce\", \"xfce4\"):
+            try:
+                if g.start_session_sync(sess): return
+            except Exception as ex:
+                err.set_markup(f\"<span color='#fca5a5'>{ex}</span>\")
+    else:
+        err.set_markup(\"<span color='#fca5a5'>Auth rejected by PAM</span>\")
+gr.connect(\"authentication-complete\", on_done)")
+open(gr_f, "w").write(g)
+EOGUARD
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
