@@ -3215,7 +3215,7 @@ def cmd_get_net():
 
 def main():
     print(CYAN + BOLD + "MacroMag Virtual Object Shell (VOS 1.0)" + RESET)
-    print(GRAY + "Autorska obiektowa powloka systemowa dla MacroMag OS. Wpisz 'Get-Help', aby zobaczyc liste polecen." + RESET + "\n")
+    print(GRAY + "MacroMag Object-Oriented System Shell. Type 'Get-Help' to view available commands." + RESET + "\n")
     while True:
         try:
             cwd = os.getcwd().replace(os.path.expanduser("~"), "~")
@@ -3712,7 +3712,7 @@ cat << 'EODOCKSH' > "$ROOTFS/usr/local/bin/macromag-docker-app"
 #!/bin/sh
 clear
 printf "\033[96m\033[1m=== MacroMag Cloud & Docker Launcher ===\033[0m\n"
-printf "\033[90mSprawdzanie i uruchamianie uslugi Docker w tle...\033[0m\n"
+printf "\033[90mChecking and starting Docker daemon in background...\033[0m\n"
 
 if ! pgrep -x dockerd >/dev/null 2>&1; then
     sudo service cgroups start >/dev/null 2>&1 || true
@@ -3720,20 +3720,20 @@ if ! pgrep -x dockerd >/dev/null 2>&1; then
     sleep 2
 fi
 
-printf "\033[92m[OK] Usluga Docker jest aktywna!\033[0m\n\n"
-printf "\033[1mAktualne kontenery:\033[0m\n"
+printf "\033[92m[OK] Docker service is active!\033[0m\n\n"
+printf "\033[1mActive containers:\033[0m\n"
 sudo docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
 echo ""
 
-printf "1. Podaj nazwe obrazu do pobrania/uruchomienia [domyslnie: nginx:alpine]: "
+printf "1. Enter container image name [default: nginx:alpine]: "
 read IMG
 [ -z "$IMG" ] && IMG="nginx:alpine"
 
-printf "2. Podaj nazwe swojego kontenera [domyslnie: moj-serwer]: "
+printf "2. Enter container name [default: my-server]: "
 read CNAME
 [ -z "$CNAME" ] && CNAME="moj-serwer"
 
-printf "3. Przekierowanie portu localhost (np. 8080:80 lub Enter aby pominac): "
+printf "3. Localhost port mapping (e.g. 8080:80 or Enter to skip): "
 read PORTS
 
 echo ""
@@ -3750,7 +3750,7 @@ else
 fi
 
 echo ""
-printf "Nacisnij Enter, aby zamknac to okno..."
+printf "Press Enter to close this window..."
 read _
 EODOCKSH
 chmod +x "$ROOTFS/usr/local/bin/macromag-docker-app"
@@ -3759,7 +3759,7 @@ cat << 'EODOCKDESK' > "$ROOTFS/usr/share/applications/macromag-docker.desktop"
 [Desktop Entry]
 Type=Application
 Name=Docker Cloud
-Comment=Uruchom kontener Docker i lokalny serwer localhost
+Comment=Launch Docker containers and local localhost services
 Exec=xfce4-terminal --title="MacroMag Docker Cloud" -e /usr/local/bin/macromag-docker-app
 Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
 Categories=Development;System;
@@ -4243,7 +4243,7 @@ def cmd_get_net():
 
 def main():
     print(CYAN + BOLD + "MacroMag Virtual Object Shell (VOS 1.0)" + RESET)
-    print(GRAY + "Autorska obiektowa powloka systemowa dla MacroMag OS. Wpisz 'Get-Help', aby zobaczyc liste polecen." + RESET + "\n")
+    print(GRAY + "MacroMag Object-Oriented System Shell. Type 'Get-Help' to view available commands." + RESET + "\n")
     while True:
         try:
             cwd = os.getcwd().replace(os.path.expanduser("~"), "~")
@@ -4698,7 +4698,7 @@ cat << 'EODOCKSH' > "$ROOTFS/usr/local/bin/macromag-docker-app"
 #!/bin/sh
 clear
 printf "\033[96m\033[1m=== MacroMag Cloud & Docker Launcher ===\033[0m\n"
-printf "\033[90mSprawdzanie i uruchamianie uslugi Docker w tle...\033[0m\n"
+printf "\033[90mChecking and starting Docker daemon in background...\033[0m\n"
 
 if ! pgrep -x dockerd >/dev/null 2>&1; then
     sudo service cgroups start >/dev/null 2>&1 || true
@@ -4706,20 +4706,20 @@ if ! pgrep -x dockerd >/dev/null 2>&1; then
     sleep 2
 fi
 
-printf "\033[92m[OK] Usluga Docker jest aktywna!\033[0m\n\n"
-printf "\033[1mAktualne kontenery:\033[0m\n"
+printf "\033[92m[OK] Docker service is active!\033[0m\n\n"
+printf "\033[1mActive containers:\033[0m\n"
 sudo docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
 echo ""
 
-printf "1. Podaj nazwe obrazu do pobrania/uruchomienia [domyslnie: nginx:alpine]: "
+printf "1. Enter container image name [default: nginx:alpine]: "
 read IMG
 [ -z "$IMG" ] && IMG="nginx:alpine"
 
-printf "2. Podaj nazwe swojego kontenera [domyslnie: moj-serwer]: "
+printf "2. Enter container name [default: my-server]: "
 read CNAME
 [ -z "$CNAME" ] && CNAME="moj-serwer"
 
-printf "3. Przekierowanie portu localhost (np. 8080:80 lub Enter aby pominac): "
+printf "3. Localhost port mapping (e.g. 8080:80 or Enter to skip): "
 read PORTS
 
 echo ""
@@ -4736,7 +4736,7 @@ else
 fi
 
 echo ""
-printf "Nacisnij Enter, aby zamknac to okno..."
+printf "Press Enter to close this window..."
 read _
 EODOCKSH
 chmod +x "$ROOTFS/usr/local/bin/macromag-docker-app"
@@ -4745,7 +4745,7 @@ cat << 'EODOCKDESK' > "$ROOTFS/usr/share/applications/macromag-docker.desktop"
 [Desktop Entry]
 Type=Application
 Name=Docker Cloud
-Comment=Uruchom kontener Docker i lokalny serwer localhost
+Comment=Launch Docker containers and local localhost services
 Exec=xfce4-terminal --title="MacroMag Docker Cloud" -e /usr/local/bin/macromag-docker-app
 Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
 Categories=Development;System;
@@ -5042,7 +5042,7 @@ cat << 'EODOCKSH' > "$ROOTFS/usr/local/bin/macromag-docker-app"
 #!/bin/sh
 clear
 printf "\033[96m\033[1m=== MacroMag Cloud & Docker Launcher ===\033[0m\n"
-printf "\033[90mSprawdzanie i uruchamianie uslugi Docker w tle...\033[0m\n"
+printf "\033[90mChecking and starting Docker daemon in background...\033[0m\n"
 
 if ! pgrep -x dockerd >/dev/null 2>&1; then
     sudo service cgroups start >/dev/null 2>&1 || true
@@ -5050,20 +5050,20 @@ if ! pgrep -x dockerd >/dev/null 2>&1; then
     sleep 2
 fi
 
-printf "\033[92m[OK] Usluga Docker jest aktywna!\033[0m\n\n"
-printf "\033[1mAktualne kontenery:\033[0m\n"
+printf "\033[92m[OK] Docker service is active!\033[0m\n\n"
+printf "\033[1mActive containers:\033[0m\n"
 sudo docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
 echo ""
 
-printf "1. Podaj nazwe obrazu do pobrania/uruchomienia [domyslnie: nginx:alpine]: "
+printf "1. Enter container image name [default: nginx:alpine]: "
 read IMG
 [ -z "$IMG" ] && IMG="nginx:alpine"
 
-printf "2. Podaj nazwe swojego kontenera [domyslnie: moj-serwer]: "
+printf "2. Enter container name [default: my-server]: "
 read CNAME
 [ -z "$CNAME" ] && CNAME="moj-serwer"
 
-printf "3. Przekierowanie portu localhost (np. 8080:80 lub Enter aby pominac): "
+printf "3. Localhost port mapping (e.g. 8080:80 or Enter to skip): "
 read PORTS
 
 echo ""
@@ -5080,7 +5080,7 @@ else
 fi
 
 echo ""
-printf "Nacisnij Enter, aby zamknac to okno..."
+printf "Press Enter to close this window..."
 read _
 EODOCKSH
 chmod +x "$ROOTFS/usr/local/bin/macromag-docker-app"
@@ -5089,7 +5089,7 @@ cat << 'EODOCKDESK' > "$ROOTFS/usr/share/applications/macromag-docker.desktop"
 [Desktop Entry]
 Type=Application
 Name=Docker Cloud
-Comment=Uruchom kontener Docker i lokalny serwer localhost
+Comment=Launch Docker containers and local localhost services
 Exec=xfce4-terminal --title="MacroMag Docker Cloud" -e /usr/local/bin/macromag-docker-app
 Icon=/usr/share/pixmaps/macromag-docker-cloud.svg
 Categories=Development;System;
