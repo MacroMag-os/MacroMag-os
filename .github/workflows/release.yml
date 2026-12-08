@@ -27,8 +27,8 @@ jobs:
       - name: Fetch Full Prebuilt Linux LTS Kernel & Modules
         run: |
           mkdir -p "$GITHUB_WORKSPACE/kernel"
-          wget -q "https://alpinelinux.org" -O "$GITHUB_WORKSPACE/kernel/vmlinuz"
-          wget -q "https://alpinelinux.org" -O "$GITHUB_WORKSPACE/kernel/modloop-lts"
+          curl -fL --retry 3 "https://alpinelinux.org" -o "$GITHUB_WORKSPACE/kernel/vmlinuz"
+          curl -fL --retry 3 "https://alpinelinux.org" -o "$GITHUB_WORKSPACE/kernel/modloop-lts"
 
       - name: Compile Rust Workspace (as runner user)
         run: cargo build --release --target x86_64-unknown-linux-musl
@@ -63,8 +63,8 @@ jobs:
       - name: Fetch Full Prebuilt ARM64 Linux LTS Kernel & Modules
         run: |
           mkdir -p "$GITHUB_WORKSPACE/kernel"
-          wget -q "https://alpinelinux.org" -O "$GITHUB_WORKSPACE/kernel/vmlinuz"
-          wget -q "https://alpinelinux.org" -O "$GITHUB_WORKSPACE/kernel/modloop-lts"
+          curl -fL --retry 3 "https://alpinelinux.org" -o "$GITHUB_WORKSPACE/kernel/vmlinuz"
+          curl -fL --retry 3 "https://alpinelinux.org" -o "$GITHUB_WORKSPACE/kernel/modloop-lts"
 
       - name: Compile Rust Workspace for ARM64
         run: cargo build --release --target aarch64-unknown-linux-musl
