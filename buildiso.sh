@@ -5168,3 +5168,44 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
+
+# === ROZBUDOWANA APLIKACJA MACROMAG SETTINGS (100% ENGLISH) ===
+sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+cat << "EOSET" > "$ROOTFS/usr/local/bin/macromag-settings"\
+#!/usr/bin/env python3\
+import gi, subprocess, shutil, platform, socket, getpass\
+gi.require_version("Gtk", "3.0")\
+from gi.repository import Gtk, Gdk\
+CSS = b"window{background:#0f1219;color:#fff}.side{background:#151a24;padding:12px}.card{background:#161c27;border-radius:14px;padding:16px}button{background:#222b3c;color:#fff;border-radius:8px;padding:6px 12px}"\
+w = Gtk.Window(title="MacroMag Settings"); w.set_default_size(820, 500); w.set_position(Gtk.WindowPosition.CENTER)\
+p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)\
+hb = Gtk.Box(); w.add(hb); st = Gtk.Stack(); sb = Gtk.Box(orientation=1, spacing=6); sb.get_style_context().add_class("side"); sb.set_size_request(210, -1)\
+def row(t, d, wg):\
+    r = Gtk.Box(spacing=10); b = Gtk.Box(orientation=1); b.pack_start(Gtk.Label(label=t, xalign=0),0,0,0); b.pack_start(Gtk.Label(label=d, xalign=0),0,0,0); r.pack_start(b,1,1,0); r.pack_end(wg,0,0,0); return r\
+def btn(l, fn):\
+    b = Gtk.Button(label=l); b.connect("clicked", fn); return b\
+p1 = Gtk.Box(orientation=1, spacing=12); p1.set_margin_top(20); p1.set_margin_start(20); p1.set_margin_end(20)\
+sw = Gtk.Switch(); sw.connect("notify::active", lambda s,_: subprocess.Popen(["sudo","ufw","enable" if s.get_active() else "disable"]))\
+p1.pack_start(row("System Firewall (UFW)", "Protect incoming network ports", sw),0,0,0)\
+p1.pack_start(row("Network Connections", "Configure Wi-Fi and Ethernet", btn("Open Network", lambda _: subprocess.Popen(["nm-connection-editor"]))),0,0,0)\
+p1.pack_start(row("Docker Cloud", "Manage local containers", btn("Launch Docker", lambda _: subprocess.Popen(["xfce4-terminal","-e","/usr/local/bin/macromag-docker-app"]))),0,0,0)\
+p2 = Gtk.Box(orientation=1, spacing=12); p2.set_margin_top(20); p2.set_margin_start(20); p2.set_margin_end(20)\
+rb = Gtk.Box(spacing=6)\
+for res in ["1920x1080","1600x900","1366x768"]: rb.pack_start(btn(res, lambda _,m=res: subprocess.Popen(["xrandr","-s",m])),0,0,0)\
+p2.pack_start(row("Screen Resolution", "Instant display resolution", rb),0,0,0)\
+p2.pack_start(row("Wallpaper & Theme", "Customize desktop appearance", btn("Appearance", lambda _: subprocess.Popen(["xfce4-appearance-settings"]))),0,0,0)\
+p3 = Gtk.Box(orientation=1, spacing=12); p3.set_margin_top(20); p3.set_margin_start(20); p3.set_margin_end(20)\
+sc = Gtk.Scale.new_with_range(0, 0, 100, 5); sc.set_size_request(160,-1); sc.set_value(80); sc.connect("value-changed", lambda s: subprocess.Popen(["amixer","sset","Master",f"{int(s.get_value())}%"]))\
+p3.pack_start(row("Master Volume", "Speaker & headphone level", sc),0,0,0)\
+p3.pack_start(row("User Accounts", f"Active user: {getpass.getuser()}", btn("Add Account", lambda _: subprocess.Popen(["/usr/local/bin/macromag-installer"]))),0,0,0)\
+p4 = Gtk.Box(orientation=1, spacing=12); p4.set_margin_top(20); p4.set_margin_start(20); p4.set_margin_end(20)\
+du = shutil.disk_usage("/")\
+for k,v in [("OS Version","MacroMag OS 3.0 Desktop (x86_64)"),("Shell","Xfce 4.18 + VOS 1.0"),("Kernel",platform.release()),("Host",socket.gethostname()),("Storage",f"{du.used//(1024**3)} GB / {du.total//(1024**3)} GB")]: p4.pack_start(row(k, v, Gtk.Label(label="OK")),0,0,0)\
+for k,t,pg in [("net","Network & Cloud",p1),("disp","Display & Theme",p2),("snd","Sound & Users",p3),("abt","About Device",p4)]:\
+    st.add_named(pg, k); sb.pack_start(btn(t, lambda _,x=k: st.set_visible_child_name(x)),0,0,0)\
+hb.pack_start(sb,0,0,0); hb.pack_start(st,1,1,0); w.connect("destroy", Gtk.main_quit); w.show_all(); Gtk.main()\
+EOSET\
+chmod +x "$ROOTFS/usr/local/bin/macromag-settings"\
+printf "[Desktop Entry]\\nType=Application\\nName=MacroMag Settings\\nExec=/usr/local/bin/macromag-settings\\nIcon=preferences-system\\nCategories=Settings;System;\\n" > "$ROOTFS/usr/share/applications/macromag-settings.desktop"\
+rm -f "$ISO_DIR/boot/filesystem.squashfs"\
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
