@@ -5433,3 +5433,5 @@ EOBSL
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
+
+grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
