@@ -3491,7 +3491,7 @@ gi.require_version("LightDM", "1")
 from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, LightDM
 
 CSS = b'''
-window { background-color: rgba(20, 22, 28, 0.72); color: #ffffff; }
+window { background-image: url("/usr/share/macromag/login-blue.png"); background-size: cover; color: #ffffff; }
 .top-bar { background-color: #141519; padding: 6px 18px; }
 .clock-lbl { font-size: 13px; font-weight: 700; color: #e2e8f0; }
 .avatar-circle {
@@ -3571,7 +3571,8 @@ class MacroMagGreeter(Gtk.Window):
         GLib.timeout_add(1000, self.tick)
 
         # Srodek ekranu (identyczny uklad jak w Debianie 13)
-        center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16); card.set_margin_top(28); card.set_margin_bottom(28); card.set_margin_start(36); card.set_margin_end(36)
+        center = card
         center.set_valign(Gtk.Align.CENTER)
         center.set_halign(Gtk.Align.CENTER)
 
@@ -3585,7 +3586,7 @@ class MacroMagGreeter(Gtk.Window):
 
         users = LightDM.UserList.get_instance().get_users()
         self.username = users[0].get_name() if users else "macromag"
-        disp_name = users[0].get_display_name() if users else "MacroMag User"
+        disp_name = "MacroMag Live  (Press Enter or Create Account)"
 
         ulbl = Gtk.Label(label=disp_name)
         ulbl.get_style_context().add_class("user-lbl")
@@ -3614,6 +3615,7 @@ class MacroMagGreeter(Gtk.Window):
         self.err = Gtk.Label(label="")
         self.err.get_style_context().add_class("err-lbl")
         center.pack_start(self.err, False, False, 0)
+        nb = Gtk.Button(label="+ Create Custom User & Password"); nb.connect("clicked", lambda _: subprocess.Popen(["/usr/local/bin/macromag-installer"])); center.pack_start(nb, False, False, 4)
 
         root.pack_start(center, True, True, 0)
 
@@ -3673,6 +3675,17 @@ Type=Application
 EOGREETDESK
 
 sed -i "s|greeter-session=.*|greeter-session=macromag-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
+
+python3 - << 'EOBLUE'
+from PIL import Image, ImageDraw, ImageFilter
+im = Image.new("RGB", (1920, 1080), (18, 52, 110))
+d = ImageDraw.Draw(im)
+d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
+d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
+d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
+im = im.filter(ImageFilter.GaussianBlur(radius=95))
+im.save("build_rootfs/usr/share/macromag/login-blue.png")
+EOBLUE
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
@@ -4435,7 +4448,7 @@ class MacroMagGreeter(Gtk.Window):
 
         users = LightDM.UserList.get_instance().get_users()
         self.username = users[0].get_name() if users else "macromag"
-        disp_name = users[0].get_display_name() if users else "MacroMag User"
+        disp_name = "MacroMag Live  (Press Enter or Create Account)"
 
         ulbl = Gtk.Label(label=disp_name)
         ulbl.get_style_context().add_class("user-lbl")
@@ -4456,6 +4469,7 @@ class MacroMagGreeter(Gtk.Window):
         self.err = Gtk.Label(label="")
         self.err.get_style_context().add_class("err-lbl")
         center.pack_start(self.err, False, False, 0)
+        nb = Gtk.Button(label="+ Create Custom User & Password"); nb.connect("clicked", lambda _: subprocess.Popen(["/usr/local/bin/macromag-installer"])); center.pack_start(nb, False, False, 4)
 
         root.pack_start(center, True, True, 0)
 
@@ -4513,6 +4527,17 @@ EOGREETDESK
 
 sed -i "s|greeter-session=.*|greeter-session=macromag-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
 
+python3 - << 'EOBLUE'
+from PIL import Image, ImageDraw, ImageFilter
+im = Image.new("RGB", (1920, 1080), (18, 52, 110))
+d = ImageDraw.Draw(im)
+d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
+d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
+d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
+im = im.filter(ImageFilter.GaussianBlur(radius=95))
+im.save("build_rootfs/usr/share/macromag/login-blue.png")
+EOBLUE
+
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
@@ -4537,7 +4562,7 @@ gi.require_version("LightDM", "1")
 from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, LightDM
 
 CSS = b'''
-window { background-color: rgba(20, 22, 28, 0.72); color: #ffffff; }
+window { background-image: url("/usr/share/macromag/login-blue.png"); background-size: cover; color: #ffffff; }
 .top-bar { background-color: #141519; padding: 6px 18px; }
 .clock-lbl { font-size: 13px; font-weight: 700; color: #e2e8f0; }
 .avatar-circle {
@@ -4618,7 +4643,8 @@ class MacroMagGreeter(Gtk.Window):
         self.tick()
         GLib.timeout_add(1000, self.tick)
 
-        center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16); card.set_margin_top(28); card.set_margin_bottom(28); card.set_margin_start(36); card.set_margin_end(36)
+        center = card
         center.set_valign(Gtk.Align.CENTER)
         center.set_halign(Gtk.Align.CENTER)
 
@@ -4632,7 +4658,7 @@ class MacroMagGreeter(Gtk.Window):
 
         users = LightDM.UserList.get_instance().get_users()
         self.username = users[0].get_name() if users else "macromag"
-        disp_name = users[0].get_display_name() if users else "MacroMag User"
+        disp_name = "MacroMag Live  (Press Enter or Create Account)"
 
         ulbl = Gtk.Label(label=disp_name)
         ulbl.get_style_context().add_class("user-lbl")
@@ -4660,6 +4686,7 @@ class MacroMagGreeter(Gtk.Window):
         self.err = Gtk.Label(label="")
         self.err.get_style_context().add_class("err-lbl")
         center.pack_start(self.err, False, False, 0)
+        nb = Gtk.Button(label="+ Create Custom User & Password"); nb.connect("clicked", lambda _: subprocess.Popen(["/usr/local/bin/macromag-installer"])); center.pack_start(nb, False, False, 4)
 
         root.pack_start(center, True, True, 0)
 
@@ -4708,6 +4735,17 @@ Gtk.main()
 EOGREETPY2
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+
+python3 - << 'EOBLUE'
+from PIL import Image, ImageDraw, ImageFilter
+im = Image.new("RGB", (1920, 1080), (18, 52, 110))
+d = ImageDraw.Draw(im)
+d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
+d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
+d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
+im = im.filter(ImageFilter.GaussianBlur(radius=95))
+im.save("build_rootfs/usr/share/macromag/login-blue.png")
+EOBLUE
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
