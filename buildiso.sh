@@ -5233,3 +5233,14 @@ Categories=System;Emulator;\
 EOVMDESK\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
+
+# === PRZYWROCENIE POWIADOMIEN SYSTEMOWYCH (XFCE4-NOTIFYD) ===
+sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+chroot "$ROOTFS" apk add --no-cache xfce4-notifyd 2>/dev/null || true\
+mkdir -p "$ROOTFS/etc/skel/.config/autostart"\
+printf "[Desktop Entry]\\nType=Application\\nName=Notification Daemon\\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\\n" > "$ROOTFS/etc/skel/.config/autostart/xfce4-notifyd.desktop"\
+rm -rf "$ROOTFS/home/macromag/.config/autostart"\
+cp -rf "$ROOTFS/etc/skel/.config/autostart" "$ROOTFS/home/macromag/.config/"\
+chown -R 1000:1000 "$ROOTFS/home/macromag/.config"\
+rm -f "$ISO_DIR/boot/filesystem.squashfs"\
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
