@@ -5514,6 +5514,32 @@ open(gr_f, "w").write("".join(lines))
 EOG2
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
+
+# === PRAWDZIWY KATALOG $ROOTFS (SYS.ARGV[1]) + GRUPA WHEEL DLA LIGHTDM + SZEROKI EKRAN ===
+chroot "$ROOTFS" addgroup lightdm wheel 2>/dev/null || true
+printf "Defaults:lightdm !requiretty\nlightdm ALL=(ALL) NOPASSWD: ALL\n" > "$ROOTFS/etc/sudoers.d/lightdm"
+chmod 0440 "$ROOTFS/etc/sudoers.d/lightdm"
+
+python3 - "$ROOTFS" << 'EOREAL'
+import sys, os
+r = sys.argv[1]
+run_f = f"{r}/usr/local/bin/macromag-greeter-run"
+open(run_f, "w").write("#!/bin/sh\nMODE=$(cvt 1600 900 60 | awk '/Modeline/{print substr($0, index($0,$2))}')\nOUT=$(xrandr | awk '/ connected/{print $1; exit}')\nif [ -n \"$OUT\" ]; then\n  xrandr --newmode $MODE 2>/dev/null || true\n  xrandr --addmode \"$OUT\" \"1600x900_60.00\" 2>/dev/null || true\n  xrandr --output \"$OUT\" --mode \"1600x900_60.00\" 2>/dev/null || xrandr --output \"$OUT\" --auto 2>/dev/null || true\nfi\nxfwm4 --compositor=on --daemon 2>/dev/null || true\nexec python3 /usr/local/bin/macromag-greeter\n")
+
+gr_f = f"{r}/usr/local/bin/macromag-greeter"
+g = open(gr_f).read()
+g = g.replace("def do_login(_=None):", "def do_login(_=None):\n    err.set_markup(\"<span color='#93c5fd'>Signing in...</span>\")")
+g = g.replace("subprocess.run([\"adduser\",", "subprocess.run([\"sudo\", \"adduser\",")
+g = g.replace("subprocess.run([\"passwd\",", "subprocess.run([\"sudo\", \"passwd\",")
+g = g.replace("subprocess.run([\"chpasswd\"]", "subprocess.run([\"sudo\", \"chpasswd\"]")
+g = g.replace("subprocess.run([\"cp\",", "subprocess.run([\"sudo\", \"cp\",")
+g = g.replace("subprocess.run([\"chown\",", "subprocess.run([\"sudo\", \"chown\",")
+g = g.replace("gr.start_session_sync(\"xfce\")", "gr.start_session_sync(None)")
+open(gr_f, "w").write(g)
+print("ZMODYFIKOWANO PRAWDZIWY KATALOG:", r)
+EOREAL
+python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
