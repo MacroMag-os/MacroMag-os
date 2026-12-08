@@ -3684,7 +3684,7 @@ d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save(os.environ["ROOTFS"]+"/usr/share/macromag/login-blue.png")
+im.save(os.environ.get("ROOTFS","build_rootfs")+"/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
@@ -4674,7 +4674,7 @@ d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save(os.environ["ROOTFS"]+"/usr/share/macromag/login-blue.png")
+im.save(os.environ.get("ROOTFS","build_rootfs")+"/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
@@ -5022,7 +5022,7 @@ d.ellipse((150, 80, 1050, 920), fill=(56, 145, 245))
 d.ellipse((850, 220, 1820, 1050), fill=(215, 235, 255))
 d.ellipse((550, -120, 1450, 620), fill=(30, 95, 195))
 im = im.filter(ImageFilter.GaussianBlur(radius=95))
-im.save(os.environ["ROOTFS"]+"/usr/share/macromag/login-blue.png")
+im.save(os.environ.get("ROOTFS","build_rootfs")+"/usr/share/macromag/login-blue.png")
 EOBLUE
 
 
