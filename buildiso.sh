@@ -5496,32 +5496,22 @@ exec python3 /usr/local/bin/macromag-greeter
 EORUN
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter-run"
 
-# === PELNA DIAGNOSTYKA LOGOWANIA + TRYB SZEROKIEGO EKRANU CVT W VMWARE ===
-python3 - << 'EOGUARD'
-import os
+python3 - << 'EOG2'
+import os, base64
 r = os.environ.get("ROOTFS", "build_rootfs")
 run_f = f"{r}/usr/local/bin/macromag-greeter-run"
 if os.path.exists(run_f):
     t = open(run_f).read()
     cvt_cmd = "MODE=$(cvt 1600 900 60 | awk '/Modeline/{print substr($0, index($0,$2))}'); OUT=$(xrandr | awk '/ connected/{print $1; exit}'); [ -n \"$OUT\" ] && { xrandr --newmode $MODE 2>/dev/null || true; xrandr --addmode \"$OUT\" \"1600x900_60.00\" 2>/dev/null || true; xrandr --output \"$OUT\" --mode \"1600x900_60.00\" 2>/dev/null || true; }; "
-    t = t.replace("xfwm4 --compositor=on --daemon", cvt_cmd + "xfwm4 --compositor=on --daemon")
-    open(run_f, "w").write(t)
+    open(run_f, "w").write(t.replace("xfwm4 --compositor=on --daemon", cvt_cmd + "xfwm4 --compositor=on --daemon"))
 
 gr_f = f"{r}/usr/local/bin/macromag-greeter"
 g = open(gr_f).read()
-g = g.replace("gr.connect(\"authentication-complete\", lambda g: (subprocess.run([\"pkill\",\"xfwm4\"]), gr.start_session_sync(None)) if gr.get_is_authenticated() else err.set_markup(\"<span color='#fca5a5'>Invalid username or password</span>\"))", "def on_done(g):
-    if g.get_is_authenticated():
-        subprocess.run([\"pkill\",\"xfwm4\"])
-        for sess in (None, \"xfce\", \"xfce4\"):
-            try:
-                if g.start_session_sync(sess): return
-            except Exception as ex:
-                err.set_markup(f\"<span color='#fca5a5'>{ex}</span>\")
-    else:
-        err.set_markup(\"<span color='#fca5a5'>Auth rejected by PAM</span>\")
-gr.connect(\"authentication-complete\", on_done)")
-open(gr_f, "w").write(g)
-EOGUARD
+lines = [l for l in g.splitlines(True) if "authentication-complete" not in l]
+idx_do = next(i for i, l in enumerate(lines) if l.startswith("def do_login"))
+lines.insert(idx_do, base64.b64decode("ZGVmIG9uX2RvbmUoZyk6CiAgICBpZiBnLmdldF9pc19hdXRoZW50aWNhdGVkKCk6CiAgICAgICAgc3VicHJvY2Vzcy5ydW4oWyJwa2lsbCIsICJ4ZndtNCJdKQogICAgICAgIGZvciBzZXNzIGluIChOb25lLCAieGZjZSIsICJ4ZmNlNCIpOgogICAgICAgICAgICB0cnk6CiAgICAgICAgICAgICAgICBpZiBnLnN0YXJ0X3Nlc3Npb25fc3luYyhzZXNzKToKICAgICAgICAgICAgICAgICAgICByZXR1cm4KICAgICAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBleDoKICAgICAgICAgICAgICAgIGVyci5zZXRfbWFya3VwKGYiPHNwYW4gY29sb3I9JyNmY2E1YTUnPntleH08L3NwYW4+IikKICAgIGVsc2U6CiAgICAgICAgZXJyLnNldF9tYXJrdXAoIjxzcGFuIGNvbG9yPScjZmNhNWE1Jz5BdXRoIHJlamVjdGVkIGJ5IFBBTTwvc3Bhbj4iKQpnci5jb25uZWN0KCJhdXRoZW50aWNhdGlvbi1jb21wbGV0ZSIsIG9uX2RvbmUpCg==").decode() + "\n")
+open(gr_f, "w").write("".join(lines))
+EOG2
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
