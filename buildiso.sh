@@ -5209,3 +5209,27 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-settings"\
 printf "[Desktop Entry]\\nType=Application\\nName=MacroMag Settings\\nExec=/usr/local/bin/macromag-settings\\nIcon=preferences-system\\nCategories=Settings;System;\\n" > "$ROOTFS/usr/share/applications/macromag-settings.desktop"\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
+
+# === VIRTUAL MACHINE (GNOME BOXES) Z IKONA "V" (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
+sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+chroot "$ROOTFS" apk add --no-cache gnome-boxes qemu-system-x86_64 libvirt-daemon 2>/dev/null || true\
+chroot "$ROOTFS" addgroup macromag libvirt 2>/dev/null || true\
+chroot "$ROOTFS" addgroup macromag kvm 2>/dev/null || true\
+chroot "$ROOTFS" rc-update add libvirtd default 2>/dev/null || true\
+cat << "EOVMSVG" > "$ROOTFS/usr/share/pixmaps/macromag-vm.svg"\
+<svg xmlns="http://w3.org" viewBox="0 0 64 64">\
+  <rect width="64" height="64" rx="14" fill="#1e293b"/>\
+  <path d="M18 18 L32 48 L46 18 L39 18 L32 35 L25 18 Z" fill="#38bdf8"/>\
+</svg>\
+EOVMSVG\
+cat << "EOVMDESK" > "$ROOTFS/usr/share/applications/macromag-vm.desktop"\
+[Desktop Entry]\
+Type=Application\
+Name=Virtual Machine\
+Comment=Create and run virtual machines in MacroMag OS\
+Exec=gnome-boxes\
+Icon=/usr/share/pixmaps/macromag-vm.svg\
+Categories=System;Emulator;\
+EOVMDESK\
+rm -f "$ISO_DIR/boot/filesystem.squashfs"\
+mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
