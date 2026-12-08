@@ -2624,7 +2624,7 @@ mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
 cp -a "$ROOTFS/bin/busybox" "$MINI_INIT/bin/"
@@ -3827,7 +3827,7 @@ chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
 # === 1. PEWNY PRZYCISK "MacroMag" Z LOGO MM NA POCZATKU GORNEGO PASKA ===
@@ -4817,7 +4817,7 @@ chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
 # === PELNOEKRANOWY GREETER Z MENEDZEREM OKIEN XFWM4 W TLE ===
@@ -5165,9 +5165,9 @@ chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
-grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
+# skipped: grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
 
 # === ROZBUDOWANA APLIKACJA MACROMAG SETTINGS (100% ENGLISH) ===
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
@@ -5208,7 +5208,7 @@ EOSET\
 chmod +x "$ROOTFS/usr/local/bin/macromag-settings"\
 printf "[Desktop Entry]\\nType=Application\\nName=MacroMag Settings\\nExec=/usr/local/bin/macromag-settings\\nIcon=preferences-system\\nCategories=Settings;System;\\n" > "$ROOTFS/usr/share/applications/macromag-settings.desktop"\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === VIRTUAL MACHINE (GNOME BOXES) Z IKONA "V" (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
@@ -5232,7 +5232,7 @@ Icon=/usr/share/pixmaps/macromag-vm.svg\
 Categories=System;Emulator;\
 EOVMDESK\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === PRZYWROCENIE POWIADOMIEN SYSTEMOWYCH (XFCE4-NOTIFYD) ===
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
@@ -5243,7 +5243,7 @@ rm -rf "$ROOTFS/home/macromag/.config/autostart"\
 cp -rf "$ROOTFS/etc/skel/.config/autostart" "$ROOTFS/home/macromag/.config/"\
 chown -R 1000:1000 "$ROOTFS/home/macromag/.config"\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === AKTUALIZACJA OKNA "ABOUT MACROMAG OS" DO WERSJI 3.0 XFCE (ZERO APPLE-STYLE) ===
 
@@ -5373,7 +5373,7 @@ EOGREET
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
 find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
@@ -5382,7 +5382,7 @@ find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
   -e "s/Apple-Style/MacroMag Native/g" \
   -e "s|https://macromag.org|https://github.com|g" {} + 2>/dev/null || true\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === FINALNY EKRAN LOGOWANIA: NIEBIESKO-BIALA TAPETA W GTK.OVERLAY + WLASNY USERNAME I HASLO BEZ PRZYCISKU + ===
 
@@ -5412,7 +5412,7 @@ EOSSH
 chmod +x "$ROOTFS/usr/local/bin/macromag-ssh-app"
 printf "[Desktop Entry]\nType=Application\nName=SSH Server\nComment=Start OpenSSH Server\nExec=xfce4-terminal -e /usr/local/bin/macromag-ssh-app\nIcon=/usr/share/pixmaps/macromag-ssh-server.svg\nCategories=Network;System;\n" > "$ROOTFS/usr/share/applications/macromag-ssh.desktop"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
 # === LICENCJA BSL 1.1 DLA VOS (CZYSTA FORMA BEZ KORPORACYJNEGO ZARGONU) ===
@@ -5431,7 +5431,7 @@ Copyright (c) 2026 Adrian Morawski / MacroMag OS Project. All rights reserved.
 5. Disclaimer: Provided "AS IS", without warranty of any kind.
 EOBSL
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
 
@@ -5454,7 +5454,7 @@ open(gr_f, "w").write(g)
 EOPATCH
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
-mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
+# skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
 # === 1. UPRAWNIENIA SUDO DLA LIGHTDM DO TWORZENIA KONT + SZEROKI EKRAN VIRTUAL-1 ===
@@ -5484,6 +5484,17 @@ open(gr_f, "w").write(g)
 EOFIX2
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
+printf "Defaults:lightdm !requiretty\nlightdm ALL=(ALL) NOPASSWD: ALL\n" > "$ROOTFS/etc/sudoers.d/lightdm"
+chmod 0440 "$ROOTFS/etc/sudoers.d/lightdm"
+cat << 'EORUN' > "$ROOTFS/usr/local/bin/macromag-greeter-run"
+#!/bin/sh
+for OUT in $(xrandr 2>/dev/null | awk "/ connected/{print \$1}"); do
+    xrandr --output "$OUT" --mode 1600x900 2>/dev/null || xrandr --output "$OUT" --mode 1366x768 2>/dev/null || xrandr --output "$OUT" --auto 2>/dev/null || true
+done
+xfwm4 --compositor=on --daemon 2>/dev/null || true
+exec python3 /usr/local/bin/macromag-greeter
+EORUN
+chmod +x "$ROOTFS/usr/local/bin/macromag-greeter-run"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
