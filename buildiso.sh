@@ -3662,6 +3662,15 @@ w.show_all()
 Gtk.main()
 EOGREETPY
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
+python3 -c 'lines=open("build_rootfs/usr/local/bin/macromag-greeter").readlines(); out=[]
+for i,l in enumerate(lines):
+    out.append(l)
+    if l.strip().startswith("def ") and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
+        lines[i+1]="        "+lines[i+1].lstrip()
+        for j in range(i+2, len(lines)):
+            if lines[j].strip()=="" or lines[j].startswith("w = ") or lines[j].lstrip().startswith("def "): break
+            lines[j]="        "+lines[j].lstrip()
+open("build_rootfs/usr/local/bin/macromag-greeter","w").writelines(out)'
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 mkdir -p "$ROOTFS/usr/share/xgreeters"
@@ -4502,6 +4511,15 @@ w.show_all()
 Gtk.main()
 EOGREETPY
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
+python3 -c 'lines=open("build_rootfs/usr/local/bin/macromag-greeter").readlines(); out=[]
+for i,l in enumerate(lines):
+    out.append(l)
+    if l.strip().startswith("def ") and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
+        lines[i+1]="        "+lines[i+1].lstrip()
+        for j in range(i+2, len(lines)):
+            if lines[j].strip()=="" or lines[j].startswith("w = ") or lines[j].lstrip().startswith("def "): break
+            lines[j]="        "+lines[j].lstrip()
+open("build_rootfs/usr/local/bin/macromag-greeter","w").writelines(out)'
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 mkdir -p "$ROOTFS/usr/share/xgreeters"
@@ -4808,6 +4826,15 @@ w.show_all()
 Gtk.main()
 EOGREETPY2
 chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
+python3 -c 'lines=open("build_rootfs/usr/local/bin/macromag-greeter").readlines(); out=[]
+for i,l in enumerate(lines):
+    out.append(l)
+    if l.strip().startswith("def ") and l.rstrip().endswith(":") and i+1<len(lines) and len(lines[i+1])-len(lines[i+1].lstrip())<=len(l)-len(l.lstrip()):
+        lines[i+1]="        "+lines[i+1].lstrip()
+        for j in range(i+2, len(lines)):
+            if lines[j].strip()=="" or lines[j].startswith("w = ") or lines[j].lstrip().startswith("def "): break
+            lines[j]="        "+lines[j].lstrip()
+open("build_rootfs/usr/local/bin/macromag-greeter","w").writelines(out)'
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
