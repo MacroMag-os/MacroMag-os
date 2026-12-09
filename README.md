@@ -50,6 +50,24 @@ Minimalist,Linux distribution (`x86_64` & `aarch64`) powered by a stripped-down 
 
 **mur sync**    **mur install <pkg>**         **mur list**
 
+# MacroMag OS – UEFI Secure Boot Support
+
+## Technical Changes
+- **Bootloader:** Replaced the default EFI bootloader with a Microsoft-signed `shim` (`BOOTX64.EFI`) and MokManager (`mmx64.efi`).
+- **Signing:** Generated a project X.509 RSA-2048 keypair and signed both the standalone `grubx64.efi` bootloader and the Linux kernel (`/boot/vmlinuz`) using `sbsign`.
+- **ISO Packaging:** Embedded the public certificate (`MOK.der`) into the EFI partition (`boot/grub/efiboot.img`) and rebuilt the hybrid UEFI ISO using `xorriso` with the `ISOIMAGE` volume label.
+
+## User Boot Instructions (First Boot Only)
+You do not need to disable Secure Boot in your BIOS to run MacroMag OS.
+
+1. Flash the ISO to a USB drive using **Rufus** (GPT / UEFI) or copy it to a **Ventoy** drive.
+2. Boot from the USB drive. When the blue **Shim UEFI key management** screen appears, press any key.
+3. Select **Enroll key from disk**, choose your USB drive, and select **`MOK.der`**.
+4. Confirm with **Continue** > **Yes**, then select **Reboot**.
+
+After rebooting, MacroMag OS will start normally with Secure Boot enabled.
+
+
 
 ## Architecture Overview
 
