@@ -3767,7 +3767,7 @@ EODOCKDESK
 
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
-chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
@@ -4757,7 +4757,7 @@ EODOCKDESK
 
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
-chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
@@ -5105,7 +5105,7 @@ EODOCKDESK
 
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
-chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
