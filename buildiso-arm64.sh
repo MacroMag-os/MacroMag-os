@@ -6037,6 +6037,22 @@ Icon=preferences-system
 Categories=Settings;System;
 EOPOLDESK
 
+
+# === NAPRAWA RENDEROWANIA KAFELKOW EXPLORE W APP STORE (APPSTREAM + LIBRSVG) ===
+chroot "$ROOTFS" apk add --no-cache appstream appstream-glib librsvg shared-mime-info hicolor-icon-theme adwaita-icon-theme 2>/dev/null || true
+chroot "$ROOTFS" update-mime-database /usr/share/mime 2>/dev/null || true
+chroot "$ROOTFS" gtk-update-icon-cache -f /usr/share/icons/Adwaita 2>/dev/null || true
+
+cat << 'EOSTORE' > "$ROOTFS/usr/local/bin/macromag-store"
+#!/bin/sh
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$(dbus-daemon --session --fork --print-address 2>/dev/null)}"
+rm -rf ~/.cache/gnome-software/* 2>/dev/null || true
+flatpak update --appstream -y >/dev/null 2>&1 &
+exec gnome-software "$@"
+EOSTORE
+chmod +x "$ROOTFS/usr/local/bin/macromag-store"
+sed -i 's|Exec=gnome-software|Exec=/usr/local/bin/macromag-store|g' "$ROOTFS"/usr/share/applications/*.desktop 2>/dev/null || true
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
