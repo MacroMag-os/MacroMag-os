@@ -6214,6 +6214,7 @@ open(p, "w").write(txt)
     fi
 done
 
+chroot "$ROOTFS" apk add --no-cache squashfs-tools
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
