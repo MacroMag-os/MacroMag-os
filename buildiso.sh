@@ -5676,7 +5676,7 @@ cat << 'EOSTEAMDESK' > "$ROOTFS/usr/share/applications/macromag-steam.desktop"
 Type=Application
 Name=Steam
 Comment=Play Windows and Linux games with Steam Proton
-Exec=/usr/local/bin/macromag-steam
+Exec=/usr/local/bin/mm-flatrun com.valvesoftware.Steam Steam
 Icon=/usr/share/pixmaps/macromag-steam.svg
 Categories=Game;
 EOSTEAMDESK
@@ -5901,6 +5901,26 @@ else
     exec flatpak run "$APP_ID"
 fi
 EOFLRUN2
+chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
+
+
+# === DEFINITYWNA NAPRAWA SKLEPU (USUNIECIE LIBGS_PLUGIN_APK.SO) + BUBBLEWRAP DLA FLATPAK / STEAM ===
+chroot "$ROOTFS" apk add --no-cache bubblewrap dbus-x11 xdg-desktop-portal xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
+rm -f "$ROOTFS"/usr/lib/gnome-software/plugins-*/libgs_plugin_apk.so 2>/dev/null || true
+chmod u+s "$ROOTFS/usr/bin/bwrap" 2>/dev/null || true
+
+cat << 'EOFLRUN3' > "$ROOTFS/usr/local/bin/mm-flatrun"
+#!/bin/sh
+APP_ID="$1"
+APP_NAME="$2"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$(dbus-daemon --session --fork --print-address 2>/dev/null)}"
+flatpak remote-add --user --if-not-exists flathub https://flathub.org >/dev/null 2>&1 || true
+if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
+    xfce4-terminal --hold --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME from Flathub ===; flatpak install --user -y flathub $APP_ID && flatpak run $APP_ID'"
+else
+    exec flatpak run "$APP_ID"
+fi
+EOFLRUN3
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
