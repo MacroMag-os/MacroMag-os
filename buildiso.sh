@@ -169,7 +169,29 @@ sudo mkdir -p /mnt/target/dev /mnt/target/proc /mnt/target/sys /mnt/target/run /
 sudo cp -a /boot/* /mnt/target/boot/ 2>/dev/null || true
 echo "85"; echo "# Installing GRUB bootloader..."
 if [ -d /sys/firmware/efi ]; then
-sudo # Kopiujemy graficzny motyw GRUB (logo, czcionki, tlo) z nośnika ISO na dysk docelowy
+sudo # Kopiujemy jadro (vmlinuz), initramfs oraz graficzny motyw GRUB z zamontowanej plyty ISO na dysk docelowy
+mkdir -p /mnt/target/boot/grub /mnt/iso_src
+ISO_MNT=""
+for M in /run/live/medium /media/cdrom /cdrom /mnt/cdrom /live/medium; do
+    if ls "$M"/boot/vmlinuz* >/dev/null 2>&1 || ls "$M"/vmlinuz* >/dev/null 2>&1; then
+        ISO_MNT="$M"
+        break
+    fi
+done
+if [ -z "$ISO_MNT" ]; then
+    for DEV in /dev/sr0 /dev/cdrom /dev/disk/by-label/*MacroMag*; do
+        if [ -b "$DEV" ] && mount -o ro "$DEV" /mnt/iso_src 2>/dev/null; then
+            ISO_MNT="/mnt/iso_src"
+            break
+        fi
+    done
+fi
+if [ -n "$ISO_MNT" ]; then
+    cp -rf "$ISO_MNT"/boot/* /mnt/target/boot/ 2>/dev/null || true
+    cp -f "$ISO_MNT"/vmlinuz* "$ISO_MNT"/initramfs* /mnt/target/boot/ 2>/dev/null || true
+fi
+
+# Kopiujemy graficzny motyw GRUB (logo, czcionki, tlo) z nośnika ISO na dysk docelowy
 for GDIR in /run/live/medium/boot/grub /media/cdrom/boot/grub /cdrom/boot/grub /boot/grub; do
     if [ -d "$GDIR" ]; then
         cp -rf "$GDIR"/themes "$GDIR"/fonts "$GDIR"/*.png "$GDIR"/*.tga "$GDIR"/*.pf2 /mnt/target/boot/grub/ 2>/dev/null || true
@@ -201,6 +223,7 @@ menuentry "MacroMag OS 3.0 Desktop" {
 EOGRUBDISK
 sed -i "s|/dev/sda1|/dev/${TARGET_PART:-sda1}|g" /mnt/target/boot/grub/grub.cfg 2>/dev/null || true
 
+umount /mnt/iso_src 2>/dev/null || true
 grub-install --target=x86_64-efi --efi-directory=/mnt/target/boot/efi --boot-directory=/mnt/target/boot --removable
 else
 sudo grub-install --target=i386-pc --boot-directory=/mnt/target/boot "$DISK"
