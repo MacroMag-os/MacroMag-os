@@ -53,8 +53,8 @@ jobs:
         with:
           name: MacroMag-x86_64-ISO
           path: |
-          *.img.xz
             *.iso
+            *.img.xz
             *.zip
 
   build-iso-aarch64:
@@ -99,7 +99,6 @@ jobs:
         with:
           name: MacroMag-aarch64-ISO
           path: |
-          *.img.xz
             MacroMag-aarch64.iso
 
   
@@ -119,6 +118,7 @@ jobs:
         run: |
           cd dist
           sha256sum *.iso > SHA256SUMS.txt
+          *.img.xz
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
@@ -126,5 +126,6 @@ jobs:
           files: |
             dist/*.zip
             dist/*.iso
+            *.img.xz
             dist/SHA256SUMS.txt
           generate_release_notes: true
