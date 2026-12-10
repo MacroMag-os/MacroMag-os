@@ -5897,6 +5897,7 @@ fi
 EOFLRUN4
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 
+printf "#!/bin/sh\nexec ip -c a \"\$@\"\n" > "$ROOTFS/usr/local/bin/ipconfig" && chmod +x "$ROOTFS/usr/local/bin/ipconfig"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
