@@ -5790,6 +5790,27 @@ menuentry "MacroMag OS 3.0 Desktop" {
 EOGRUB
 
 echo "[4/4] Cleaning up and finishing..."
+
+cp -f /mnt/target/usr/share/macromag-boot/vmlinuz* /mnt/target/boot/ 2>/dev/null || true
+cp -f /mnt/target/usr/share/macromag-boot/initramfs* /mnt/target/boot/ 2>/dev/null || true
+cp -rf /mnt/target/usr/share/macromag-boot/grub/* /mnt/target/boot/grub/ 2>/dev/null || true
+KFILE=$(basename $(ls /mnt/target/boot/vmlinuz* 2>/dev/null | head -n 1))
+IFILE=$(basename $(ls /mnt/target/boot/initramfs* 2>/dev/null | head -n 1))
+TFILE=$(find /mnt/target/boot/grub -name "theme.txt" 2>/dev/null | head -n 1 | sed 's|^/mnt/target||')
+cat << EOGRUBFINAL > /mnt/target/boot/grub/grub.cfg
+set timeout=5
+set default=0
+insmod all_video
+insmod gfxterm
+insmod png
+terminal_output gfxterm
+${TFILE:+set theme=$TFILE}
+
+menuentry "MacroMag OS 3.0 Desktop" {
+    linux /boot/$KFILE root=/dev/${TARGET_PART:-sda1} rw quiet
+    initrd /boot/$IFILE
+}
+EOGRUBFINAL
 umount /mnt/target
 echo ""
 echo "[OK] MacroMag OS is permanently installed on $DEV! Remove the ISO and reboot."
@@ -6283,6 +6304,13 @@ fi
 exec /usr/sbin/adduser -g "" "$@"
 EOADD
 chmod +x "$ROOTFS/usr/local/sbin/adduser"
+
+
+# === ZAPIS JADRA, INITRAMFS ORAZ MOTYWU GRUB WEWNATRZ ROOTFS DLA INSTALATORA DYSKOWEGO ===
+mkdir -p "$ROOTFS/usr/share/macromag-boot/grub"
+cp -f "$ROOTFS"/boot/vmlinuz* "$ROOTFS"/boot/initramfs* "$ROOTFS/usr/share/macromag-boot/" 2>/dev/null || true
+find iso_build -name "vmlinuz*" -o -name "initramfs*" | xargs -I{} cp -f {} "$ROOTFS/usr/share/macromag-boot/" 2>/dev/null || true
+cp -rf iso_build/boot/grub/* "$ROOTFS/usr/share/macromag-boot/grub/" 2>/dev/null || true
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
