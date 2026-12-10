@@ -5808,7 +5808,7 @@ chroot "$ROOTFS" apk del gnome-software-plugin-apk 2>/dev/null || true
 chroot "$ROOTFS" apk add --no-cache ca-certificates fuse3 xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
 chroot "$ROOTFS" update-ca-certificates 2>/dev/null || true
 curl -fsSL https://dl.flathub.org/repo/flathub.flatpakrepo -o "$ROOTFS/tmp/flathub.flatpakrepo" 2>/dev/null || true
-chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo 2>/dev/null || true
+mkdir -p "$ROOTFS/var/lib/flatpak" && chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo 2>/dev/null || true 2>/dev/null || true
 rm -f "$ROOTFS/tmp/flathub.flatpakrepo"
 
 cat << 'EOFLRUN2' > "$ROOTFS/usr/local/bin/mm-flatrun"
@@ -5877,7 +5877,7 @@ for K in $(python3 "$ROOTFS/usr/local/bin/vos-cmdlets" Get-Command | awk 'NR>1{p
 # === NAPRAWA KLUCZA GPG FLATHUB (PELNY URL .FLATPAKREPO) ===
 chroot "$ROOTFS" flatpak remote-delete --system --force flathub 2>/dev/null || true
 curl -fsSL "https://flathub.org/repo/flathub.flatpakrepo" -o "$ROOTFS/tmp/flathub.flatpakrepo"
-chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo
+mkdir -p "$ROOTFS/var/lib/flatpak" && chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo 2>/dev/null || true
 rm -f "$ROOTFS/tmp/flathub.flatpakrepo"
 
 cat << 'EOFLRUN4' > "$ROOTFS/usr/local/bin/mm-flatrun"
