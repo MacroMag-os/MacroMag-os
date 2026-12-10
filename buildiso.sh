@@ -6176,6 +6176,7 @@ export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$(dbus-daemon --ses
 rm -rf ~/.cache/gnome-software/* 2>/dev/null || true
 flatpak update --appstream -y >/dev/null 2>&1 &
 export GSK_RENDERER=cairo
+export GSK_RENDERER=cairo
 exec gnome-software "$@"
 EOSTORE
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
@@ -6192,6 +6193,7 @@ if ! flatpak remotes --system --columns=name 2>/dev/null | grep -q "^flathub$"; 
     sudo -n flatpak update --system --appstream -y
 fi
 rm -rf ~/.cache/gnome-software/* 2>/dev/null || true
+export GSK_RENDERER=cairo
 export GSK_RENDERER=cairo
 exec gnome-software "$@"
 EOSTORE2
