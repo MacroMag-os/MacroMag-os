@@ -6109,6 +6109,61 @@ cat << 'EOBAT' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-m
 </channel>
 EOBAT
 
+
+# === PRZYWROCENIE POWIADOMIEN XFCE + KATALOG APPSTORE + GRAFICZNY POLICY EDITOR (GPO) ===
+chroot "$ROOTFS" apk add --no-cache xfce4-notifyd zenity 2>/dev/null || true
+mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/macromag"
+printf "[Desktop Entry]\nType=Application\nName=XFCE Notification Daemon\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\nOnlyShowIn=XFCE;\n" > "$ROOTFS/etc/xdg/autostart/xfce4-notifyd.desktop"
+printf "vos_disabled=0\nterm_disabled=0\n" > "$ROOTFS/etc/macromag/vos.policy"
+
+# Blokada Terminala gdy term_disabled=1
+if [ -f "$ROOTFS/usr/bin/xfce4-terminal" ] && [ ! -f "$ROOTFS/usr/bin/xfce4-terminal.bin" ]; then
+    mv "$ROOTFS/usr/bin/xfce4-terminal" "$ROOTFS/usr/bin/xfce4-terminal.bin"
+    cat << 'EOTERM' > "$ROOTFS/usr/bin/xfce4-terminal"
+#!/bin/sh
+if [ "$(id -u)" -ne 0 ] && grep -q "^term_disabled=1" /etc/macromag/vos.policy 2>/dev/null; then
+    zenity --error --title="Administrator Policy" --text="Terminal is disabled by your admin." 2>/dev/null || printf "\033[1;31mTerminal is disabled by your admin.\033[0m\n" >&2
+    exit 1
+fi
+exec /usr/bin/xfce4-terminal.bin "$@"
+EOTERM
+    chmod +x "$ROOTFS/usr/bin/xfce4-terminal"
+fi
+
+# Blokada VOS gdy vos_disabled=1
+cat << 'EOVOS2' > "$ROOTFS/usr/local/bin/vos"
+#!/bin/sh
+if [ "$(id -u)" -ne 0 ] && grep -q "^vos_disabled=1" /etc/macromag/vos.policy 2>/dev/null; then
+    zenity --error --title="Administrator Policy" --text="VOS is disabled by your admin." 2>/dev/null || printf "\033[1;31mVOS is disabled by your admin.\033[0m\n" >&2
+    exit 1
+fi
+[ -x /usr/local/bin/vos.bin ] && exec /usr/local/bin/vos.bin "$@" || exec /bin/sh "$@"
+EOVOS2
+chmod +x "$ROOTFS/usr/local/bin/vos"
+
+# Graficzny edytor polityk w Settings -> MacroMag Policy Editor
+cat << 'EOPOLGUI' > "$ROOTFS/usr/local/bin/macromag-policy-gui"
+#!/bin/sh
+CHOICE=$(zenity --list --checklist --title="MacroMag Administrator Policy Editor" --text="Select components to DISABLE for standard users:" --column="Disable" --column="ID" --column="Policy" FALSE "vos" "Disable VOS Shell (VOS is disabled by your admin)" FALSE "term" "Disable Terminal (Terminal is disabled by your admin)" --width=480 --height=260)
+[ $? -ne 0 ] && exit 0
+V=0; T=0
+echo "$CHOICE" | grep -q "vos" && V=1
+echo "$CHOICE" | grep -q "term" && T=1
+printf "vos_disabled=%s\nterm_disabled=%s\n" "$V" "$T" | sudo tee /etc/macromag/vos.policy >/dev/null
+notify-send "MacroMag Policy" "Administrator policies updated." 2>/dev/null || true
+EOPOLGUI
+chmod +x "$ROOTFS/usr/local/bin/macromag-policy-gui"
+
+cat << 'EOPOLDESK' > "$ROOTFS/usr/share/applications/macromag-policy.desktop"
+[Desktop Entry]
+Type=Application
+Name=MacroMag Policy Editor (GPO)
+Comment=Enable or disable VOS Shell and Terminal for users
+Exec=pkexec /usr/local/bin/macromag-policy-gui
+Icon=preferences-system
+Categories=Settings;System;
+EOPOLDESK
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
