@@ -5876,7 +5876,7 @@ for K in $(python3 "$ROOTFS/usr/local/bin/vos-cmdlets" Get-Command | awk 'NR>1{p
 
 # === NAPRAWA KLUCZA GPG FLATHUB (PELNY URL .FLATPAKREPO) ===
 chroot "$ROOTFS" flatpak remote-delete --system --force flathub 2>/dev/null || true
-curl -fsSL "https://dl.flathub.org/repo/flathub.flatpakrepo/repo/flathub.flatpakrepo" -o "$ROOTFS/tmp/flathub.flatpakrepo"
+curl -fsSL "https://dl.flathub.org/repo/flathub.flatpakrepo" -o "$ROOTFS/tmp/flathub.flatpakrepo"
 mkdir -p "$ROOTFS/var/lib/flatpak" && chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo 2>/dev/null || true
 rm -f "$ROOTFS/tmp/flathub.flatpakrepo"
 
@@ -5886,7 +5886,7 @@ APP_ID="$1"
 APP_NAME="$2"
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$(dbus-daemon --session --fork --print-address 2>/dev/null)}"
 if ! flatpak remotes --columns=name | grep -q "^flathub$"; then
-    curl -fsSL "https://dl.flathub.org/repo/flathub.flatpakrepo/repo/flathub.flatpakrepo" -o /tmp/flathub.flatpakrepo
+    curl -fsSL "https://dl.flathub.org/repo/flathub.flatpakrepo" -o /tmp/flathub.flatpakrepo
     flatpak remote-add --user --if-not-exists flathub /tmp/flathub.flatpakrepo
 fi
 if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
