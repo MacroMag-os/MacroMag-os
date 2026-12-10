@@ -6200,6 +6200,20 @@ EOSTORE2
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 
 mkdir -p "$ROOTFS/etc/sudoers.d" && printf "%%wheel ALL=(ALL) NOPASSWD: /usr/bin/flatpak remote-add *, /usr/bin/flatpak update *\n" > "$ROOTFS/etc/sudoers.d/macromag-flatpak" && chmod 440 "$ROOTFS/etc/sudoers.d/macromag-flatpak"
+
+# === JEDNORAZOWY KREATOR KONTA (PO UTWORZENIU KONTA TYLKO LOGOWANIE + WRONG PASSWORD) ===
+for GFILE in $(find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" "$ROOTFS/etc/lightdm" -maxdepth 3 -type f 2>/dev/null); do
+    if grep -q "Create or enter Password" "$GFILE" 2>/dev/null; then
+        python3 -c '
+p = "'"$GFILE"'"
+txt = open(p).read()
+txt = txt.replace("Create or enter Password", "Enter Password")
+txt = txt.replace("-g \"Linux User\"", "").replace("-g '''Linux User'''", "")
+open(p, "w").write(txt)
+' 2>/dev/null || true
+    fi
+done
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
