@@ -3772,7 +3772,7 @@ EODOCKDESK
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
 chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
-chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
 cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
@@ -4762,7 +4762,7 @@ EODOCKDESK
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
 chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
-chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
 cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
@@ -5110,7 +5110,7 @@ EODOCKDESK
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
 chroot "$ROOTFS" apk add --no-cache flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
-chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
 cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
@@ -5661,7 +5661,7 @@ EOVMD
 
 # === 1. STEAM + PROTON (FLATPAK GLIBC SANDBOX + STEROWNIKI VULKAN) ===
 chroot "$ROOTFS" apk add --no-cache mesa-vulkan-intel mesa-vulkan-ati mesa-vulkan-nouveau xf86-video-nouveau mesa-dri-gallium flatpak 2>/dev/null || true
-chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#171a21"/><circle cx="42" cy="24" r="9" fill="none" stroke="#66c0f4" stroke-width="4"/><circle cx="42" cy="24" r="4" fill="#66c0f4"/><circle cx="24" cy="40" r="7" fill="none" stroke="#c7d5e0" stroke-width="4"/><line x1="29" y1="35" x2="36" y2="29" stroke="#c7d5e0" stroke-width="5"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-steam.svg"
 
@@ -5756,7 +5756,7 @@ EOINSTDESK
 
 # === PELNY EKOSYSTEM APLIKACJI: APP STORE (FLATPAK), SPOTIFY, DISCORD, STEAM + DISTROBOX (ARCH) ===
 chroot "$ROOTFS" apk add --no-cache flatpak gnome-software gnome-software-plugin-flatpak curl bash 2>/dev/null || true
-chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # Wylaczenie autostartu sklepu w tle (0 MB RAM-u w spoczynku!)
 rm -f "$ROOTFS/etc/xdg/autostart/org.gnome.Software.desktop" "$ROOTFS/etc/xdg/autostart/gnome-software-service.desktop"
@@ -5918,7 +5918,7 @@ cat << 'EOFLRUN3' > "$ROOTFS/usr/local/bin/mm-flatrun"
 APP_ID="$1"
 APP_NAME="$2"
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$(dbus-daemon --session --fork --print-address 2>/dev/null)}"
-flatpak remote-add --user --if-not-exists flathub https://flathub.org >/dev/null 2>&1 || true
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
 if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
     xfce4-terminal --hold --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME from Flathub ===; flatpak install --user -y flathub $APP_ID && flatpak run $APP_ID'"
 else
@@ -5968,7 +5968,7 @@ for K in $(python3 "$ROOTFS/usr/local/bin/vos-cmdlets" Get-Command | awk 'NR>1{p
 
 # === NAPRAWA KLUCZA GPG FLATHUB (PELNY URL .FLATPAKREPO) ===
 chroot "$ROOTFS" flatpak remote-delete --system --force flathub 2>/dev/null || true
-curl -fsSL "https://flathub.org/repo/flathub.flatpakrepo" -o "$ROOTFS/tmp/flathub.flatpakrepo"
+curl -fsSL "https://dl.flathub.org/repo/flathub.flatpakrepo/repo/flathub.flatpakrepo" -o "$ROOTFS/tmp/flathub.flatpakrepo"
 mkdir -p "$ROOTFS/var/lib/flatpak" && chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo 2>/dev/null || true
 rm -f "$ROOTFS/tmp/flathub.flatpakrepo"
 
@@ -5978,7 +5978,7 @@ APP_ID="$1"
 APP_NAME="$2"
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$(dbus-daemon --session --fork --print-address 2>/dev/null)}"
 if ! flatpak remotes --columns=name | grep -q "^flathub$"; then
-    curl -fsSL "https://flathub.org/repo/flathub.flatpakrepo" -o /tmp/flathub.flatpakrepo
+    curl -fsSL "https://dl.flathub.org/repo/flathub.flatpakrepo/repo/flathub.flatpakrepo" -o /tmp/flathub.flatpakrepo
     flatpak remote-add --user --if-not-exists flathub /tmp/flathub.flatpakrepo
 fi
 if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
@@ -6090,6 +6090,12 @@ chmod +x "$ROOTFS/usr/local/bin/xflock4"
 for F in $(grep -rlE "adduser|useradd" "$ROOTFS/usr/local/bin" "$ROOTFS/etc/lightdm" "$ROOTFS/usr/share" 2>/dev/null | grep -v "vos-cmdlets" | grep -v "macromag-install-disk"); do
     sed -i '/adduser/i if awk -F: '''$3>=1000 && $1!="nobody" {found=1} END{exit !found}''' /etc/passwd; then echo "Account already exists. Switch to existing user."; exit 1; fi' "$F" 2>/dev/null || true
 done
+
+
+# === CALKOWITE WYLACZENIE GLOSNEGO PISKU PCSPKR (BACKSPACE BEEP) ===
+mkdir -p "$ROOTFS/etc/modprobe.d" "$ROOTFS/etc/xdg/autostart"
+printf "blacklist pcspkr\nblacklist snd_pcsp\n" > "$ROOTFS/etc/modprobe.d/no-pcspkr.conf"
+printf "[Desktop Entry]\nType=Application\nName=Mute System Bell\nExec=xset b off\nOnlyShowIn=XFCE;\n" > "$ROOTFS/etc/xdg/autostart/mute-bell.desktop"
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
