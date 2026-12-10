@@ -35,7 +35,10 @@ jobs:
         run: cargo build --release --target x86_64-unknown-linux-musl
 
       - name: Build Full MacroMag ISO (PC)
-        run: chmod +x buildiso.sh && sudo ./buildiso.sh
+        env:
+          MOK_PRIV_BASE64: ${{ secrets.MOK_PRIV_BASE64 }}
+          MOK_PEM_BASE64: ${{ secrets.MOK_PEM_BASE64 }}
+        run: chmod +x buildiso.sh && sudo -E ./buildiso.sh
 
       - name: Package ISO to ZIP
         run: |
