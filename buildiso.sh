@@ -5940,6 +5940,24 @@ chroot "$ROOTFS" apk add --no-cache mesa-vulkan-nouveau xf86-video-nouveau 2>/de
 
 sed -i 's|flatpak install --user -y flathub $APP_ID|flatpak install --user -y flathub $APP_ID \&\& flatpak override --user --device=all "$APP_ID"|' "$ROOTFS/usr/local/bin/mm-flatrun"
 
+
+# === POLITYKA ADMINISTRATORA DLA VOS SHELL (JAK WINDOWS GPO) ===
+mkdir -p "$ROOTFS/etc/macromag"
+printf "# Set disabled=1 to block VOS Shell for non-root users\ndisabled=0\n" > "$ROOTFS/etc/macromag/vos.policy"
+
+if [ -f "$ROOTFS/usr/local/bin/vos" ] && [ ! -f "$ROOTFS/usr/local/bin/vos.bin" ]; then
+    mv "$ROOTFS/usr/local/bin/vos" "$ROOTFS/usr/local/bin/vos.bin"
+    cat << 'EOVOSPOL' > "$ROOTFS/usr/local/bin/vos"
+#!/bin/sh
+if [ "$(id -u)" -ne 0 ] && grep -q "^disabled=1" /etc/macromag/vos.policy 2>/dev/null; then
+    printf "\033[1;31mVOS is disabled by your system administrator.\033[0m\n" >&2
+    exit 1
+fi
+exec /usr/local/bin/vos.bin "$@"
+EOVOSPOL
+    chmod +x "$ROOTFS/usr/local/bin/vos"
+fi
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
