@@ -5656,7 +5656,7 @@ EOVMD
 
 
 # === 1. STEAM + PROTON (FLATPAK GLIBC SANDBOX + STEROWNIKI VULKAN) ===
-chroot "$ROOTFS" apk add --no-cache mesa-vulkan-intel mesa-vulkan-ati mesa-dri-gallium flatpak 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache mesa-vulkan-intel mesa-vulkan-ati mesa-vulkan-nouveau xf86-video-nouveau mesa-dri-gallium flatpak 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
 
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#171a21"/><circle cx="42" cy="24" r="9" fill="none" stroke="#66c0f4" stroke-width="4"/><circle cx="42" cy="24" r="4" fill="#66c0f4"/><circle cx="24" cy="40" r="7" fill="none" stroke="#c7d5e0" stroke-width="4"/><line x1="29" y1="35" x2="36" y2="29" stroke="#c7d5e0" stroke-width="5"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-steam.svg"
