@@ -5934,6 +5934,14 @@ EOBEEP
 chmod +x "$ROOTFS/usr/local/bin/Invoke-Beep"
 ln -sf /usr/local/bin/Invoke-Beep "$ROOTFS/usr/local/bin/beep"
 
+
+# === PROSTA KOMENDA 'sing' / 'Sing' ORAZ 'beep' W VOS I TERMINALU ===
+python3 -c "import base64; open('$ROOTFS/usr/local/bin/sing', 'wb').write(base64.b64decode('IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwppbXBvcnQgc3lzLCBvcywgbWF0aCwgc3RydWN0LCBzdWJwcm9jZXNzLCB0aW1lCgpkZWYgcGxheV9iZWVwKGZyZXE9NDQwLCBtcz0zMDApOgogICAgcmF0ZSA9IDIyMDUwCiAgICBuID0gaW50KHJhdGUgKiAoaW50KG1zKSAvIDEwMDAuMCkpCiAgICBkYXRhID0gYiIiLmpvaW4oc3RydWN0LnBhY2soIjxoIiwgaW50KDEyMDAwICogbWF0aC5zaW4oMiAqIG1hdGgucGkgKiBmbG9hdChmcmVxKSAqIGkgLyByYXRlKSkpIGZvciBpIGluIHJhbmdlKG4pKQogICAgcCA9IHN1YnByb2Nlc3MuUG9wZW4oWyJhcGxheSIsICItcSIsICItciIsIHN0cihyYXRlKSwgIi1mIiwgIlMxNl9MRSIsICItdCIsICJyYXciXSwgc3RkaW49c3VicHJvY2Vzcy5QSVBFKQogICAgcC5jb21tdW5pY2F0ZShkYXRhKQoKZGVmIHNpbmdfbWVsb2R5KCk6CiAgICBub3RlcyA9IFsoNjU5LDE1MCksKDY1OSwxNTApLCgwLDE1MCksKDY1OSwxNTApLCgwLDE1MCksKDUyMywxNTApLCg2NTksMzAwKSwoNzg0LDMwMCksKDAsMzAwKSwoMzkyLDMwMCldCiAgICBmb3IgZiwgZCBpbiBub3RlczoKICAgICAgICBwbGF5X2JlZXAoZiwgZCkgaWYgZiA+IDAgZWxzZSB0aW1lLnNsZWVwKGQgLyAxMDAwLjApCgpjbWQgPSBvcy5wYXRoLmJhc2VuYW1lKHN5cy5hcmd2WzBdKS5sb3dlcigpCmlmIGNtZCA9PSAic2luZyIgb3IgKGxlbihzeXMuYXJndikgPiAxIGFuZCBzeXMuYXJndlsxXS5sb3dlcigpID09ICJzaW5nIik6CiAgICBzaW5nX21lbG9keSgpCmVsc2U6CiAgICBmID0gZmxvYXQoc3lzLmFyZ3ZbMV0pIGlmIGxlbihzeXMuYXJndikgPiAxIGVsc2UgNDQwCiAgICBkID0gaW50KHN5cy5hcmd2WzJdKSBpZiBsZW4oc3lzLmFyZ3YpID4gMiBlbHNlIDMwMAogICAgcGxheV9iZWVwKGYsIGQpCg=='))"
+chmod +x "$ROOTFS/usr/local/bin/sing"
+ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Sing"
+ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/beep"
+ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Invoke-Beep"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
