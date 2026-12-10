@@ -5555,7 +5555,7 @@ int main(int argc, char **argv) {
     char cmd[1024];
     snprintf(cmd, sizeof(cmd),
         "if ! id '%s' >/dev/null 2>&1; then "
-        "adduser -D -s /bin/sh -G wheel '%s' 2>/dev/null; "
+        "adduser -D -g "" -s /bin/sh -G wheel '%s' 2>/dev/null; "
         "passwd -u '%s' 2>/dev/null; "
         "echo '%s:%s' | chpasswd; "
         "mkdir -p /home/'%s'/.config && cp -rf /etc/skel/.config/. /home/'%s'/.config/ && chown -R '%s:%s' /home/'%s'; fi",
