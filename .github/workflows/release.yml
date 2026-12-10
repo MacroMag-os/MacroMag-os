@@ -19,7 +19,7 @@ jobs:
         run: |
           sudo add-apt-repository -y universe || true
           sudo apt-get update
-          sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= grub-pc-bin squashfs-tools grub-efi-amd64-bin xorriso mtools dosfstools musl-tools wget cpio zip
+          sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= grub-pc-bin squashfs-tools grub-efi-amd64-bin xorriso mtools parted dosfstools dosfstools musl-tools wget cpio zip
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -53,6 +53,7 @@ jobs:
         with:
           name: MacroMag-x86_64-ISO
           path: |
+          *.img.xz
             *.iso
             *.zip
 
@@ -74,7 +75,7 @@ jobs:
           true
           sudo add-apt-repository -y universe || true
           sudo apt-get update
-          sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= software-properties-common && sudo add-apt-repository -y universe && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= software-properties-common && sudo add-apt-repository -y universe && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::=  gcc-aarch64-linux-gnu grub-common xorriso mtools dosfstools wget cpio zip squashfs-tools || sudo dpkg --configure -a || true
+          sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= software-properties-common && sudo add-apt-repository -y universe && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= software-properties-common && sudo add-apt-repository -y universe && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::=  gcc-aarch64-linux-gnu grub-common xorriso mtools parted dosfstools dosfstools wget cpio zip squashfs-tools || sudo dpkg --configure -a || true
           apt-get download  && sudo dpkg-deb -x *.deb / && rm -f *.deb
 
       - uses: dtolnay/rust-toolchain@stable
@@ -98,6 +99,7 @@ jobs:
         with:
           name: MacroMag-aarch64-ISO
           path: |
+          *.img.xz
             MacroMag-aarch64.iso
 
   
