@@ -5167,10 +5167,10 @@ chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/n
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
-# skipped: grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
+# skipped: grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
 
 # === ROZBUDOWANA APLIKACJA MACROMAG SETTINGS (100% ENGLISH) ===
-sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+sed -i '/grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso/i \
 cat << "EOSET" > "$ROOTFS/usr/local/bin/macromag-settings"\
 #!/usr/bin/env python3\
 import gi, subprocess, shutil, platform, socket, getpass\
@@ -5211,7 +5211,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === VIRTUAL MACHINE (GNOME BOXES) Z IKONA "V" (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
-sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+sed -i '/grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso/i \
 chroot "$ROOTFS" apk add --no-cache gnome-boxes qemu-system-x86_64 libvirt-daemon 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag libvirt 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag kvm 2>/dev/null || true\
@@ -5235,7 +5235,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
 # === PRZYWROCENIE POWIADOMIEN SYSTEMOWYCH (XFCE4-NOTIFYD) ===
-sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+sed -i '/grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso/i \
 chroot "$ROOTFS" apk add --no-cache xfce4-notifyd 2>/dev/null || true\
 mkdir -p "$ROOTFS/etc/skel/.config/autostart"\
 printf "[Desktop Entry]\\nType=Application\\nName=Notification Daemon\\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\\n" > "$ROOTFS/etc/skel/.config/autostart/xfce4-notifyd.desktop"\
@@ -5375,7 +5375,7 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-greeter"
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
-sed -i '/grub-mkrescue -o MacroMag-Desktop-x86_64.iso/i \
+sed -i '/grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso/i \
 find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
   -e "s/2\.1v/3.0/g" \
   -e "s/MacroMag Apple-Style Environment/MacroMag Desktop Environment (Xfce)/g" \
@@ -5997,7 +5997,7 @@ mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompressio
 
 
 # === PELNE WSPARCIE SECURE BOOT (MICROSOFT-SIGNED SHIMX64.EFI + MOKMANAGER + SBSIGN) ===
-apt-get update -qq && apt-get install -y -qq shim-signed sbsigntool openssl 2>/dev/null || true
+apt-get update -qq && apt-get install -y -qq shim-signed sbsigntool openssl isolinux syslinux-common 2>/dev/null || true
 mkdir -p /tmp/sb_keys
 openssl req -new -x509 -newkey rsa:2048 -sha256 -days 3650 -nodes -subj "/CN=MacroMag OS Secure Boot CA/" -keyout /tmp/sb_keys/MOK.key -out /tmp/sb_keys/MOK.pem 2>/dev/null
 openssl x509 -in /tmp/sb_keys/MOK.pem -outform DER -out /tmp/sb_keys/MACROMAG.der 2>/dev/null
@@ -6007,7 +6007,7 @@ for KIMG in $(find iso_build -name "vmlinuz*" 2>/dev/null); do
     sbsign --key /tmp/sb_keys/MOK.key --cert /tmp/sb_keys/MOK.pem --output "$KIMG" "$KIMG" 2>/dev/null || true
 done
 
-grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
+grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
 
 
 # Wstrzykniecie podpisanego przez Microsoft shimx64.efi oraz MACROMAG.der do partycji EFI obrazu ISO
