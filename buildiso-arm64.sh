@@ -5789,6 +5789,19 @@ Icon=drive-harddisk
 Categories=System;
 EOINSTDESK
 
+
+# === OBSLUGA KLIKANIA INSTALL NA STRONIE FLATHUB.ORG (FLATPAK+HTTPS & .FLATPAKREF) ===
+cat << 'EOFLMIME' > "$ROOTFS/usr/share/applications/macromag-flathub-handler.desktop"
+[Desktop Entry]
+Type=Application
+Name=Flathub Package Installer
+Exec=gnome-software %u
+Icon=system-software-install
+NoDisplay=true
+MimeType=application/vnd.flatpak;application/vnd.flatpak.ref;application/vnd.flatpak.repo;x-scheme-handler/flatpak+https;
+EOFLMIME
+chroot "$ROOTFS" update-desktop-database /usr/share/applications 2>/dev/null || true
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
