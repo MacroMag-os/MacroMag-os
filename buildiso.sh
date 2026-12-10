@@ -5789,6 +5789,15 @@ menuentry "MacroMag OS 3.0 Desktop" {
 }
 EOGRUB
 
+cp -rf /mnt/target/usr/share/macromag-boot/* /mnt/target/boot/ 2>/dev/null || true
+KFILE=$(basename $(ls /mnt/target/boot/vmlinuz* 2>/dev/null | head -n 1))
+IFILE=$(basename $(ls /mnt/target/boot/initramfs* 2>/dev/null | head -n 1))
+TFILE=$(find /mnt/target/boot/grub -name "theme.txt" 2>/dev/null | head -n 1 | sed 's|^/mnt/target||')
+[ -n "$KFILE" ] && sed -i "s|vmlinuz-lts|$KFILE|g" /mnt/target/boot/grub/grub.cfg
+[ -n "$IFILE" ] && sed -i "s|initramfs-lts|$IFILE|g" /mnt/target/boot/grub/grub.cfg
+if [ -n "$TFILE" ]; then
+    sed -i "1i insmod all_video\ninsmod gfxterm\ninsmod png\nterminal_output gfxterm\nset theme=$TFILE" /mnt/target/boot/grub/grub.cfg
+fi
 echo "[4/4] Cleaning up and finishing..."
 
 cp -f /mnt/target/usr/share/macromag-boot/vmlinuz* /mnt/target/boot/ 2>/dev/null || true
@@ -6311,6 +6320,10 @@ mkdir -p "$ROOTFS/usr/share/macromag-boot/grub"
 cp -f "$ROOTFS"/boot/vmlinuz* "$ROOTFS"/boot/initramfs* "$ROOTFS/usr/share/macromag-boot/" 2>/dev/null || true
 find iso_build -name "vmlinuz*" -o -name "initramfs*" | xargs -I{} cp -f {} "$ROOTFS/usr/share/macromag-boot/" 2>/dev/null || true
 cp -rf iso_build/boot/grub/* "$ROOTFS/usr/share/macromag-boot/grub/" 2>/dev/null || true
+
+
+mkdir -p "$ROOTFS/usr/share/macromag-boot"
+cp -rf "$ISO_DIR"/boot/* "$ROOTFS/usr/share/macromag-boot/" 2>/dev/null || true
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
