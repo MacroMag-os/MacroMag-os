@@ -5898,6 +5898,13 @@ EOFLRUN4
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 
 printf "#!/bin/sh\nexec ip -c a \"\$@\"\n" > "$ROOTFS/usr/local/bin/ipconfig" && chmod +x "$ROOTFS/usr/local/bin/ipconfig"
+
+# === NAPRAWA PING DLA ZWYKLYCH UZYTKOWNIKOW (BEZ ROOTA) ===
+chroot "$ROOTFS" apk add --no-cache iputils 2>/dev/null || true
+chmod u+s "$ROOTFS/bin/ping" "$ROOTFS/bin/busybox" 2>/dev/null || true
+mkdir -p "$ROOTFS/etc/sysctl.d"
+printf "net.ipv4.ping_group_range=0 2147483647\n" > "$ROOTFS/etc/sysctl.d/99-ping.conf"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
