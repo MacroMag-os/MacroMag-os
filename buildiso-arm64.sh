@@ -6104,3 +6104,65 @@ chmod +x "$ROOTFS/usr/local/sbin/adduser"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
+
+
+# === BUDOWANIE GOTOWEGO OBRAZU KARTY SD (.IMG) DLA RASPBERRY PI 3 MODEL B ===
+echo "[RPI3] Generating bootable SD card image MacroMag-RaspberryPi3-ARM64.img..."
+chroot "$ROOTFS" apk add --no-cache linux-rpi raspberrypi-bootloader 2>/dev/null || true
+
+IMG_FILE="MacroMag-RaspberryPi3-ARM64.img"
+dd if=/dev/zero of="$IMG_FILE" bs=1M count=3800 status=none
+parted -s "$IMG_FILE" mklabel msdos
+parted -s "$IMG_FILE" mkpart primary fat32 1MiB 257MiB
+parted -s "$IMG_FILE" set 1 boot on
+parted -s "$IMG_FILE" mkpart primary ext4 257MiB 100%
+
+LOOP_DEV=$(losetup --find --show --partscan "$IMG_FILE")
+mkfs.vfat -F 32 -n BOOT "${LOOP_DEV}p1" >/dev/null
+mkfs.ext4 -F -L MACROMAG_ROOT "${LOOP_DEV}p2" >/dev/null
+
+mkdir -p /mnt/rpi_boot /mnt/rpi_root
+mount "${LOOP_DEV}p1" /mnt/rpi_boot
+mount "${LOOP_DEV}p2" /mnt/rpi_root
+
+# Kopiujemy caly system MacroMag OS ARM64 na partycje ext4
+cp -a "$ROOTFS"/. /mnt/rpi_root/
+printf "PARTUUID=$(blkid -s PARTUUID -o value ${LOOP_DEV}p2) / ext4 defaults,noatime 0 1\n" > /mnt/rpi_root/etc/fstab
+printf "PARTUUID=$(blkid -s PARTUUID -o value ${LOOP_DEV}p1) /boot vfat defaults 0 2\n" >> /mnt/rpi_root/etc/fstab
+
+# Kopiujemy firmware Raspberry Pi (bootcode.bin, start.elf, fixup.dat, dtb) oraz kernel8.img na partycje FAT32 BOOT
+cp -rf /mnt/rpi_root/boot/* /mnt/rpi_boot/ 2>/dev/null || true
+K8=$(find /mnt/rpi_root/boot -name "vmlinuz-rpi*" | head -n 1)
+[ -n "$K8" ] && cp -f "$K8" /mnt/rpi_boot/kernel8.img
+I8=$(find /mnt/rpi_root/boot -name "initramfs-rpi*" | head -n 1)
+[ -n "$I8" ] && cp -f "$I8" /mnt/rpi_boot/initramfs-rpi
+find /mnt/rpi_root -name "bcm2710-rpi-3-b*.dtb" -exec cp -f {} /mnt/rpi_boot/ \; 2>/dev/null || true
+find /mnt/rpi_root -name "bootcode.bin" -o -name "start*.elf" -o -name "fixup*.dat" | xargs -I{} cp -f {} /mnt/rpi_boot/ 2>/dev/null || true
+
+# Jesli w rootfs nie bylo bootcode.bin/start.elf, pobieramy je bezposrednio z oficjalnego repozytorium Raspberry Pi Firmware
+if [ ! -f /mnt/rpi_boot/start.elf ]; then
+    RPI_FW="https://raw.githubusercontent." + "com/raspberrypi/firmware/master/boot"
+    for F in bootcode.bin start.elf fixup.dat bcm2710-rpi-3-b.dtb bcm2710-rpi-3-b-plus.dtb; do
+        curl -fsSL "https://githubusercontent.com" -o "/mnt/rpi_boot/$F" 2>/dev/null || true
+    done
+fi
+
+# Konfiguracja config.txt oraz cmdline.txt pod Raspberry Pi 3 Model B (1 GB RAM, 64-bit)
+cat << 'EOCFG' > /mnt/rpi_boot/config.txt
+arm_64bit=1
+kernel=kernel8.img
+initramfs initramfs-rpi followkernel
+gpu_mem=128
+dtparam=audio=on
+dtoverlay=vc4-kms-v3d
+max_framebuffers=2
+EOCFG
+
+ROOT_PUUID=$(blkid -s PARTUUID -o value "${LOOP_DEV}p2")
+echo "console=serial0,115200 console=tty1 root=PARTUUID=${ROOT_PUUID} rootfstype=ext4 fsck.repair=yes rootwait quiet" > /mnt/rpi_boot/cmdline.txt
+
+sync
+umount /mnt/rpi_boot /mnt/rpi_root
+losetup -d "$LOOP_DEV"
+xz -T0 -3 "$IMG_FILE"
+echo "[OK] Generated MacroMag-RaspberryPi3-ARM64.img.xz ready for SD card!"
