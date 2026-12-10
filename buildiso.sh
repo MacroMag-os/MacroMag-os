@@ -5758,7 +5758,7 @@ chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 
 rm -f "$ROOTFS/etc/xdg/autostart/org.gnome.Software.desktop" "$ROOTFS/etc/xdg/autostart/gnome-software-service.desktop"
 
 # Instalacja oficjalnego Distrobox (uruchamia kontenery Arch Linux / Ubuntu na Twoim Dockerze!)
-curl -s https://githubusercontent.com | sudo sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
+curl -s https://githubusercontent.com/89luca89/distrobox/main/install | sudo sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
 
 # Uniwersalny launcher Flathub (uruchamia aplikacje lub instaluje ja przy pierwszym kliknieciu)
 cat << 'EOFLRUN' > "$ROOTFS/usr/local/bin/mm-flatrun"
