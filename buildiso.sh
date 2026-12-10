@@ -6057,6 +6057,20 @@ ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Sing"
 ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/beep"
 ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Invoke-Beep"
 
+
+# === AUTOMATYCZNY START PULSEAUDIO + STEROWNIKI AUDIO DLA IKONY GLOSNOSCI I KOMENDY SING ===
+chroot "$ROOTFS" apk add --no-cache pulseaudio pulseaudio-alsa pulseaudio-utils alsa-utils pavucontrol xfce4-pulseaudio-plugin 2>/dev/null || true
+mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/modules-load.d"
+printf "snd-hda-intel\nsnd-intel8x0\nsnd-ens1371\nsnd-bcm2835\n" > "$ROOTFS/etc/modules-load.d/audio.conf"
+
+cat << 'EOPULSE' > "$ROOTFS/etc/xdg/autostart/pulseaudio-macromag.desktop"
+[Desktop Entry]
+Type=Application
+Name=PulseAudio Sound System
+Exec=pulseaudio --start --exit-idle-time=-1
+OnlyShowIn=XFCE;
+EOPULSE
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
