@@ -5749,6 +5749,61 @@ Icon=drive-harddisk
 Categories=System;
 EOINSTDESK
 
+
+# === PELNY EKOSYSTEM APLIKACJI: APP STORE (FLATPAK), SPOTIFY, DISCORD, STEAM + DISTROBOX (ARCH) ===
+chroot "$ROOTFS" apk add --no-cache flatpak gnome-software gnome-software-plugin-flatpak curl bash 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+
+# Wylaczenie autostartu sklepu w tle (0 MB RAM-u w spoczynku!)
+rm -f "$ROOTFS/etc/xdg/autostart/org.gnome.Software.desktop" "$ROOTFS/etc/xdg/autostart/gnome-software-service.desktop"
+
+# Instalacja oficjalnego Distrobox (uruchamia kontenery Arch Linux / Ubuntu na Twoim Dockerze!)
+curl -s https://githubusercontent.com | sudo sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
+
+# Uniwersalny launcher Flathub (uruchamia aplikacje lub instaluje ja przy pierwszym kliknieciu)
+cat << 'EOFLRUN' > "$ROOTFS/usr/local/bin/mm-flatrun"
+#!/bin/sh
+APP_ID="$1"
+APP_NAME="$2"
+if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
+    xfce4-terminal --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME from Flathub ===; flatpak install -y flathub $APP_ID && flatpak run $APP_ID'"
+else
+    exec flatpak run "$APP_ID"
+fi
+EOFLRUN
+chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
+
+# Skroty w menu dla App Store, Spotify oraz Discorda
+cat << 'EOSTORE' > "$ROOTFS/usr/share/applications/macromag-store.desktop"
+[Desktop Entry]
+Type=Application
+Name=App Store (Flathub)
+Comment=Browse and install thousands of Linux apps (Spotify, Discord, Steam, VS Code)
+Exec=gnome-software
+Icon=system-software-install
+Categories=System;
+EOSTORE
+
+cat << 'EOSPOT' > "$ROOTFS/usr/share/applications/macromag-spotify.desktop"
+[Desktop Entry]
+Type=Application
+Name=Spotify
+Comment=Music streaming client (Flathub)
+Exec=/usr/local/bin/mm-flatrun com.spotify.Client Spotify
+Icon=multimedia-audio-player
+Categories=AudioVideo;Audio;
+EOSPOT
+
+cat << 'EODISC' > "$ROOTFS/usr/share/applications/macromag-discord.desktop"
+[Desktop Entry]
+Type=Application
+Name=Discord
+Comment=Voice, video and text chat (Flathub)
+Exec=/usr/local/bin/mm-flatrun com.discordapp.Discord Discord
+Icon=internet-chat
+Categories=Network;InstantMessaging;
+EODISC
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
