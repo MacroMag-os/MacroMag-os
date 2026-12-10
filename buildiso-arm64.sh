@@ -6090,6 +6090,7 @@ done
 
 # === WRAPPER ADDUSER: ZERO "LINUX USER" ORAZ TYLKO JEDNO KONTO UZYTKOWNIKA ===
 sed -i 's/:Linux User:/::/g' "$ROOTFS/etc/passwd" 2>/dev/null || true
+mkdir -p "$ROOTFS/usr/local/sbin"
 cat << 'EOADD' > "$ROOTFS/usr/local/sbin/adduser"
 #!/bin/sh
 if [ "$(id -u)" -ne 0 ] && awk -F: '$3>=1000 && $1!="nobody" {found=1} END{exit !found}' /etc/passwd; then
