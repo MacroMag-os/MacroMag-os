@@ -5905,6 +5905,35 @@ chmod u+s "$ROOTFS/bin/ping" "$ROOTFS/bin/busybox" 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/sysctl.d"
 printf "net.ipv4.ping_group_range=0 2147483647\n" > "$ROOTFS/etc/sysctl.d/99-ping.conf"
 
+
+# === KOMENDA BEEP / INVOKE-BEEP W VOS (JAK [CONSOLE]::BEEP W POWERSHELLU) ===
+cat << 'EOBEEP' > "$ROOTFS/usr/local/bin/Invoke-Beep"
+#!/usr/bin/env python3
+import sys
+
+def play_beep(freq=440, ms=300):
+    import math, struct, subprocess
+    rate = 22050
+    n = int(rate * (int(ms) / 1000.0))
+    data = b"".join(struct.pack("<h", int(12000 * math.sin(2 * math.pi * float(freq) * i / rate))) for i in range(n))
+    p = subprocess.Popen(["aplay", "-q", "-r", str(rate), "-f", "S16_LE", "-t", "raw"], stdin=subprocess.PIPE)
+    p.communicate(data)
+
+def play_song():
+    notes = [(659,150),(659,150),(0,150),(659,150),(0,150),(523,150),(659,300),(784,300),(0,300),(392,300)]
+    for f, d in notes:
+        play_beep(f, d) if f > 0 else __import__("time").sleep(d/1000.0)
+
+if len(sys.argv) > 1 and sys.argv[1] == "mario":
+    play_song()
+else:
+    f = float(sys.argv[1]) if len(sys.argv) > 1 else 440
+    d = int(sys.argv[2]) if len(sys.argv) > 2 else 300
+    play_beep(f, d)
+EOBEEP
+chmod +x "$ROOTFS/usr/local/bin/Invoke-Beep"
+ln -sf /usr/local/bin/Invoke-Beep "$ROOTFS/usr/local/bin/beep"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
