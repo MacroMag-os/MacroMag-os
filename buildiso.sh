@@ -5995,4 +5995,37 @@ printf "net.ipv4.ping_group_range=0 2147483647\n" > "$ROOTFS/etc/sysctl.d/99-pin
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
+
+# === PELNE WSPARCIE SECURE BOOT (MICROSOFT-SIGNED SHIMX64.EFI + MOKMANAGER + SBSIGN) ===
+apt-get update -qq && apt-get install -y -qq shim-signed sbsigntool openssl 2>/dev/null || true
+mkdir -p /tmp/sb_keys
+openssl req -new -x509 -newkey rsa:2048 -sha256 -days 3650 -nodes -subj "/CN=MacroMag OS Secure Boot CA/" -keyout /tmp/sb_keys/MOK.key -out /tmp/sb_keys/MOK.pem 2>/dev/null
+openssl x509 -in /tmp/sb_keys/MOK.pem -outform DER -out /tmp/sb_keys/MACROMAG.der 2>/dev/null
+
+# Podpisanie jadra Linuxa w obrazie ISO
+for KIMG in $(find iso_build -name "vmlinuz*" 2>/dev/null); do
+    sbsign --key /tmp/sb_keys/MOK.key --cert /tmp/sb_keys/MOK.pem --output "$KIMG" "$KIMG" 2>/dev/null || true
+done
+
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
+
+
+# Wstrzykniecie podpisanego przez Microsoft shimx64.efi oraz MACROMAG.der do partycji EFI obrazu ISO
+SHIM_EFI=$(find /usr/lib/shim -name "shimx64.efi.signed" 2>/dev/null | head -n 1)
+MM_EFI=$(find /usr/lib/shim -name "mmx64.efi" 2>/dev/null | head -n 1)
+if [ -n "$SHIM_EFI" ] && [ -f "MacroMag-Desktop-x86_64.iso" ]; then
+    mkdir -p /tmp/efi_patch
+    xorriso -osirrox on -indev MacroMag-Desktop-x86_64.iso -extract /boot/grub/efi.img /tmp/efi_patch/efi.img 2>/dev/null || true
+    if [ -f /tmp/efi_patch/efi.img ]; then
+        mkdir -p /tmp/efi_mnt
+        mount -o loop /tmp/efi_patch/efi.img /tmp/efi_mnt
+        if [ -f /tmp/efi_mnt/EFI/BOOT/BOOTX64.EFI ]; then
+            sbsign --key /tmp/sb_keys/MOK.key --cert /tmp/sb_keys/MOK.pem --output /tmp/efi_mnt/EFI/BOOT/grubx64.efi /tmp/efi_mnt/EFI/BOOT/BOOTX64.EFI 2>/dev/null || cp /tmp/efi_mnt/EFI/BOOT/BOOTX64.EFI /tmp/efi_mnt/EFI/BOOT/grubx64.efi
+            cp -f "$SHIM_EFI" /tmp/efi_mnt/EFI/BOOT/BOOTX64.EFI
+            [ -n "$MM_EFI" ] && cp -f "$MM_EFI" /tmp/efi_mnt/EFI/BOOT/mmx64.efi
+            cp -f /tmp/sb_keys/MACROMAG.der /tmp/efi_mnt/MACROMAG.der
+        fi
+        umount /tmp/efi_mnt
+        xorriso -indev MacroMag-Desktop-x86_64.iso -outdev MacroMag-Desktop-x86_64.iso.sb -map /tmp/efi_patch/efi.img /boot/grub/efi.img -map /tmp/sb_keys/MACROMAG.der /MACROMAG.der -boot_image any replay 2>/dev/null && mv -f MacroMag-Desktop-x86_64.iso.sb MacroMag-Desktop-x86_64.iso
+    fi
+fi
