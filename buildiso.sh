@@ -5931,6 +5931,15 @@ echo "Adrian Morawski"
 EOCREATOR
 chmod +x "$ROOTFS/usr/local/bin/creator"
 
+
+# === OPTYMALIZACJA POD MODY 8K / CSP (VM.MAX_MAP_COUNT) + DOSTEP USB (--DEVICE=ALL) DLA STEAM ===
+mkdir -p "$ROOTFS/etc/sysctl.d"
+printf "vm.max_map_count=2147483642\n" > "$ROOTFS/etc/sysctl.d/99-gaming.conf"
+
+chroot "$ROOTFS" apk add --no-cache mesa-vulkan-nouveau xf86-video-nouveau 2>/dev/null || true
+
+sed -i 's|flatpak install --user -y flathub $APP_ID|flatpak install --user -y flathub $APP_ID \&\& flatpak override --user --device=all "$APP_ID"|' "$ROOTFS/usr/local/bin/mm-flatrun"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
