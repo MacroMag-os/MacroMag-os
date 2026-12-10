@@ -5804,6 +5804,70 @@ Icon=internet-chat
 Categories=Network;InstantMessaging;
 EODISC
 
+
+# === PELNE WSPARCIE SIMRACING: LOGITECH G923 / G29 / THRUSTMASTER + OVERSTEER + CONTENT MANAGER ===
+chroot "$ROOTFS" apk add --no-cache linux-headers eudev joystick sdl2 2>/dev/null || true
+
+# 1. Reguly udev (pelny dostep do Force Feedback, pedalow i H-shiftera bez roota)
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOWHEELS' > "$ROOTFS/etc/udev/rules.d/99-simracing-wheels.rules"
+# Logitech G923 (PS/PC & Xbox/PC), G29, G920, Driving Force
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", ENV{ID_INPUT_JOYSTICK}="1"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c267", MODE="0666", ENV{ID_INPUT_JOYSTICK}="1"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c24f", MODE="0666", ENV{ID_INPUT_JOYSTICK}="1"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c294", MODE="0666", ENV{ID_INPUT_JOYSTICK}="1"
+KERNEL=="hidraw*", ATTRS{idVendor}=="046d", MODE="0666"
+KERNEL=="event*", ATTRS{idVendor}=="046d", MODE="0666"
+
+# Thrustmaster Racing Wheels & Shifters (T150, T300RS, TX, TMX, T248, TH8A)
+SUBSYSTEM=="input", ATTRS{idVendor}=="044f", MODE="0666", ENV{ID_INPUT_JOYSTICK}="1"
+KERNEL=="hidraw*", ATTRS{idVendor}=="044f", MODE="0666"
+KERNEL=="event*", ATTRS{idVendor}=="044f", MODE="0666"
+EOWHEELS
+
+# Ladowanie modulow jadra dla Force Feedback przy starcie
+mkdir -p "$ROOTFS/etc/modules-load.d"
+printf "hid-logitech-hidpp\nhid-logitech\nuinput\njoydev\n" > "$ROOTFS/etc/modules-load.d/simracing.conf"
+
+# 2. Aplikacja Oversteer (ustawienia kata 900 stopni i Force Feedback dla G923/G29/Thrustmaster)
+cat << 'EOOVER' > "$ROOTFS/usr/share/applications/macromag-oversteer.desktop"
+[Desktop Entry]
+Type=Application
+Name=Steering Wheel Manager (Oversteer)
+Comment=Configure Logitech G923, G29 and Thrustmaster Force Feedback & 900 degree rotation
+Exec=/usr/local/bin/mm-flatrun io.github.berarma.Oversteer Oversteer
+Icon=input-gaming
+Categories=Game;Settings;
+EOOVER
+
+# 3. Skrypt mm-ac-setup (przygotowuje Assetto Corsa Proton pod Content Manager, CSP i mody)
+cat << 'EOAC' > "$ROOTFS/usr/local/bin/mm-ac-setup"
+#!/bin/sh
+clear
+echo "=== MacroMag Assetto Corsa + Content Manager + Mods Setup ==="
+echo "1. Installing Protontricks & Oversteer via Flathub..."
+flatpak install -y flathub com.github.Matoking.protontricks io.github.berarma.Oversteer
+echo ""
+echo "2. Installing .NET 4.8, corefonts & d3dcompiler_47 for Assetto Corsa (AppID 244210)..."
+echo "   (Make sure you launched Assetto Corsa once via Steam before running this!)"
+flatpak run com.github.Matoking.protontricks 244210 -q dotnet48 corefonts d3dcompiler_47
+echo ""
+echo "[OK] Ready! Now place Content Manager.exe into your Assetto Corsa folder and launch it via Steam/Proton!"
+printf "Press Enter to close..."
+read _
+EOAC
+chmod +x "$ROOTFS/usr/local/bin/mm-ac-setup"
+
+cat << 'EOACDESK' > "$ROOTFS/usr/share/applications/macromag-ac-setup.desktop"
+[Desktop Entry]
+Type=Application
+Name=Assetto Corsa Content Manager Setup
+Comment=Install .NET 4.8 & Proton dependencies for Assetto Corsa mods and Content Manager
+Exec=xfce4-terminal --title="Assetto Corsa Mod Setup" -e /usr/local/bin/mm-ac-setup
+Icon=applications-games
+Categories=Game;
+EOACDESK
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
