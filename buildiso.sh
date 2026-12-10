@@ -6071,6 +6071,26 @@ Exec=pulseaudio --start --exit-idle-time=-1
 OnlyShowIn=XFCE;
 EOPULSE
 
+
+# === NAPRAWA LOCK SCREEN, NAZWY KONTA NA PASKU ORAZ BLOKADA TWORZENIA WIELU KONT ===
+chroot "$ROOTFS" apk add --no-cache light-locker xfce4-screensaver 2>/dev/null || true
+
+# Wymuszenie dzialania Lock Screen przez dm-tool lock / light-locker-command
+cat << 'EOLOCK' > "$ROOTFS/usr/local/bin/xflock4"
+#!/bin/sh
+if command -v dm-tool >/dev/null 2>&1; then
+    exec dm-tool lock
+elif command -v light-locker-command >/dev/null 2>&1; then
+    exec light-locker-command -l
+fi
+EOLOCK
+chmod +x "$ROOTFS/usr/local/bin/xflock4"
+
+# Zabezpieczenie skryptow logowania: jesli istnieje juz konto uzytkownika (UID >= 1000), nie twórz nowych kont przy Switch User
+for F in $(grep -rlE "adduser|useradd" "$ROOTFS/usr/local/bin" "$ROOTFS/etc/lightdm" "$ROOTFS/usr/share" 2>/dev/null | grep -v "vos-cmdlets" | grep -v "macromag-install-disk"); do
+    sed -i '/adduser/i if awk -F: '''$3>=1000 && $1!="nobody" {found=1} END{exit !found}''' /etc/passwd; then echo "Account already exists. Switch to existing user."; exit 1; fi' "$F" 2>/dev/null || true
+done
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
