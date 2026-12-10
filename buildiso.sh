@@ -5923,6 +5923,14 @@ fi
 EOFLRUN3
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 
+
+# === EASTER EGG: KOMENDA 'creator' W TERMINALU I POWLOCE VOS ===
+cat << 'EOCREATOR' > "$ROOTFS/usr/local/bin/creator"
+#!/bin/sh
+echo "Adrian Morawski"
+EOCREATOR
+chmod +x "$ROOTFS/usr/local/bin/creator"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
