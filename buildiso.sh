@@ -2778,14 +2778,10 @@ background_image /boot/grub/splash.png
 set default=0
 set timeout=5
 menuentry "Install MacroMag OS 3.0 to Hard Drive (Recommended)" {
-    linux /boot/vmlinuz-lts boot=live union=overlay quiet mm_install=1
-    initrd /boot/initramfs-lts
+linux /boot/vmlinuz quiet splash vt.global_cursor_default=0 splash vt.global_cursor_default=0 splash loglevel=0 vt.global_cursor_default=0 video=1024x768-24  video=1024x768-24  fbcon=nodefer  rootflags=size=3500M rw mm_install=1
+initrd /boot/initramfs.img
 }
 menuentry "Try MacroMag OS 3.0 Live (USB Mode)" {
-    linux /boot/vmlinuz-lts boot=live union=overlay quiet
-    initrd /boot/initramfs-lts
-}
-menuentry "MacroMag OS Desktop (x86_64)" {
 linux /boot/vmlinuz quiet splash vt.global_cursor_default=0 splash vt.global_cursor_default=0 splash loglevel=0 vt.global_cursor_default=0 video=1024x768-24  video=1024x768-24  fbcon=nodefer  rootflags=size=3500M rw
 initrd /boot/initramfs.img
 }
@@ -5732,14 +5728,6 @@ grub-install --target=i386-pc --boot-directory=/mnt/target/boot "$DEV" 2>/dev/nu
 cat << EOGRUB > /mnt/target/boot/grub/grub.cfg
 set timeout=3
 set default=0
-menuentry "Install MacroMag OS 3.0 to Hard Drive (Recommended)" {
-    linux /boot/vmlinuz-lts boot=live union=overlay quiet mm_install=1
-    initrd /boot/initramfs-lts
-}
-menuentry "Try MacroMag OS 3.0 Live (USB Mode)" {
-    linux /boot/vmlinuz-lts boot=live union=overlay quiet
-    initrd /boot/initramfs-lts
-}
 menuentry "MacroMag OS 3.0 Desktop" {
     linux /boot/vmlinuz-lts root=UUID=$UUID rw quiet
     initrd /boot/initramfs-lts
