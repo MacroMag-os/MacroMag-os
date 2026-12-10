@@ -5655,6 +5655,7 @@ Categories=System;Emulator;
 EOVMD
 
 
+rm -f "$ROOTFS/usr/bin/fmtutil-sys" "$ROOTFS/usr/bin/fmtutil"
 # === PELNE WSPARCIE ROZRUCHOWE DLA RASPBERRY PI (RPI 3 / 4 / 5) ORAZ UEFI ARM64 ===
 chroot "$ROOTFS" apk add --no-cache linux-rpi raspberrypi-bootloader u-boot-raspberrypi 2>/dev/null || true
 mkdir -p "$ISO_DIR/overlays"
@@ -5676,6 +5677,117 @@ EORPICFG
 cat << 'EORPICMD' > "$ISO_DIR/cmdline.txt"
 modules=loop,squashfs,sd-mod,usb-storage quiet rootfstype=ramfs console=serial0,115200 console=tty1
 EORPICMD
+
+
+# === 1. OPTYMALIZACJA DLA RASPBERRY PI 3 (1 GB RAM): ZRAM W PAMIECI (ZERO ZUZYCIA KARTY SD) ===
+chroot "$ROOTFS" apk add --no-cache zram-init mesa-dri-gallium mesa-vulkan-broadcom flatpak gnome-software gnome-software-plugin-flatpak curl bash parted e2fsprogs rsync 2>/dev/null || true
+chroot "$ROOTFS" rc-update add zram-init default 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+rm -f "$ROOTFS/etc/xdg/autostart/org.gnome.Software.desktop" "$ROOTFS/etc/xdg/autostart/gnome-software-service.desktop"
+
+# === 2. DISTROBOX (KONTENERY ARCH LINUX / DEBIAN ARM64 NA TWOIM DOCKERZE) ===
+curl -s https://githubusercontent.com | sudo sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
+
+# === 3. APP STORE (FLATHUB), SPOTIFY ORAZ DISCORD (MM-FLATRUN) ===
+cat << 'EOFLRUN' > "$ROOTFS/usr/local/bin/mm-flatrun"
+#!/bin/sh
+APP_ID="$1"
+APP_NAME="$2"
+if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
+    xfce4-terminal --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME (ARM64) from Flathub ===; flatpak install -y flathub $APP_ID && flatpak run $APP_ID'"
+else
+    exec flatpak run "$APP_ID"
+fi
+EOFLRUN
+chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
+
+cat << 'EOSTORE' > "$ROOTFS/usr/share/applications/macromag-store.desktop"
+[Desktop Entry]
+Type=Application
+Name=App Store (Flathub)
+Comment=Browse and install ARM64 Linux apps (Discord, Spotify, Telegram, VS Code)
+Exec=gnome-software
+Icon=system-software-install
+Categories=System;
+EOSTORE
+
+cat << 'EOSPOT' > "$ROOTFS/usr/share/applications/macromag-spotify.desktop"
+[Desktop Entry]
+Type=Application
+Name=Spotify
+Comment=Music streaming client (Flathub)
+Exec=/usr/local/bin/mm-flatrun com.spotify.Client Spotify
+Icon=multimedia-audio-player
+Categories=AudioVideo;Audio;
+EOSPOT
+
+cat << 'EODISC' > "$ROOTFS/usr/share/applications/macromag-discord.desktop"
+[Desktop Entry]
+Type=Application
+Name=Discord
+Comment=Voice, video and text chat (Flathub)
+Exec=/usr/local/bin/mm-flatrun com.discordapp.Discord Discord
+Icon=internet-chat
+Categories=Network;InstantMessaging;
+EODISC
+
+# === 4. BLYSKAWICZNY INSTALATOR SYSTEMU NA KARTE SD / DYSK USB (45 SEKUND) ===
+cat << 'EOINST' > "$ROOTFS/usr/local/bin/macromag-install-disk"
+#!/bin/sh
+clear
+echo "=== MacroMag OS 3.0 Permanent Storage Installer (ARM64 / Raspberry Pi) ==="
+lsblk -d -o NAME,SIZE,MODEL | grep -v "loop\|sr0"
+echo ""
+printf "Enter target drive (e.g. mmcblk0 or sda): "
+read DISK
+[ -z "$DISK" ] && exit 1
+DEV="/dev/$DISK"
+[ ! -b "$DEV" ] && echo "Drive $DEV not found!" && sleep 3 && exit 1
+
+printf "WARNING: All data on %s will be erased! Type YES to continue: " "$DEV"
+read CONF
+[ "$CONF" != "YES" ] && exit 0
+
+echo "[1/4] Partitioning and formatting $DEV (ext4)..."
+parted -s "$DEV" mklabel msdos mkpart primary ext4 1MiB 100% set 1 boot on
+PART="${DEV}1"
+[ ! -b "$PART" ] && PART="${DEV}p1"
+mkfs.ext4 -F -L MACROMAG "$PART" >/dev/null 2>&1
+
+echo "[2/4] Extracting MacroMag OS onto $PART..."
+mkdir -p /mnt/target
+mount "$PART" /mnt/target
+SQFS=$(find /media /mnt /run -name "filesystem.squashfs" 2>/dev/null | head -n 1)
+if [ -n "$SQFS" ]; then
+    unsquashfs -f -d /mnt/target "$SQFS"
+else
+    rsync -aAX --exclude={"/dev/*","/proc/*","/sys/*","/tmp/*","/run/*","/mnt/*","/media/*","/lost+found"} / /mnt/target/
+fi
+
+echo "[3/4] Writing fstab and Raspberry Pi boot files..."
+UUID=$(blkid -s UUID -o value "$PART")
+printf "UUID=%s / ext4 defaults,noatime 0 1\n" "$UUID" > /mnt/target/etc/fstab
+mkdir -p /mnt/target/boot
+cp -rf /media/cdrom/* /mnt/target/boot/ 2>/dev/null || true
+
+echo "[4/4] Cleaning up and finishing..."
+umount /mnt/target
+echo ""
+echo "[OK] MacroMag OS ARM64 is permanently installed on $DEV! Reboot now."
+printf "Press Enter to close..."
+read _
+EOINST
+chmod +x "$ROOTFS/usr/local/bin/macromag-install-disk"
+
+cat << 'EOINSTDESK' > "$ROOTFS/usr/share/applications/macromag-disk-install.desktop"
+[Desktop Entry]
+Type=Application
+Name=Install MacroMag OS to Disk
+Comment=Permanently install MacroMag OS onto SD card or USB drive
+Exec=xfce4-terminal --title="MacroMag OS ARM64 Installer" -e "sudo /usr/local/bin/macromag-install-disk"
+Icon=drive-harddisk
+Categories=System;
+EOINSTDESK
 
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
