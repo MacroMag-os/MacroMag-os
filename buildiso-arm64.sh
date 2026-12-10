@@ -5802,6 +5802,28 @@ MimeType=application/vnd.flatpak;application/vnd.flatpak.ref;application/vnd.fla
 EOFLMIME
 chroot "$ROOTFS" update-desktop-database /usr/share/applications 2>/dev/null || true
 
+
+# === NAPRAWA SKLEPU APP STORE (USUNIECIE APK-POLKIT2) + PEWNA REJESTRACJA FLATHUB ===
+chroot "$ROOTFS" apk del gnome-software-plugin-apk 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache ca-certificates fuse3 xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
+chroot "$ROOTFS" update-ca-certificates 2>/dev/null || true
+curl -fsSL https://dl.flathub.org/repo/flathub.flatpakrepo -o "$ROOTFS/tmp/flathub.flatpakrepo" 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo 2>/dev/null || true
+rm -f "$ROOTFS/tmp/flathub.flatpakrepo"
+
+cat << 'EOFLRUN2' > "$ROOTFS/usr/local/bin/mm-flatrun"
+#!/bin/sh
+APP_ID="$1"
+APP_NAME="$2"
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
+    xfce4-terminal --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME from Flathub ===; flatpak install --user -y flathub $APP_ID && flatpak run $APP_ID'"
+else
+    exec flatpak run "$APP_ID"
+fi
+EOFLRUN2
+chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
