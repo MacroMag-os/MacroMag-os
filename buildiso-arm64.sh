@@ -6092,7 +6092,7 @@ done
 sed -i 's/:Linux User:/::/g' "$ROOTFS/etc/passwd" 2>/dev/null || true
 cat << 'EOADD' > "$ROOTFS/usr/local/sbin/adduser"
 #!/bin/sh
-if awk -F: '$3>=1000 && $1!="nobody" {found=1} END{exit !found}' /etc/passwd; then
+if [ "$(id -u)" -ne 0 ] && awk -F: '$3>=1000 && $1!="nobody" {found=1} END{exit !found}' /etc/passwd; then
     echo "User already exists. Cannot create another account from login screen." >&2
     exit 1
 fi
