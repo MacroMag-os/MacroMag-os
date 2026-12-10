@@ -6060,14 +6060,15 @@ cat << 'EOSTORE2' > "$ROOTFS/usr/local/bin/macromag-store"
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$(dbus-daemon --session --fork --print-address 2>/dev/null)}"
 if ! flatpak remotes --system --columns=name 2>/dev/null | grep -q "^flathub$"; then
     curl -fsSL "https://dl.flathub.org/repo/flathub.flatpakrepo" -o /tmp/flathub.flatpakrepo
-    sudo flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo
-    sudo flatpak update --system --appstream -y
+    sudo -n flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo
+    sudo -n flatpak update --system --appstream -y
 fi
 rm -rf ~/.cache/gnome-software/* 2>/dev/null || true
 exec gnome-software "$@"
 EOSTORE2
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 
+mkdir -p "$ROOTFS/etc/sudoers.d" && printf "%%wheel ALL=(ALL) NOPASSWD: /usr/bin/flatpak remote-add *, /usr/bin/flatpak update *\n" > "$ROOTFS/etc/sudoers.d/macromag-flatpak" && chmod 440 "$ROOTFS/etc/sudoers.d/macromag-flatpak"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
