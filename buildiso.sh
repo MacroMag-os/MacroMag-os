@@ -169,7 +169,39 @@ sudo mkdir -p /mnt/target/dev /mnt/target/proc /mnt/target/sys /mnt/target/run /
 sudo cp -a /boot/* /mnt/target/boot/ 2>/dev/null || true
 echo "85"; echo "# Installing GRUB bootloader..."
 if [ -d /sys/firmware/efi ]; then
-sudo grub-install --target=x86_64-efi --efi-directory=/mnt/target/boot/efi --boot-directory=/mnt/target/boot --removable
+sudo # Kopiujemy graficzny motyw GRUB (logo, czcionki, tlo) z nośnika ISO na dysk docelowy
+for GDIR in /run/live/medium/boot/grub /media/cdrom/boot/grub /cdrom/boot/grub /boot/grub; do
+    if [ -d "$GDIR" ]; then
+        cp -rf "$GDIR"/themes "$GDIR"/fonts "$GDIR"/*.png "$GDIR"/*.tga "$GDIR"/*.pf2 /mnt/target/boot/grub/ 2>/dev/null || true
+    fi
+done
+
+KFILE=$(basename $(ls /mnt/target/boot/vmlinuz* 2>/dev/null | head -n 1))
+IFILE=$(basename $(ls /mnt/target/boot/initramfs* 2>/dev/null | head -n 1))
+[ -z "$KFILE" ] && KFILE="vmlinuz-lts"
+[ -z "$IFILE" ] && IFILE="initramfs-lts"
+
+THEME_LINE=""
+TFILE=$(find /mnt/target/boot/grub -name "theme.txt" 2>/dev/null | head -n 1 | sed 's|^/mnt/target||')
+[ -n "$TFILE" ] && THEME_LINE="set theme=$TFILE"
+
+cat << EOGRUBDISK > /mnt/target/boot/grub/grub.cfg
+set timeout=5
+set default=0
+insmod all_video
+insmod gfxterm
+insmod png
+terminal_output gfxterm
+$THEME_LINE
+
+menuentry "MacroMag OS 3.0 Desktop" {
+    linux /boot/$KFILE root=/dev/sda1 rw quiet
+    initrd /boot/$IFILE
+}
+EOGRUBDISK
+sed -i "s|/dev/sda1|/dev/${TARGET_PART:-sda1}|g" /mnt/target/boot/grub/grub.cfg 2>/dev/null || true
+
+grub-install --target=x86_64-efi --efi-directory=/mnt/target/boot/efi --boot-directory=/mnt/target/boot --removable
 else
 sudo grub-install --target=i386-pc --boot-directory=/mnt/target/boot "$DISK"
 fi
