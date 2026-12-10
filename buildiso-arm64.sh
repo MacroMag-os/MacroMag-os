@@ -6111,7 +6111,7 @@ echo "[RPI3] Generating bootable SD card image MacroMag-RaspberryPi3-ARM64.img..
 chroot "$ROOTFS" apk add --no-cache linux-rpi raspberrypi-bootloader 2>/dev/null || true
 
 IMG_FILE="MacroMag-RaspberryPi3-ARM64.img"
-dd if=/dev/zero of="$IMG_FILE" bs=1M count=3800 status=none
+dd if=/dev/zero of="$IMG_FILE" bs=1M count=5500 status=none
 parted -s "$IMG_FILE" mklabel msdos
 parted -s "$IMG_FILE" mkpart primary fat32 1MiB 257MiB
 parted -s "$IMG_FILE" set 1 boot on
