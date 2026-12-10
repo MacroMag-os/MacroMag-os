@@ -5654,6 +5654,101 @@ Icon=/usr/share/pixmaps/macromag-vm-server.svg
 Categories=System;Emulator;
 EOVMD
 
+
+# === 1. STEAM + PROTON (FLATPAK GLIBC SANDBOX + STEROWNIKI VULKAN) ===
+chroot "$ROOTFS" apk add --no-cache mesa-vulkan-intel mesa-vulkan-ati mesa-dri-gallium flatpak 2>/dev/null || true
+chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 2>/dev/null || true
+
+printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#171a21"/><circle cx="42" cy="24" r="9" fill="none" stroke="#66c0f4" stroke-width="4"/><circle cx="42" cy="24" r="4" fill="#66c0f4"/><circle cx="24" cy="40" r="7" fill="none" stroke="#c7d5e0" stroke-width="4"/><line x1="29" y1="35" x2="36" y2="29" stroke="#c7d5e0" stroke-width="5"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-steam.svg"
+
+cat << 'EOSTEAMSH' > "$ROOTFS/usr/local/bin/macromag-steam"
+#!/bin/sh
+if ! flatpak info com.valvesoftware.Steam >/dev/null 2>&1; then
+    xfce4-terminal --title="Steam & Proton Setup" -e 'sh -c "echo === Installing Steam + Proton Runtime via Flathub ===; flatpak install -y flathub com.valvesoftware.Steam; echo Done! Launching Steam...; flatpak run com.valvesoftware.Steam"'
+else
+    exec flatpak run com.valvesoftware.Steam "$@"
+fi
+EOSTEAMSH
+chmod +x "$ROOTFS/usr/local/bin/macromag-steam"
+
+cat << 'EOSTEAMDESK' > "$ROOTFS/usr/share/applications/macromag-steam.desktop"
+[Desktop Entry]
+Type=Application
+Name=Steam
+Comment=Play Windows and Linux games with Steam Proton
+Exec=/usr/local/bin/macromag-steam
+Icon=/usr/share/pixmaps/macromag-steam.svg
+Categories=Game;
+EOSTEAMDESK
+
+# === 2. BLYSKAWICZNY INSTALATOR SYSTEMU NA STALE NA DYSK (45 SEKUND, BEZ WISZENIA W VMWARE) ===
+cat << 'EOINST' > "$ROOTFS/usr/local/bin/macromag-install-disk"
+#!/bin/sh
+clear
+echo "=== MacroMag OS 3.0 Permanent Disk Installer ==="
+lsblk -d -o NAME,SIZE,MODEL | grep -v "loop\|sr0"
+echo ""
+printf "Enter target disk (e.g. sda or nvme0n1): "
+read DISK
+[ -z "$DISK" ] && exit 1
+DEV="/dev/$DISK"
+[ ! -b "$DEV" ] && echo "Disk $DEV not found!" && sleep 3 && exit 1
+
+printf "WARNING: All data on %s will be erased! Type YES to continue: " "$DEV"
+read CONF
+[ "$CONF" != "YES" ] && exit 0
+
+echo "[1/4] Partitioning and formatting $DEV (ext4)..."
+parted -s "$DEV" mklabel msdos mkpart primary ext4 1MiB 100% set 1 boot on
+PART="${DEV}1"
+[ ! -b "$PART" ] && PART="${DEV}p1"
+mkfs.ext4 -F -L MACROMAG "$PART" >/dev/null 2>&1
+
+echo "[2/4] Extracting MacroMag OS onto $PART (takes ~30 seconds)..."
+mkdir -p /mnt/target
+mount "$PART" /mnt/target
+SQFS=$(find /media /mnt /run -name "filesystem.squashfs" 2>/dev/null | head -n 1)
+if [ -n "$SQFS" ]; then
+    unsquashfs -f -d /mnt/target "$SQFS"
+else
+    rsync -aAX --exclude={"/dev/*","/proc/*","/sys/*","/tmp/*","/run/*","/mnt/*","/media/*","/lost+found"} / /mnt/target/
+fi
+
+echo "[3/4] Installing Kernel & GRUB Bootloader..."
+mkdir -p /mnt/target/boot
+cp -f /media/cdrom/boot/vmlinuz* /mnt/target/boot/vmlinuz-lts 2>/dev/null || cp -f /boot/vmlinuz* /mnt/target/boot/vmlinuz-lts 2>/dev/null || true
+cp -f /media/cdrom/boot/initramfs* /mnt/target/boot/initramfs-lts 2>/dev/null || cp -f /boot/initramfs* /mnt/target/boot/initramfs-lts 2>/dev/null || true
+UUID=$(blkid -s UUID -o value "$PART")
+printf "UUID=%s / ext4 defaults,noatime 0 1\n" "$UUID" > /mnt/target/etc/fstab
+grub-install --target=i386-pc --boot-directory=/mnt/target/boot "$DEV" 2>/dev/null || true
+cat << EOGRUB > /mnt/target/boot/grub/grub.cfg
+set timeout=3
+set default=0
+menuentry "MacroMag OS 3.0 Desktop" {
+    linux /boot/vmlinuz-lts root=UUID=$UUID rw quiet
+    initrd /boot/initramfs-lts
+}
+EOGRUB
+
+echo "[4/4] Cleaning up and finishing..."
+umount /mnt/target
+echo ""
+echo "[OK] MacroMag OS is permanently installed on $DEV! Remove the ISO and reboot."
+printf "Press Enter to close..."
+read _
+EOINST
+chmod +x "$ROOTFS/usr/local/bin/macromag-install-disk"
+
+cat << 'EOINSTDESK' > "$ROOTFS/usr/share/applications/macromag-disk-install.desktop"
+[Desktop Entry]
+Type=Application
+Name=Install MacroMag OS to Disk
+Comment=Permanently install MacroMag OS onto hard drive or SSD
+Exec=xfce4-terminal --title="MacroMag OS Disk Installer" -e "sudo /usr/local/bin/macromag-install-disk"
+Icon=drive-harddisk
+Categories=System;
+EOINSTDESK
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 grub-mkrescue -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
