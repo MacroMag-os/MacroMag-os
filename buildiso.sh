@@ -6097,6 +6097,18 @@ mkdir -p "$ROOTFS/etc/modprobe.d" "$ROOTFS/etc/xdg/autostart"
 printf "blacklist pcspkr\nblacklist snd_pcsp\n" > "$ROOTFS/etc/modprobe.d/no-pcspkr.conf"
 printf "[Desktop Entry]\nType=Application\nName=Mute System Bell\nExec=xset b off\nOnlyShowIn=XFCE;\n" > "$ROOTFS/etc/xdg/autostart/mute-bell.desktop"
 
+
+# === WYSWIETLANIE PROCENTOW BATERII OBOK IKONY NA LAPTOPACH ===
+mkdir -p "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
+cat << 'EOBAT' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-power-manager" version="1.0">
+  <property name="xfce4-power-manager" type="empty">
+    <property name="show-panel-label" type="int" value="1"/>
+  </property>
+</channel>
+EOBAT
+
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
