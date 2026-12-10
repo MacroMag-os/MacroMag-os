@@ -5811,6 +5811,20 @@ echo "[4/4] Cleaning up and finishing..."
 
 cp -f /mnt/target/usr/share/macromag-boot/vmlinuz* /mnt/target/boot/ 2>/dev/null || true
 cp -f /mnt/target/usr/share/macromag-boot/initramfs* /mnt/target/boot/ 2>/dev/null || true
+mount --bind /dev /mnt/target/dev 2>/dev/null || true
+mount --bind /proc /mnt/target/proc 2>/dev/null || true
+mount --bind /sys /mnt/target/sys 2>/dev/null || true
+KVER=$(ls /mnt/target/lib/modules 2>/dev/null | head -n 1)
+IFILE_BOOT=$(ls /mnt/target/boot/initramfs* 2>/dev/null | head -n 1 | xargs -r basename)
+[ -z "$IFILE_BOOT" ] && IFILE_BOOT="initramfs-lts"
+if [ -n "$KVER" ] && [ -x /mnt/target/sbin/mkinitfs ]; then
+    mkdir -p /mnt/target/etc/mkinitfs
+    echo 'features="ata base ide scsi sata virtio nvme usb ext4"' > /mnt/target/etc/mkinitfs/mkinitfs.conf
+    chroot /mnt/target /sbin/mkinitfs -c /etc/mkinitfs/mkinitfs.conf -o "/boot/$IFILE_BOOT" "$KVER"
+fi
+umount /mnt/target/sys 2>/dev/null || true
+umount /mnt/target/proc 2>/dev/null || true
+umount /mnt/target/dev 2>/dev/null || true
 cp -rf /mnt/target/usr/share/macromag-boot/grub/* /mnt/target/boot/grub/ 2>/dev/null || true
 KFILE=$(basename $(ls /mnt/target/boot/vmlinuz* 2>/dev/null | head -n 1))
 IFILE=$(basename $(ls /mnt/target/boot/initramfs* 2>/dev/null | head -n 1))
