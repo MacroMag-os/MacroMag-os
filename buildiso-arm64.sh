@@ -5686,7 +5686,7 @@ chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://flathub.org 
 rm -f "$ROOTFS/etc/xdg/autostart/org.gnome.Software.desktop" "$ROOTFS/etc/xdg/autostart/gnome-software-service.desktop"
 
 # === 2. DISTROBOX (KONTENERY ARCH LINUX / DEBIAN ARM64 NA TWOIM DOCKERZE) ===
-curl -s https://githubusercontent.com/89luca89/distrobox/main/install | sudo sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
+curl -s https://raw.https://githubusercontent.com/89luca89/distrobox/main/install | sudo sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
 
 # === 3. APP STORE (FLATHUB), SPOTIFY ORAZ DISCORD (MM-FLATRUN) ===
 cat << 'EOFLRUN' > "$ROOTFS/usr/local/bin/mm-flatrun"
