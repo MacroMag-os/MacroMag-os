@@ -11,7 +11,7 @@ permissions:
 jobs:
   build-iso-x86_64:
     name: Build PC ISO (x86_64)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
