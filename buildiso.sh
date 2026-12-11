@@ -5601,12 +5601,20 @@ def do_login(_=None):
     if not u or not pw or not u.isalnum():
         err.set_text("Enter letters/digits for username & password")
         return
-    if not os.path.exists(f"/home/{u}"):
-        subprocess.run(["adduser", "-D", "-G", "wheel", u])
+    existing_users = [
+        line.split(":")[0] for line in open("/etc/passwd")
+        if len(line.split(":")) >= 3 and line.split(":")[2].isdigit()
+        and int(line.split(":")[2]) >= 1000 and line.split(":")[0] != "nobody"
+    ]
+    if not existing_users:
+        subprocess.run(["adduser", "-D", "-g", "MacroMag User", "-G", "wheel", u])
         subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
         os.makedirs(f"/home/{u}/.config", exist_ok=True)
         subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
         subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+    elif u not in existing_users:
+        err.set_text("Account locked: invalid username")
+        return
     if gr.get_in_authentication():
         gr.cancel_authentication()
     gr.authenticate(u)
