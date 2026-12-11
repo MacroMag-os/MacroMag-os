@@ -5706,6 +5706,8 @@ def do_login(_=None):
         os.makedirs(f"/home/{u}/.config", exist_ok=True)
         subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
         subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+        open("/etc/subuid", "a").write(f"{u}:100000:65536\n")
+        open("/etc/subgid", "a").write(f"{u}:100000:65536\n")
         subprocess.run(["passwd", "-l", "macromag"], stderr=subprocess.DEVNULL)
         subprocess.run(["passwd", "-l", "root"], stderr=subprocess.DEVNULL)
         subprocess.run(["sed", "-i", "s|^macromag:.*:/bin/sh|macromag:x:1000:1000:System:/nonexistent:/sbin/nologin|", "/etc/passwd"])
@@ -5966,6 +5968,8 @@ while True:
             os.makedirs(f"/home/{u}/.config", exist_ok=True)
             subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
             subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+        open("/etc/subuid", "a").write(f"{u}:100000:65536\n")
+        open("/etc/subgid", "a").write(f"{u}:100000:65536\n")
         subprocess.run(["passwd", "-l", "macromag"], stderr=subprocess.DEVNULL)
         subprocess.run(["passwd", "-l", "root"], stderr=subprocess.DEVNULL)
         subprocess.run(["sed", "-i", "s|^macromag:.*:/bin/sh|macromag:x:1000:1000:System:/nonexistent:/sbin/nologin|", "/etc/passwd"])
@@ -6023,16 +6027,18 @@ curl -fsSL "https://https://githubusercontent.com89luca89/distrobox/main/install
 
 cat << 'EOSTEAM' > "$ROOTFS/usr/local/bin/macromag-steam"
 #!/bin/sh
-export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
-if ! grep -q "^$USER:" /etc/subuid 2>/dev/null; then
-    sudo sh -c "printf '$USER:100000:65536\n' >> /etc/subuid; printf '$USER:100000:65536\n' >> /etc/subgid; rc-service cgroups start" >/dev/null 2>&1 || true
-    podman system migrate >/dev/null 2>&1 || true
-fi
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/games:$PATH"
+podman system migrate >/dev/null 2>&1 || true
 xhost +si:localuser:"$USER" >/dev/null 2>&1 || true
+if ! command -v distrobox >/dev/null 2>&1; then
+    mkdir -p "$HOME/.local"
+    python3 -c 'import urllib.request, subprocess; code = urllib.request.urlopen("https://raw.githubhttps://usercontent.com").read(); subprocess.run(["sh", "-s", "--", "--prefix", "'"$HOME/.local"'"], input=code)'
+fi
 if ! distrobox list 2>/dev/null | grep -q "gaming"; then
-    xfce4-terminal --title="Steam & Proton Auto-Setup" -e "sh -c 'echo [1/3] Creating Ubuntu 24.04 gaming container...; distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && echo [2/3] Installing Steam, Vulkan & 32-bit drivers... && distrobox enter gaming -- bash -c \"export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select \\\"I AGREE\\\" | sudo debconf-set-selections; echo steam steam/license note \\\"\\\" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && sudo ln -sf /usr/games/steam /usr/local/bin/steam && distrobox-export --app steam\" && echo [3/3] Launching Steam... && mkdir -p "$HOME/.steam" && touch "$HOME/.steam/steam_install_agreed" && distrobox enter gaming -- /usr/games/steam'"
+    xfce4-terminal --title="Steam & Proton Auto-Setup" -e "sh -c 'export PATH=\"$HOME/.local/bin:/usr/local/bin:\$PATH\"; podman system migrate >/dev/null 2>&1 || true; echo [1/3] Creating Ubuntu 24.04 gaming container...; distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && echo [2/3] Installing Steam, Vulkan & 32-bit drivers... && distrobox enter gaming -- bash -c \"export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select \\\"I AGREE\\\" | sudo debconf-set-selections; echo steam steam/license note \\\"\\\" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && sudo ln -sf /usr/games/steam /usr/local/bin/steam && distrobox-export --app steam\" && echo [3/3] Launching Steam... && mkdir -p \"$HOME/.steam\" && touch \"$HOME/.steam/steam_install_agreed\" && distrobox enter gaming -- /usr/games/steam || (echo Setup failed - check details above; read -p Press_Enter)'"
 else
-    exec mkdir -p "$HOME/.steam" && touch "$HOME/.steam/steam_install_agreed" && distrobox enter gaming -- /usr/games/steam
+    mkdir -p "$HOME/.steam" && touch "$HOME/.steam/steam_install_agreed"
+    exec distrobox enter gaming -- /usr/games/steam
 fi
 EOSTEAM
 chmod +x "$ROOTFS/usr/local/bin/macromag-steam"
