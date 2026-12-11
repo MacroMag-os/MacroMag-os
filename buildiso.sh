@@ -1510,18 +1510,18 @@ class MCUWindow(Gtk.Window):
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
         vbox.pack_start(grid, False, False, 0)
 
-        esp_bin = shutil.which("esptool.py") or shutil.which("esptool") or "esptool.py"
+        esp = shutil.which("esptool.py") or shutil.which("esptool") or "esptool.py"
 
         btns = [
-            ("1. Identify Chip (esptool)", lambda w: self.run_cmd(f"{esp_bin} --port {self.get_port()} chip_id")),
-            ("2. Erase ESP32 Flash", lambda w: self.run_cmd(f"{esp_bin} --port {self.get_port()} erase_flash")),
+            ("1. Identify Chip (esptool)", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} chip_id")),
+            ("2. Erase ESP32 Flash", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} erase_flash")),
             ("3. Flash .UF2 (Pico / Pico 2)", lambda w: self.flash_uf2()),
             ("4. MicroPython IDE (Thonny)", lambda w: subprocess.Popen(["thonny"])),
             ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {self.get_port()}"])),
             ("6. Arduino CLI Board List", lambda w: self.run_cmd("arduino-cli board list")),
             ("7. Run Tiny C Test (tcc)", lambda w: self.run_tinyc_demo()),
-            ("8. SSH to Pi Zero / Orange Pi", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'printf "Target (user@ip): "; read t; ssh $t; exec sh'"])),
-            ("9. Validate JSON (Python)", lambda w: self.run_cmd("python3 -c 'import json; d={"target":"ESP32/RP2350","os":"MacroMag 3.0"}; print(json.dumps(d,indent=2))'")),
+            ("8. SSH to Pi Zero / Orange Pi", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'printf \"Target (user@ip): \"; read t; ssh $t; exec sh'"])),
+            ("9. Validate JSON (Python)", lambda w: self.run_cmd("python3 -c 'import json; d={\"target\":\"ESP32/RP2350\",\"os\":\"MacroMag 3.0\"}; print(json.dumps(d,indent=2))'")),
             ("10. Install Arduino IDE v2", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'flatpak install -y flathub cc.arduino.IDE2; exec sh'"]))
         ]
         for idx, (title, cb) in enumerate(btns):
@@ -2064,54 +2064,97 @@ done
 
 cat << 'EOMCU' > "$ROOTFS/usr/local/bin/macromag-mcu-center"
 #!/usr/bin/env python3
-import gi, subprocess, glob, os, threading
+import gi, subprocess, glob, os, threading, shutil
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib
 
 class MCUWindow(Gtk.Window):
     def __init__(self, port=""):
-        super().__init__(title="MacroMag MCU Control Center")
-        self.set_default_size(540, 420)
+        super().__init__(title="MacroMag MCU & SBC Control Center")
+        self.set_default_size(640, 480)
         self.set_position(Gtk.WindowPosition.CENTER)
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        vbox.set_margin_top(16); vbox.set_margin_bottom(16)
-        vbox.set_margin_start(16); vbox.set_margin_end(16)
+        vbox.set_margin_top(14); vbox.set_margin_bottom(14)
+        vbox.set_margin_start(14); vbox.set_margin_end(14)
         self.add(vbox)
 
-        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
-        active_port = port if port in ports else (ports[0] if ports else "Brak płytki USB")
+        self.combo = Gtk.ComboBoxText()
+        self.refresh_ports(port)
 
-        lbl = Gtk.Label()
-        lbl.set_markup(f"<big><b>Wykryto mikrokontroler USB</b></big>\nPort: <b>{active_port}</b>")
-        vbox.pack_start(lbl, False, False, 0)
+        top_box = Gtk.Box(spacing=8)
+        top_box.pack_start(Gtk.Label(label="Active USB Port:"), False, False, 0)
+        top_box.pack_start(self.combo, True, True, 0)
+        btn_ref = Gtk.Button(label="Refresh Ports")
+        btn_ref.connect("clicked", lambda w: self.refresh_ports())
+        top_box.pack_start(btn_ref, False, False, 0)
+        vbox.pack_start(top_box, False, False, 0)
 
         self.log = Gtk.TextView()
         self.log.set_editable(False)
-        self.log.get_buffer().set_text(f"Gotowy do pracy z ESP32 / Arduino / MicroPython / TinyC / JSON.\nAktywne porty: {', '.join(ports) if ports else 'brak'}\n")
+        self.log.set_monospace(True)
+        self.log.get_buffer().set_text("Ready. Select an ESP32 / Pico 2 USB port or SBC target below.\n")
         sw = Gtk.ScrolledWindow()
-        sw.set_min_content_height(150)
+        sw.set_min_content_height(180)
         sw.add(self.log)
         vbox.pack_start(sw, True, True, 0)
 
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
         vbox.pack_start(grid, False, False, 0)
 
+        esp = shutil.which("esptool.py") or shutil.which("esptool") or "esptool.py"
+
         btns = [
-            ("Sprawdź układ (esptool)", lambda w: self.run_cmd(f"esptool.py --port {active_port} chip_id")),
-            ("Otwórz Thonny (MicroPython)", lambda w: subprocess.Popen(["thonny"])),
-            ("Monitor Portu (115200)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {active_port}"])),
-            ("Arduino CLI / IDE", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'arduino-cli board list; exec sh'"])),
-            ("Środowisko Tiny C (tcc)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'tcc -v; echo Gotowy kompilator TinyC; exec sh'"])),
-            ("Test JSON (jq + python)", lambda w: self.run_cmd("python3 -c 'import json; print(json.dumps({\"board\": \"ESP32\", \"os\": \"MacroMag 3.0\"}, indent=2))'"))
+            ("1. Identify Chip (esptool)", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} chip_id")),
+            ("2. Erase ESP32 Flash", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} erase_flash")),
+            ("3. Flash .UF2 (Pico / Pico 2)", lambda w: self.flash_uf2()),
+            ("4. MicroPython IDE (Thonny)", lambda w: subprocess.Popen(["thonny"])),
+            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {self.get_port()}"])),
+            ("6. Arduino CLI Board List", lambda w: self.run_cmd("arduino-cli board list")),
+            ("7. Run Tiny C Test (tcc)", lambda w: self.run_tinyc_demo()),
+            ("8. SSH to Pi Zero / Orange Pi", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'printf \"Target (user@ip): \"; read t; ssh $t; exec sh'"])),
+            ("9. Validate JSON (Python)", lambda w: self.run_cmd("python3 -c 'import json; d={\"target\":\"ESP32/RP2350\",\"os\":\"MacroMag 3.0\"}; print(json.dumps(d,indent=2))'")),
+            ("10. Install Arduino IDE v2", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'flatpak install -y flathub cc.arduino.IDE2; exec sh'"]))
         ]
         for idx, (title, cb) in enumerate(btns):
             b = Gtk.Button(label=title)
             b.connect("clicked", cb)
             grid.attach(b, idx % 2, idx // 2, 1, 1)
 
+    def refresh_ports(self, prefer=""):
+        self.combo.remove_all()
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        if not ports:
+            self.combo.append_text("No USB serial board detected")
+            self.combo.set_active(0)
+            return
+        active_idx = 0
+        for i, p in enumerate(ports):
+            self.combo.append_text(p)
+            if p == prefer:
+                active_idx = i
+        self.combo.set_active(active_idx)
+
+    def get_port(self):
+        t = self.combo.get_active_text()
+        return t if t and t.startswith("/dev/") else "/dev/ttyUSB0"
+
+    def flash_uf2(self):
+        dlg = Gtk.FileChooserDialog(title="Select .uf2 Firmware for Pico / Pico 2", parent=self, action=Gtk.FileChooserAction.OPEN)
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+        if dlg.run() == Gtk.ResponseType.OK:
+            uf2 = dlg.get_filename()
+            dlg.destroy()
+            self.run_cmd(f"DEST=$(ls -d /media/*/RPI-RP2 /media/*/RP2350 /mnt/*/RPI-RP2 /mnt/*/RP2350 2>/dev/null | head -n 1); [ -n \"$DEST\" ] && cp -v '{uf2}' \"$DEST/\" || echo 'Hold BOOTSEL while plugging in Pico / Pico 2 first!'")
+        else:
+            dlg.destroy()
+
+    def run_tinyc_demo(self):
+        code = '#include <stdio.h>\nint main(){ printf("TinyC native compiler ready on MacroMag OS!\\n"); return 0; }'
+        self.run_cmd(f"printf '{code}' > /tmp/test_mcu.c && tcc -run /tmp/test_mcu.c")
+
     def run_cmd(self, cmd):
         buf = self.log.get_buffer()
-        buf.set_text(f"$ {cmd}\nWykonywanie...\n")
+        buf.set_text(f"$ {cmd}\nRunning...\n")
         def worker():
             res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
             out = (res.stdout or "") + (res.stderr or "")
@@ -6649,54 +6692,97 @@ done
 
 cat << 'EOMCU' > "$ROOTFS/usr/local/bin/macromag-mcu-center"
 #!/usr/bin/env python3
-import gi, subprocess, glob, os, threading
+import gi, subprocess, glob, os, threading, shutil
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib
 
 class MCUWindow(Gtk.Window):
     def __init__(self, port=""):
-        super().__init__(title="MacroMag MCU Control Center")
-        self.set_default_size(540, 420)
+        super().__init__(title="MacroMag MCU & SBC Control Center")
+        self.set_default_size(640, 480)
         self.set_position(Gtk.WindowPosition.CENTER)
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        vbox.set_margin_top(16); vbox.set_margin_bottom(16)
-        vbox.set_margin_start(16); vbox.set_margin_end(16)
+        vbox.set_margin_top(14); vbox.set_margin_bottom(14)
+        vbox.set_margin_start(14); vbox.set_margin_end(14)
         self.add(vbox)
 
-        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
-        active_port = port if port in ports else (ports[0] if ports else "Brak płytki USB")
+        self.combo = Gtk.ComboBoxText()
+        self.refresh_ports(port)
 
-        lbl = Gtk.Label()
-        lbl.set_markup(f"<big><b>Wykryto mikrokontroler USB</b></big>\nPort: <b>{active_port}</b>")
-        vbox.pack_start(lbl, False, False, 0)
+        top_box = Gtk.Box(spacing=8)
+        top_box.pack_start(Gtk.Label(label="Active USB Port:"), False, False, 0)
+        top_box.pack_start(self.combo, True, True, 0)
+        btn_ref = Gtk.Button(label="Refresh Ports")
+        btn_ref.connect("clicked", lambda w: self.refresh_ports())
+        top_box.pack_start(btn_ref, False, False, 0)
+        vbox.pack_start(top_box, False, False, 0)
 
         self.log = Gtk.TextView()
         self.log.set_editable(False)
-        self.log.get_buffer().set_text(f"Gotowy do pracy z ESP32 / Arduino / MicroPython / TinyC / JSON.\nAktywne porty: {', '.join(ports) if ports else 'brak'}\n")
+        self.log.set_monospace(True)
+        self.log.get_buffer().set_text("Ready. Select an ESP32 / Pico 2 USB port or SBC target below.\n")
         sw = Gtk.ScrolledWindow()
-        sw.set_min_content_height(150)
+        sw.set_min_content_height(180)
         sw.add(self.log)
         vbox.pack_start(sw, True, True, 0)
 
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
         vbox.pack_start(grid, False, False, 0)
 
+        esp = shutil.which("esptool.py") or shutil.which("esptool") or "esptool.py"
+
         btns = [
-            ("Sprawdź układ (esptool)", lambda w: self.run_cmd(f"esptool.py --port {active_port} chip_id")),
-            ("Otwórz Thonny (MicroPython)", lambda w: subprocess.Popen(["thonny"])),
-            ("Monitor Portu (115200)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {active_port}"])),
-            ("Arduino CLI / IDE", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'arduino-cli board list; exec sh'"])),
-            ("Środowisko Tiny C (tcc)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'tcc -v; echo Gotowy kompilator TinyC; exec sh'"])),
-            ("Test JSON (jq + python)", lambda w: self.run_cmd("python3 -c 'import json; print(json.dumps({\"board\": \"ESP32\", \"os\": \"MacroMag 3.0\"}, indent=2))'"))
+            ("1. Identify Chip (esptool)", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} chip_id")),
+            ("2. Erase ESP32 Flash", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} erase_flash")),
+            ("3. Flash .UF2 (Pico / Pico 2)", lambda w: self.flash_uf2()),
+            ("4. MicroPython IDE (Thonny)", lambda w: subprocess.Popen(["thonny"])),
+            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {self.get_port()}"])),
+            ("6. Arduino CLI Board List", lambda w: self.run_cmd("arduino-cli board list")),
+            ("7. Run Tiny C Test (tcc)", lambda w: self.run_tinyc_demo()),
+            ("8. SSH to Pi Zero / Orange Pi", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'printf \"Target (user@ip): \"; read t; ssh $t; exec sh'"])),
+            ("9. Validate JSON (Python)", lambda w: self.run_cmd("python3 -c 'import json; d={\"target\":\"ESP32/RP2350\",\"os\":\"MacroMag 3.0\"}; print(json.dumps(d,indent=2))'")),
+            ("10. Install Arduino IDE v2", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'flatpak install -y flathub cc.arduino.IDE2; exec sh'"]))
         ]
         for idx, (title, cb) in enumerate(btns):
             b = Gtk.Button(label=title)
             b.connect("clicked", cb)
             grid.attach(b, idx % 2, idx // 2, 1, 1)
 
+    def refresh_ports(self, prefer=""):
+        self.combo.remove_all()
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        if not ports:
+            self.combo.append_text("No USB serial board detected")
+            self.combo.set_active(0)
+            return
+        active_idx = 0
+        for i, p in enumerate(ports):
+            self.combo.append_text(p)
+            if p == prefer:
+                active_idx = i
+        self.combo.set_active(active_idx)
+
+    def get_port(self):
+        t = self.combo.get_active_text()
+        return t if t and t.startswith("/dev/") else "/dev/ttyUSB0"
+
+    def flash_uf2(self):
+        dlg = Gtk.FileChooserDialog(title="Select .uf2 Firmware for Pico / Pico 2", parent=self, action=Gtk.FileChooserAction.OPEN)
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+        if dlg.run() == Gtk.ResponseType.OK:
+            uf2 = dlg.get_filename()
+            dlg.destroy()
+            self.run_cmd(f"DEST=$(ls -d /media/*/RPI-RP2 /media/*/RP2350 /mnt/*/RPI-RP2 /mnt/*/RP2350 2>/dev/null | head -n 1); [ -n \"$DEST\" ] && cp -v '{uf2}' \"$DEST/\" || echo 'Hold BOOTSEL while plugging in Pico / Pico 2 first!'")
+        else:
+            dlg.destroy()
+
+    def run_tinyc_demo(self):
+        code = '#include <stdio.h>\nint main(){ printf("TinyC native compiler ready on MacroMag OS!\\n"); return 0; }'
+        self.run_cmd(f"printf '{code}' > /tmp/test_mcu.c && tcc -run /tmp/test_mcu.c")
+
     def run_cmd(self, cmd):
         buf = self.log.get_buffer()
-        buf.set_text(f"$ {cmd}\nWykonywanie...\n")
+        buf.set_text(f"$ {cmd}\nRunning...\n")
         def worker():
             res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
             out = (res.stdout or "") + (res.stderr or "")
@@ -6780,54 +6866,97 @@ done
 
 cat << 'EOMCU' > "$ROOTFS/usr/local/bin/macromag-mcu-center"
 #!/usr/bin/env python3
-import gi, subprocess, glob, os, threading
+import gi, subprocess, glob, os, threading, shutil
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib
 
 class MCUWindow(Gtk.Window):
     def __init__(self, port=""):
-        super().__init__(title="MacroMag MCU Control Center")
-        self.set_default_size(540, 420)
+        super().__init__(title="MacroMag MCU & SBC Control Center")
+        self.set_default_size(640, 480)
         self.set_position(Gtk.WindowPosition.CENTER)
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        vbox.set_margin_top(16); vbox.set_margin_bottom(16)
-        vbox.set_margin_start(16); vbox.set_margin_end(16)
+        vbox.set_margin_top(14); vbox.set_margin_bottom(14)
+        vbox.set_margin_start(14); vbox.set_margin_end(14)
         self.add(vbox)
 
-        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
-        active_port = port if port in ports else (ports[0] if ports else "Brak płytki USB")
+        self.combo = Gtk.ComboBoxText()
+        self.refresh_ports(port)
 
-        lbl = Gtk.Label()
-        lbl.set_markup(f"<big><b>Wykryto mikrokontroler USB</b></big>\nPort: <b>{active_port}</b>")
-        vbox.pack_start(lbl, False, False, 0)
+        top_box = Gtk.Box(spacing=8)
+        top_box.pack_start(Gtk.Label(label="Active USB Port:"), False, False, 0)
+        top_box.pack_start(self.combo, True, True, 0)
+        btn_ref = Gtk.Button(label="Refresh Ports")
+        btn_ref.connect("clicked", lambda w: self.refresh_ports())
+        top_box.pack_start(btn_ref, False, False, 0)
+        vbox.pack_start(top_box, False, False, 0)
 
         self.log = Gtk.TextView()
         self.log.set_editable(False)
-        self.log.get_buffer().set_text(f"Gotowy do pracy z ESP32 / Arduino / MicroPython / TinyC / JSON.\nAktywne porty: {', '.join(ports) if ports else 'brak'}\n")
+        self.log.set_monospace(True)
+        self.log.get_buffer().set_text("Ready. Select an ESP32 / Pico 2 USB port or SBC target below.\n")
         sw = Gtk.ScrolledWindow()
-        sw.set_min_content_height(150)
+        sw.set_min_content_height(180)
         sw.add(self.log)
         vbox.pack_start(sw, True, True, 0)
 
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
         vbox.pack_start(grid, False, False, 0)
 
+        esp = shutil.which("esptool.py") or shutil.which("esptool") or "esptool.py"
+
         btns = [
-            ("Sprawdź układ (esptool)", lambda w: self.run_cmd(f"esptool.py --port {active_port} chip_id")),
-            ("Otwórz Thonny (MicroPython)", lambda w: subprocess.Popen(["thonny"])),
-            ("Monitor Portu (115200)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {active_port}"])),
-            ("Arduino CLI / IDE", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'arduino-cli board list; exec sh'"])),
-            ("Środowisko Tiny C (tcc)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'tcc -v; echo Gotowy kompilator TinyC; exec sh'"])),
-            ("Test JSON (jq + python)", lambda w: self.run_cmd("python3 -c 'import json; print(json.dumps({\"board\": \"ESP32\", \"os\": \"MacroMag 3.0\"}, indent=2))'"))
+            ("1. Identify Chip (esptool)", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} chip_id")),
+            ("2. Erase ESP32 Flash", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} erase_flash")),
+            ("3. Flash .UF2 (Pico / Pico 2)", lambda w: self.flash_uf2()),
+            ("4. MicroPython IDE (Thonny)", lambda w: subprocess.Popen(["thonny"])),
+            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {self.get_port()}"])),
+            ("6. Arduino CLI Board List", lambda w: self.run_cmd("arduino-cli board list")),
+            ("7. Run Tiny C Test (tcc)", lambda w: self.run_tinyc_demo()),
+            ("8. SSH to Pi Zero / Orange Pi", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'printf \"Target (user@ip): \"; read t; ssh $t; exec sh'"])),
+            ("9. Validate JSON (Python)", lambda w: self.run_cmd("python3 -c 'import json; d={\"target\":\"ESP32/RP2350\",\"os\":\"MacroMag 3.0\"}; print(json.dumps(d,indent=2))'")),
+            ("10. Install Arduino IDE v2", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'flatpak install -y flathub cc.arduino.IDE2; exec sh'"]))
         ]
         for idx, (title, cb) in enumerate(btns):
             b = Gtk.Button(label=title)
             b.connect("clicked", cb)
             grid.attach(b, idx % 2, idx // 2, 1, 1)
 
+    def refresh_ports(self, prefer=""):
+        self.combo.remove_all()
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        if not ports:
+            self.combo.append_text("No USB serial board detected")
+            self.combo.set_active(0)
+            return
+        active_idx = 0
+        for i, p in enumerate(ports):
+            self.combo.append_text(p)
+            if p == prefer:
+                active_idx = i
+        self.combo.set_active(active_idx)
+
+    def get_port(self):
+        t = self.combo.get_active_text()
+        return t if t and t.startswith("/dev/") else "/dev/ttyUSB0"
+
+    def flash_uf2(self):
+        dlg = Gtk.FileChooserDialog(title="Select .uf2 Firmware for Pico / Pico 2", parent=self, action=Gtk.FileChooserAction.OPEN)
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+        if dlg.run() == Gtk.ResponseType.OK:
+            uf2 = dlg.get_filename()
+            dlg.destroy()
+            self.run_cmd(f"DEST=$(ls -d /media/*/RPI-RP2 /media/*/RP2350 /mnt/*/RPI-RP2 /mnt/*/RP2350 2>/dev/null | head -n 1); [ -n \"$DEST\" ] && cp -v '{uf2}' \"$DEST/\" || echo 'Hold BOOTSEL while plugging in Pico / Pico 2 first!'")
+        else:
+            dlg.destroy()
+
+    def run_tinyc_demo(self):
+        code = '#include <stdio.h>\nint main(){ printf("TinyC native compiler ready on MacroMag OS!\\n"); return 0; }'
+        self.run_cmd(f"printf '{code}' > /tmp/test_mcu.c && tcc -run /tmp/test_mcu.c")
+
     def run_cmd(self, cmd):
         buf = self.log.get_buffer()
-        buf.set_text(f"$ {cmd}\nWykonywanie...\n")
+        buf.set_text(f"$ {cmd}\nRunning...\n")
         def worker():
             res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
             out = (res.stdout or "") + (res.stderr or "")
