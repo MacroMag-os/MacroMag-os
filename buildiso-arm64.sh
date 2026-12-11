@@ -6090,7 +6090,7 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 mkdir -p "$ROOTFS/etc/sudoers.d" && printf "%%wheel ALL=(ALL) NOPASSWD: /usr/bin/flatpak remote-add *, /usr/bin/flatpak update *\n" > "$ROOTFS/etc/sudoers.d/macromag-flatpak" && chmod 440 "$ROOTFS/etc/sudoers.d/macromag-flatpak"
 
 # === JEDNORAZOWY KREATOR KONTA (PO UTWORZENIU KONTA TYLKO LOGOWANIE + WRONG PASSWORD) ===
-for GFILE in $(find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" "$ROOTFS/etc/lightdm" -maxdepth 3 -type f 2>/dev/null); do
+for GFILE in $(grep -rl "Create or enter Password" "$ROOTFS" 2>/dev/null); do
     if grep -q "Create or enter Password" "$GFILE" 2>/dev/null; then
         python3 -c '
 p = "'"$GFILE"'"
@@ -6108,7 +6108,7 @@ sed -i 's/:MacroMag User:/::/g' "$ROOTFS/etc/passwd" 2>/dev/null || true
 mkdir -p "$ROOTFS/usr/local/sbin"
 cat << 'EOADD' > "$ROOTFS/usr/local/sbin/adduser"
 #!/bin/sh
-if [ "$(id -u)" -ne 0 ] && awk -F: '$3>=1000 && $1!="nobody" {found=1} END{exit !found}' /etc/passwd; then
+if [ "$ALLOW_NEW_USER" != "1" ] && awk -F: '$3>=1000 && $1!="nobody" {found=1} END{exit !found}' /etc/passwd; then
     echo "User already exists. Cannot create another account from login screen." >&2
     exit 1
 fi
