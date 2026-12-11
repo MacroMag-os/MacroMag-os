@@ -6245,7 +6245,8 @@ ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Invoke-Beep"
 
 # AUTOMATYCZNY START PULSEAUDIO + STEROWNIKI AUDIO DLA IKONY GLOSNOSCI I KOMENDY SING
 chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip pulseaudio pulseaudio-alsa pulseaudio-utils alsa-utils pavucontrol xfce4-pulseaudio-plugin 2>/dev/null || true
-mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads" "$ROOTFS/etc/modules-load.d"
+mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads"
+echo "hci_vhci" >> "$ROOTFS/etc/modules" "$ROOTFS/etc/skel/Downloads" "$ROOTFS/etc/modules-load.d"
 printf "snd-hda-intel\nsnd-intel8x0\nsnd-ens1371\nsnd-bcm2835\n" > "$ROOTFS/etc/modules-load.d/audio.conf"
 
 cat << 'EOPULSE' > "$ROOTFS/etc/xdg/autostart/pulseaudio-macromag.desktop"
@@ -6285,7 +6286,8 @@ printf "[Desktop Entry]\nType=Application\nName=Mute System Bell\nExec=xset b of
 
 # PRZYWROCENIE POWIADOMIEN XFCE + KATALOG APPSTORE + GRAFICZNY POLICY EDITOR (GPO)
 chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip xfce4-notifyd zenity 2>/dev/null || true
-mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads" "$ROOTFS/etc/macromag"
+mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads"
+echo "hci_vhci" >> "$ROOTFS/etc/modules" "$ROOTFS/etc/skel/Downloads" "$ROOTFS/etc/macromag"
 printf "[Desktop Entry]\nType=Application\nName=XFCE Notification Daemon\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\nOnlyShowIn=XFCE;\n" > "$ROOTFS/etc/xdg/autostart/xfce4-notifyd.desktop"
 printf "vos_disabled=0\nterm_disabled=0\n" > "$ROOTFS/etc/macromag/vos.policy"
 
