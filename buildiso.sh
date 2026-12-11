@@ -5839,7 +5839,7 @@ terminal_output gfxterm
 ${TFILE:+set theme=$TFILE}
 
 menuentry "MacroMag OS 3.0 Desktop" {
-    linux /boot/$KFILE root=$PART rootfstype=ext4 modules=sd-mod,usb-storage,ext4,mptspi,vmw_pvscsi rw
+    linux /boot/$KFILE root=$PART rootfstype=ext4 modules=scsi_mod,libata,sd_mod,ahci,mptspi,vmw_pvscsi,usb-storage,ext4 rw
     initrd /boot/$IFILE
 }
 EOGRUBFINAL
