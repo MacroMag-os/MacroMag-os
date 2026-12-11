@@ -1552,6 +1552,25 @@ ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666
 SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
 EOUDEV
 
+
+# === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
+chroot "$ROOTFS" apk add --no-cache linux-headers libevdev py3-evdev py3-pyudev 2>/dev/null || true
+grep -q "hid-logitech-hidpp" "$ROOTFS/etc/modules" 2>/dev/null || echo "hid-logitech-hidpp" >> "$ROOTFS/etc/modules"
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOG923' > "$ROOTFS/etc/udev/rules.d/99-logitech-g923.rules"
+# Logitech G923 PS/PC (046d:c266) & Xbox/PC (046d:c26e)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
+EOG923
+
+# === Full Steam + Proton + Vulkan Gaming Support ===
+chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-vulkan-intel mesa-vulkan-ati vulkan-loader gamemode 2>/dev/null || true
+chroot "$ROOTFS" flatpak install --system --noninteractive -y flathub com.valvesoftware.Steam 2>/dev/null || true
+# Nadaj Steamowi dostęp do kierownic i kontrolerów (/dev/input i /dev/hidraw)
+chroot "$ROOTFS" flatpak override --system --device=all com.valvesoftware.Steam 2>/dev/null || true
+
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
 chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
@@ -2072,6 +2091,25 @@ cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
 ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout"
 SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
 EOUDEV
+
+
+# === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
+chroot "$ROOTFS" apk add --no-cache linux-headers libevdev py3-evdev py3-pyudev 2>/dev/null || true
+grep -q "hid-logitech-hidpp" "$ROOTFS/etc/modules" 2>/dev/null || echo "hid-logitech-hidpp" >> "$ROOTFS/etc/modules"
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOG923' > "$ROOTFS/etc/udev/rules.d/99-logitech-g923.rules"
+# Logitech G923 PS/PC (046d:c266) & Xbox/PC (046d:c26e)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
+EOG923
+
+# === Full Steam + Proton + Vulkan Gaming Support ===
+chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-vulkan-intel mesa-vulkan-ati vulkan-loader gamemode 2>/dev/null || true
+chroot "$ROOTFS" flatpak install --system --noninteractive -y flathub com.valvesoftware.Steam 2>/dev/null || true
+# Nadaj Steamowi dostęp do kierownic i kontrolerów (/dev/input i /dev/hidraw)
+chroot "$ROOTFS" flatpak override --system --device=all com.valvesoftware.Steam 2>/dev/null || true
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
@@ -6587,6 +6625,25 @@ ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666
 SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
 EOUDEV
 
+
+# === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
+chroot "$ROOTFS" apk add --no-cache linux-headers libevdev py3-evdev py3-pyudev 2>/dev/null || true
+grep -q "hid-logitech-hidpp" "$ROOTFS/etc/modules" 2>/dev/null || echo "hid-logitech-hidpp" >> "$ROOTFS/etc/modules"
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOG923' > "$ROOTFS/etc/udev/rules.d/99-logitech-g923.rules"
+# Logitech G923 PS/PC (046d:c266) & Xbox/PC (046d:c26e)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
+EOG923
+
+# === Full Steam + Proton + Vulkan Gaming Support ===
+chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-vulkan-intel mesa-vulkan-ati vulkan-loader gamemode 2>/dev/null || true
+chroot "$ROOTFS" flatpak install --system --noninteractive -y flathub com.valvesoftware.Steam 2>/dev/null || true
+# Nadaj Steamowi dostęp do kierownic i kontrolerów (/dev/input i /dev/hidraw)
+chroot "$ROOTFS" flatpak override --system --device=all com.valvesoftware.Steam 2>/dev/null || true
+
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
 chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
@@ -6698,6 +6755,25 @@ cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
 ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout"
 SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
 EOUDEV
+
+
+# === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
+chroot "$ROOTFS" apk add --no-cache linux-headers libevdev py3-evdev py3-pyudev 2>/dev/null || true
+grep -q "hid-logitech-hidpp" "$ROOTFS/etc/modules" 2>/dev/null || echo "hid-logitech-hidpp" >> "$ROOTFS/etc/modules"
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOG923' > "$ROOTFS/etc/udev/rules.d/99-logitech-g923.rules"
+# Logitech G923 PS/PC (046d:c266) & Xbox/PC (046d:c26e)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
+EOG923
+
+# === Full Steam + Proton + Vulkan Gaming Support ===
+chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-vulkan-intel mesa-vulkan-ati vulkan-loader gamemode 2>/dev/null || true
+chroot "$ROOTFS" flatpak install --system --noninteractive -y flathub com.valvesoftware.Steam 2>/dev/null || true
+# Nadaj Steamowi dostęp do kierownic i kontrolerów (/dev/input i /dev/hidraw)
+chroot "$ROOTFS" flatpak override --system --device=all com.valvesoftware.Steam 2>/dev/null || true
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
