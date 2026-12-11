@@ -6022,20 +6022,36 @@ chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.o
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#171a21"/><circle cx="42" cy="24" r="9" fill="none" stroke="#66c0f4" stroke-width="4"/><circle cx="42" cy="24" r="4" fill="#66c0f4"/><circle cx="24" cy="40" r="7" fill="none" stroke="#c7d5e0" stroke-width="4"/><line x1="29" y1="35" x2="36" y2="29" stroke="#c7d5e0" stroke-width="5"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-steam.svg"
 
 chroot "$ROOTFS" apk add --no-cache podman docker docker-cli-compose curl bash shadow xhost 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache distrobox --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing 2>/dev/null || true
 chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
 curl -fsSL "https://https://githubusercontent.com89luca89/distrobox/main/install" | sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
+
+cat << 'EOSETUP' > "$ROOTFS/usr/local/bin/macromag-steam-setup"
+#!/bin/sh
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/games:$PATH"
+podman system migrate >/dev/null 2>&1 || true
+if ! command -v distrobox >/dev/null 2>&1; then
+    echo "[0/3] Installing distrobox..."
+    mkdir -p "$HOME/.local"
+    python3 -c "import urllib.request, subprocess; code = urllib.request.urlopen('https://raw.githubhttps://usercontent.com').read(); subprocess.run(['sh', '-s', '--', '--prefix', '$HOME/.local'], input=code)"
+fi
+echo "[1/3] Creating Ubuntu 24.04 gaming container..."
+distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y || { echo "Failed to create container"; read -p "Press Enter..."; exit 1; }
+echo "[2/3] Installing Steam, Vulkan and 32-bit drivers..."
+distrobox enter gaming -- bash -c 'export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select "I AGREE" | sudo debconf-set-selections; echo steam steam/license note "" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && distrobox-export --app steam' || { echo "Failed to install Steam"; read -p "Press Enter..."; exit 1; }
+echo "[3/3] Launching Steam..."
+mkdir -p "$HOME/.steam" && touch "$HOME/.steam/steam_install_agreed"
+exec distrobox enter gaming -- /usr/games/steam
+EOSETUP
+chmod +x "$ROOTFS/usr/local/bin/macromag-steam-setup"
 
 cat << 'EOSTEAM' > "$ROOTFS/usr/local/bin/macromag-steam"
 #!/bin/sh
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/games:$PATH"
 podman system migrate >/dev/null 2>&1 || true
 xhost +si:localuser:"$USER" >/dev/null 2>&1 || true
-if ! command -v distrobox >/dev/null 2>&1; then
-    mkdir -p "$HOME/.local"
-    python3 -c 'import urllib.request, subprocess; code = urllib.request.urlopen("https://raw.githubhttps://usercontent.com").read(); subprocess.run(["sh", "-s", "--", "--prefix", "'"$HOME/.local"'"], input=code)'
-fi
 if ! distrobox list 2>/dev/null | grep -q "gaming"; then
-    xfce4-terminal --title="Steam & Proton Auto-Setup" -e "sh -c 'export PATH=\"$HOME/.local/bin:/usr/local/bin:\$PATH\"; podman system migrate >/dev/null 2>&1 || true; echo [1/3] Creating Ubuntu 24.04 gaming container...; distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && echo [2/3] Installing Steam, Vulkan & 32-bit drivers... && distrobox enter gaming -- bash -c \"export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select \\\"I AGREE\\\" | sudo debconf-set-selections; echo steam steam/license note \\\"\\\" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && sudo ln -sf /usr/games/steam /usr/local/bin/steam && distrobox-export --app steam\" && echo [3/3] Launching Steam... && mkdir -p \"$HOME/.steam\" && touch \"$HOME/.steam/steam_install_agreed\" && distrobox enter gaming -- /usr/games/steam || (echo Setup failed - check details above; read -p Press_Enter)'"
+    exec xfce4-terminal --title="Steam Setup" -e "/usr/local/bin/macromag-steam-setup"
 else
     mkdir -p "$HOME/.steam" && touch "$HOME/.steam/steam_install_agreed"
     exec distrobox enter gaming -- /usr/games/steam
