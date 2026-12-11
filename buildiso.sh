@@ -6437,7 +6437,7 @@ printf "net.ipv4.ping_group_range=0 2147483647\n" > "$ROOTFS/etc/sysctl.d/99-pin
 
 
 # UBUNTU-STYLE AUTO-INSTALLER (GDY WYBRANO INSTALL W GRUB) + IKONA NA PULPICIE LIVE
-mkdir -p "$ROOTFS/etc/xdg/autostart"
+mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads"
 cat << 'EOAUTOI' > "$ROOTFS/usr/local/bin/mm-autoinstall-check"
 #!/bin/sh
 if grep -q "mm_install=1" /proc/cmdline 2>/dev/null; then
@@ -6498,7 +6498,7 @@ ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Invoke-Beep"
 
 # AUTOMATYCZNY START PULSEAUDIO + STEROWNIKI AUDIO DLA IKONY GLOSNOSCI I KOMENDY SING
 chroot "$ROOTFS" apk add --no-cache pulseaudio pulseaudio-alsa pulseaudio-utils alsa-utils pavucontrol xfce4-pulseaudio-plugin 2>/dev/null || true
-mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/modules-load.d"
+mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads" "$ROOTFS/etc/modules-load.d"
 printf "snd-hda-intel\nsnd-intel8x0\nsnd-ens1371\nsnd-bcm2835\n" > "$ROOTFS/etc/modules-load.d/audio.conf"
 
 cat << 'EOPULSE' > "$ROOTFS/etc/xdg/autostart/pulseaudio-macromag.desktop"
@@ -6550,7 +6550,7 @@ EOBAT
 
 # PRZYWROCENIE POWIADOMIEN XFCE + KATALOG APPSTORE + GRAFICZNY POLICY EDITOR (GPO)
 chroot "$ROOTFS" apk add --no-cache xfce4-notifyd zenity 2>/dev/null || true
-mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/macromag"
+mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads" "$ROOTFS/etc/macromag"
 printf "[Desktop Entry]\nType=Application\nName=XFCE Notification Daemon\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\nOnlyShowIn=XFCE;\n" > "$ROOTFS/etc/xdg/autostart/xfce4-notifyd.desktop"
 printf "vos_disabled=0\nterm_disabled=0\n" > "$ROOTFS/etc/macromag/vos.policy"
 
