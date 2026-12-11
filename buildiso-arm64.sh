@@ -1462,7 +1462,7 @@ class MCUWindow(Gtk.Window):
             ("2. Erase ESP32 Flash", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} erase_flash")),
             ("3. Flash .UF2 (Pico / Pico 2)", lambda w: self.flash_uf2()),
             ("4. MicroPython IDE (Thonny)", lambda w: subprocess.Popen(["thonny"])),
-            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {self.get_port()}"])),
+            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"sh -c 'python3 -m serial.tools.miniterm {self.get_port()} 115200 || picocom -b 115200 {self.get_port()}; exec sh'"])),
             ("6. Arduino CLI Board List", lambda w: self.run_cmd("arduino-cli board list")),
             ("7. Run Tiny C Test (tcc)", lambda w: self.run_tinyc_demo()),
             ("8. SSH to Pi Zero / Orange Pi", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'printf \"Target (user@ip): \"; read t; ssh $t; exec sh'"])),
@@ -5916,7 +5916,7 @@ APP_NAME="$2"
 if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
     xfce4-terminal --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME (ARM64) from Flathub ===; flatpak install -y flathub $APP_ID && flatpak run $APP_ID'"
 else
-    exec flatpak run "$APP_ID"
+    exec dbus-run-session dbus-run-session flatpak run "$APP_ID"
 fi
 EOFLRUN
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
@@ -6039,7 +6039,7 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
     xfce4-terminal --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME from Flathub ===; flatpak install --user -y flathub $APP_ID && flatpak run $APP_ID'"
 else
-    exec flatpak run "$APP_ID"
+    exec dbus-run-session dbus-run-session flatpak run "$APP_ID"
 fi
 EOFLRUN2
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
@@ -6059,7 +6059,7 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
     xfce4-terminal --hold --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME from Flathub ===; flatpak install --user -y flathub $APP_ID && flatpak run $APP_ID'"
 else
-    exec flatpak run "$APP_ID"
+    exec dbus-run-session dbus-run-session flatpak run "$APP_ID"
 fi
 EOFLRUN3
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
@@ -6112,7 +6112,7 @@ fi
 if ! flatpak info "$APP_ID" >/dev/null 2>&1; then
     xfce4-terminal --hold --title="Installing $APP_NAME" -e "sh -c 'echo === Installing $APP_NAME from Flathub ===; flatpak install --user -y flathub $APP_ID && flatpak override --user --device=all $APP_ID && flatpak run $APP_ID'"
 else
-    exec flatpak run "$APP_ID"
+    exec dbus-run-session dbus-run-session flatpak run "$APP_ID"
 fi
 EOFLRUN4
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
@@ -6330,7 +6330,7 @@ class MCUWindow(Gtk.Window):
             ("2. Erase ESP32 Flash", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} erase_flash")),
             ("3. Flash .UF2 (Pico / Pico 2)", lambda w: self.flash_uf2()),
             ("4. MicroPython IDE (Thonny)", lambda w: subprocess.Popen(["thonny"])),
-            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {self.get_port()}"])),
+            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"sh -c 'python3 -m serial.tools.miniterm {self.get_port()} 115200 || picocom -b 115200 {self.get_port()}; exec sh'"])),
             ("6. Arduino CLI Board List", lambda w: self.run_cmd("arduino-cli board list")),
             ("7. Run Tiny C Test (tcc)", lambda w: self.run_tinyc_demo()),
             ("8. SSH to Pi Zero / Orange Pi", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'printf \"Target (user@ip): \"; read t; ssh $t; exec sh'"])),
@@ -6498,7 +6498,7 @@ class MCUWindow(Gtk.Window):
             ("2. Erase ESP32 Flash", lambda w: self.run_cmd(f"{esp} --port {self.get_port()} erase_flash")),
             ("3. Flash .UF2 (Pico / Pico 2)", lambda w: self.flash_uf2()),
             ("4. MicroPython IDE (Thonny)", lambda w: subprocess.Popen(["thonny"])),
-            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {self.get_port()}"])),
+            ("5. Serial REPL (mpremote)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"sh -c 'python3 -m serial.tools.miniterm {self.get_port()} 115200 || picocom -b 115200 {self.get_port()}; exec sh'"])),
             ("6. Arduino CLI Board List", lambda w: self.run_cmd("arduino-cli board list")),
             ("7. Run Tiny C Test (tcc)", lambda w: self.run_tinyc_demo()),
             ("8. SSH to Pi Zero / Orange Pi", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'printf \"Target (user@ip): \"; read t; ssh $t; exec sh'"])),
