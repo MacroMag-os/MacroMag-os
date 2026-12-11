@@ -579,7 +579,7 @@ if [ -n "$SRC_LOGO" ] && [ -f "$SRC_LOGO" ]; then
     cp "$SRC_LOGO" "$ROOTFS/tmp/src_logo"
     chroot "$ROOTFS" convert /tmp/src_logo -resize 128x128 /usr/share/pixmaps/macromag-logo.png 2>/dev/null || cp "$SRC_LOGO" "$ROOTFS/usr/share/pixmaps/macromag-logo.png"
     chroot "$ROOTFS" convert -size 1920x1080 xc:"#07090e" \( /tmp/src_logo -resize 280x280 \) -gravity center -geometry +0-40 -composite /usr/share/backgrounds/macromag/default.png 2>/dev/null || cp "$SRC_LOGO" "build_rootfs/usr/share/backgrounds/macromag/default.png"
-    chroot "$ROOTFS" convert -size 1024x768 xc:"#07090e" \( /tmp/src_logo -resize 220x220 \) -gravity center -composite /tmp/grub_splash.png 2>/dev/null && mv "$ROOTFS/tmp/grub_splash.png" "$ISO_DIR/boot/grub/splash.png" || cp "build_rootfs/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png"
+    chroot "$ROOTFS" convert -size 1024x768 xc:"#07090e" \( /tmp/src_logo -resize 220x220 \) -gravity center -composite /tmp/grub_splash.png 2>/dev/null && mkdir -p "$ROOTFS/usr/share/macromag-boot" && cp -f "$ROOTFS/tmp/grub_splash.png" "$ROOTFS/usr/share/macromag-boot/splash.png" 2>/dev/null || true; mv "$ROOTFS/tmp/grub_splash.png" "$ISO_DIR/boot/grub/splash.png" || cp "build_rootfs/usr/share/backgrounds/macromag/default.png" "$ISO_DIR/boot/grub/splash.png"
     rm -f "$ROOTFS/tmp/src_logo"
 else
     chroot "$ROOTFS" convert -size 128x128 xc:black -fill white -gravity center -pointsize 54 -annotate 0 "MM" /usr/share/pixmaps/macromag-logo.png 2>/dev/null || true
@@ -5831,14 +5831,24 @@ umount /mnt/target/dev 2>/dev/null || true
 cp -rf /mnt/target/usr/share/macromag-boot/grub/* /mnt/target/boot/grub/ 2>/dev/null || true
 KFILE=$(basename $(ls /mnt/target/boot/vmlinuz* 2>/dev/null | head -n 1))
 IFILE=$(basename $(ls /mnt/target/boot/initramfs* 2>/dev/null | head -n 1))
-TFILE=$(find /mnt/target/boot/grub -name "theme.txt" 2>/dev/null | head -n 1 | sed 's|^/mnt/target||')
+mkdir -p /mnt/target/boot/grub/fonts
+cp -rf /mnt/target/usr/share/macromag-boot/* /mnt/target/boot/grub/ 2>/dev/null || true
+find /mnt/target/usr -name "unicode.pf2" -exec cp -f {} /mnt/target/boot/grub/fonts/unicode.pf2 \; 2>/dev/null || true
+TFILE=$(find /mnt/target/boot/grub -name "theme.txt" 2>/dev/null | head -n 1 | sed 's|/mnt/target||')
+SFILE=$(find /mnt/target/boot/grub -name "splash.png" 2>/dev/null | head -n 1 | sed 's|/mnt/target||')
 cat << EOGRUBFINAL > /mnt/target/boot/grub/grub.cfg
 set timeout=5
 set default=0
 insmod all_video
 insmod gfxterm
 insmod png
+insmod font
+if [ -f /boot/grub/fonts/unicode.pf2 ]; then
+    loadfont /boot/grub/fonts/unicode.pf2
+fi
+set gfxmode=1024x768,auto
 terminal_output gfxterm
+${SFILE:+background_image $SFILE}
 ${TFILE:+set theme=$TFILE}
 
 menuentry "MacroMag OS 3.0 Desktop" {
