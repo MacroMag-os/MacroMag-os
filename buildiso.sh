@@ -1462,6 +1462,9 @@ if [ -n "$CHOICE" ]; then
 fi
 EOSTORE
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
+chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
+grep -q "flatpak/exports/share" "$ROOTFS/etc/profile" 2>/dev/null || echo 'export XDG_DATA_DIRS="/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"' >> "$ROOTFS/etc/profile"
 
 cat << 'EOSTOREDESK' > "$ROOTFS/usr/share/applications/macromag-store.desktop"
 [Desktop Entry]
@@ -1889,6 +1892,9 @@ class StoreWin(Gtk.Window):
 win = StoreWin(); win.connect("destroy", Gtk.main_quit); win.show_all(); Gtk.main()
 EOSTOREGTK
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
+chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
+grep -q "flatpak/exports/share" "$ROOTFS/etc/profile" 2>/dev/null || echo 'export XDG_DATA_DIRS="/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"' >> "$ROOTFS/etc/profile"
 
 # === D. MONITOR ZASOBOW W STYLU WINDOWS TASK MANAGER (NAZWY CPU, GPU, RAM, DYSK, SIEC) ===
 cat << 'EOSYSMON' > "$ROOTFS/usr/local/bin/macromag-sysmon"
@@ -6301,6 +6307,9 @@ export GSK_RENDERER=cairo
 exec gnome-software "$@"
 EOSTORE
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
+chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
+grep -q "flatpak/exports/share" "$ROOTFS/etc/profile" 2>/dev/null || echo 'export XDG_DATA_DIRS="/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"' >> "$ROOTFS/etc/profile"
 sed -i 's|Exec=gnome-software|Exec=/usr/local/bin/macromag-store|g' "$ROOTFS"/usr/share/applications/*.desktop 2>/dev/null || true
 
 
@@ -6319,6 +6328,9 @@ export GSK_RENDERER=cairo
 exec gnome-software "$@"
 EOSTORE2
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
+chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
+chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
+grep -q "flatpak/exports/share" "$ROOTFS/etc/profile" 2>/dev/null || echo 'export XDG_DATA_DIRS="/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"' >> "$ROOTFS/etc/profile"
 
 mkdir -p "$ROOTFS/etc/sudoers.d" && printf "%%wheel ALL=(ALL) NOPASSWD: /usr/bin/flatpak remote-add *, /usr/bin/flatpak update *\n" > "$ROOTFS/etc/sudoers.d/macromag-flatpak" && chmod 440 "$ROOTFS/etc/sudoers.d/macromag-flatpak"
 
