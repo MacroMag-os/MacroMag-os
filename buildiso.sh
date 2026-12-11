@@ -6038,7 +6038,7 @@ fi
 echo "[1/3] Creating Ubuntu 24.04 gaming container..."
 distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y || { echo "Failed to create container"; read -p "Press Enter..."; exit 1; }
 echo "[2/3] Installing Steam, Vulkan and 32-bit drivers..."
-distrobox enter gaming -- bash -c 'export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select "I AGREE" | sudo debconf-set-selections; echo steam steam/license note "" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && distrobox-export --app steam' || { echo "Failed to install Steam"; read -p "Press Enter..."; exit 1; }
+distrobox enter gaming -- bash -c 'export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select "I AGREE" | sudo debconf-set-selections; echo steam steam/license note "" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386' || { echo "Failed to install Steam"; read -p "Press Enter..."; exit 1; }
 echo "[3/3] Launching Steam..."
 mkdir -p "$HOME/.steam" && touch "$HOME/.steam/steam_install_agreed"
 exec distrobox enter gaming -- /usr/games/steam
@@ -6053,6 +6053,7 @@ xhost +si:localuser:"$USER" >/dev/null 2>&1 || true
 if ! distrobox list 2>/dev/null | grep -q "gaming"; then
     exec xfce4-terminal --title="Steam Setup" -e "/usr/local/bin/macromag-steam-setup"
 else
+    rm -f "$HOME/.local/share/applications/"*steam*.desktop "$HOME/.local/share/applications/"*Steam*.desktop 2>/dev/null || true
     mkdir -p "$HOME/.steam" && touch "$HOME/.steam/steam_install_agreed"
     exec distrobox enter gaming -- /usr/games/steam
 fi
