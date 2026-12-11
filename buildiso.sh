@@ -6012,12 +6012,18 @@ chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.o
 
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#171a21"/><circle cx="42" cy="24" r="9" fill="none" stroke="#66c0f4" stroke-width="4"/><circle cx="42" cy="24" r="4" fill="#66c0f4"/><circle cx="24" cy="40" r="7" fill="none" stroke="#c7d5e0" stroke-width="4"/><line x1="29" y1="35" x2="36" y2="29" stroke="#c7d5e0" stroke-width="5"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-steam.svg"
 
+chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose curl bash shadow xhost 2>/dev/null || true
+chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
+curl -fsSL "https://https://githubusercontent.com89luca89/distrobox/main/install" | sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
+
 cat << 'EOSTEAMSH' > "$ROOTFS/usr/local/bin/macromag-steam"
 #!/bin/sh
-if ! flatpak info com.valvesoftware.Steam >/dev/null 2>&1; then
-    xfce4-terminal --title="Steam & Proton Setup" -e 'sh -c "echo === Installing Steam + Proton Runtime via Flathub ===; flatpak install -y flathub com.valvesoftware.Steam; echo Done! Launching Steam...; flatpak run com.valvesoftware.Steam"'
+sudo rc-service docker start >/dev/null 2>&1 || true
+xhost +si:localuser:"$USER" >/dev/null 2>&1 || true
+if ! distrobox list 2>/dev/null | grep -q "gaming"; then
+    xfce4-terminal --title="Steam Setup" -e "sh -c 'distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && distrobox enter gaming -- bash -c \"sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && distrobox-export --app steam\" && distrobox enter gaming -- steam'"
 else
-    exec flatpak run com.valvesoftware.Steam "$@"
+    exec distrobox enter gaming -- steam
 fi
 EOSTEAMSH
 chmod +x "$ROOTFS/usr/local/bin/macromag-steam"
@@ -6027,7 +6033,7 @@ cat << 'EOSTEAMDESK' > "$ROOTFS/usr/share/applications/macromag-steam.desktop"
 Type=Application
 Name=Steam
 Comment=Play Windows and Linux games with Steam Proton
-Exec=/usr/local/bin/mm-flatrun com.valvesoftware.Steam Steam
+Exec=/usr/local/bin/macromag-steam
 Icon=/usr/share/pixmaps/macromag-steam.svg
 Categories=Game;
 EOSTEAMDESK
