@@ -2904,6 +2904,11 @@ mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
+
+# Smartphone USB (MTP/iOS) and Bluetooth file transfer support
+chroot "$ROOTFS" apk add --no-cache gvfs gvfs-mtp gvfs-gphoto2 gvfs-afc libimobiledevice usbmuxd bluez blueman 2>/dev/null || true
+chroot "$ROOTFS" rc-update add bluetooth default 2>/dev/null || true
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
