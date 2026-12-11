@@ -5955,7 +5955,7 @@ while True:
         u, pw = data.split(":", 1)
         has_u = any(int(l.split(":")[2])>=1000 and l.split(":")[0] not in ("nobody", "macromag") for l in open("/etc/passwd") if len(l.split(":"))>=3 and l.split(":")[2].isdigit())
         if not has_u and u.isalnum() and pw:
-            subprocess.run(["adduser", "-D", "-s", "/bin/sh", "-G", "wheel", u])
+            subprocess.run(["adduser", "-D", "-g", u, "-s", "/bin/sh", "-G", "wheel", u])
             subprocess.run(["passwd", "-u", u])
             subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
             os.makedirs(f"/home/{u}/.config", exist_ok=True)
@@ -6102,6 +6102,10 @@ fi
 echo "[4/4] Cleaning up and finishing..." 
 
 cp -f /mnt/target/usr/share/macromag-boot/vmlinuz* /mnt/target/boot/ 2>/dev/null || true
+cp -f /etc/passwd /etc/shadow /etc/group /etc/gshadow /mnt/target/etc/ 2>/dev/null || true
+chmod 640 /mnt/target/etc/shadow /mnt/target/etc/gshadow 2>/dev/null || true
+cp -a /home/* /mnt/target/home/ 2>/dev/null || true
+rm -rf /mnt/target/home/*/Desktop/*install* /mnt/target/home/*/Desktop/*Install* /mnt/target/etc/skel/Desktop/*install* /mnt/target/etc/skel/Desktop/*Install* /mnt/target/usr/share/applications/*install* /mnt/target/etc/xdg/autostart/*setup* /mnt/target/etc/xdg/autostart/*install* 2>/dev/null || true
 cp -f /mnt/target/usr/share/macromag-boot/initramfs* /mnt/target/boot/ 2>/dev/null || true
 mount --bind /dev /mnt/target/dev 2>/dev/null || true
 mount --bind /proc /mnt/target/proc 2>/dev/null || true
@@ -6144,7 +6148,7 @@ ${SFILE:+background_image $SFILE}
 ${TFILE:+set theme=$TFILE}
 
 menuentry "MacroMag OS 3.0 Desktop" {
-    linux /boot/$KFILE root=$PART rootfstype=ext4 modules=sd-mod,usb-storage,ext4 rw
+    linux /boot/$KFILE root=$PART rootfstype=ext4 modules=sd-mod,usb-storage,ext4 rw quiet loglevel=3
     initrd /boot/$IFILE
 }
 EOGRUBFINAL

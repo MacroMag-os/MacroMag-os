@@ -5899,7 +5899,7 @@ while True:
         u, pw = data.split(":", 1)
         has_u = any(int(l.split(":")[2])>=1000 and l.split(":")[0] not in ("nobody", "macromag") for l in open("/etc/passwd") if len(l.split(":"))>=3 and l.split(":")[2].isdigit())
         if not has_u and u.isalnum() and pw:
-            subprocess.run(["adduser", "-D", "-s", "/bin/sh", "-G", "wheel", u])
+            subprocess.run(["adduser", "-D", "-g", u, "-s", "/bin/sh", "-G", "wheel", u])
             subprocess.run(["passwd", "-u", u])
             subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
             os.makedirs(f"/home/{u}/.config", exist_ok=True)
