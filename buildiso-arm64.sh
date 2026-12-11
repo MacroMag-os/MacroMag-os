@@ -44,7 +44,7 @@ COMM_URL="${PROTO_H}//dl-cdn.alpinelinux.org/alpine/v3.20/community"
 sed -i "s|#.*community|${COMM_URL}|" "$ROOTFS/etc/apk/repositories"
 grep -q "community" "$ROOTFS/etc/apk/repositories" || echo "${COMM_URL}" >> "$ROOTFS/etc/apk/repositories"
 chroot "$ROOTFS" /sbin/apk update
-chroot "$ROOTFS" /sbin/apk add --no-cache \
+chroot "$ROOTFS" /sbin/apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip \
     linux-firmware-rtl_nic linux-firmware-rtlwifi \
     curl ca-certificates openrc udev-init-scripts eudev dbus dbus-openrc dbus-x11 elogind elogind-openrc polkit-elogind libinput mesa-dri-gallium mesa-egl mesa-gl \
     xorg-server xf86-video-fbdev xf86-video-vesa xf86-video-modesetting xf86-video-fbdev xrandr open-vm-tools open-vm-tools-gtk \
@@ -1176,7 +1176,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
 # === INSTALACJA BRAKUJACYCH IKON PAPIRUS, WHISKER MENU, FASTFETCH, XRANDR ===
-chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd plymouth xfce4-taskmanager xfce4-screenshooter btop zenity py3-gobject gtk+3.0 pciutils 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd plymouth xfce4-taskmanager xfce4-screenshooter btop zenity py3-gobject gtk+3.0 pciutils 2>/dev/null || true
 
 # === 1. BOOT SPLASH: GENERUJEMY PRAWIDLOWY PPM P6 1024x768 Z TWOJEGO MM.PNG DO INITRAMFS ===
 python3 - << 'EOBOOT'
@@ -2394,7 +2394,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
 # === PRAWDZIWY BOOT SPLASH PLYMOUTH W OPENRC (SYSINIT -> LIGHTDM) ===
-chroot "$ROOTFS" apk add --no-cache plymouth 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip plymouth 2>/dev/null || true
 
 PLY_R="$ROOTFS/usr/share/plymouth/themes/macromag"
 mkdir -p "$PLY_R" "$ROOTFS/etc/plymouth" "$ROOTFS/run/plymouth"
@@ -2470,7 +2470,7 @@ chroot "$ROOTFS" rc-update add plymouth-quit default 2>/dev/null || true
 
 
 # === A. PRAWDZIWY BOOT SPLASH PLYMOUTH W OPENRC (SYSINIT -> LIGHTDM) ===
-chroot "$ROOTFS" apk add --no-cache plymouth 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip plymouth 2>/dev/null || true
 
 PLY_R="$ROOTFS/usr/share/plymouth/themes/macromag"
 mkdir -p "$PLY_R" "$ROOTFS/etc/plymouth" "$ROOTFS/run/plymouth"
@@ -3044,7 +3044,7 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
 
 
 # === ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU) ===
-chroot "$ROOTFS" sh -c "apk add --no-cache fastfetch || true"
+chroot "$ROOTFS" sh -c "apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip fastfetch || true"
 if [ -f "$ROOTFS/usr/bin/fastfetch" ]; then
     cp -f "$ROOTFS/usr/bin/fastfetch" "$ROOTFS/usr/local/bin/fastfetch-real"
     cat << 'EOFFWRAP' > "$ROOTFS/usr/local/bin/fastfetch"
@@ -3451,7 +3451,7 @@ sed -i "s/theme-name=Adwaita-dark/theme-name=MacroMag-Glass/g" "$ROOTFS/etc/ligh
 cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glass/gtk-3.0/gtk.css" 2>/dev/null || true
 
 
-chroot "$ROOTFS" apk add --no-cache lightdm-slick-greeter 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip lightdm-slick-greeter 2>/dev/null || true
 if [ -f "$ROOTFS/usr/sbin/slick-greeter" ]; then
     sed -i "s|greeter-session=.*|greeter-session=lightdm-slick-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
     cat << 'EOSLICK' > "$ROOTFS/etc/lightdm/slick-greeter.conf"
@@ -3467,7 +3467,7 @@ EOSLICK
 fi
 
 
-chroot "$ROOTFS" apk add --no-cache gnome-themes-extra adwaita-icon-theme 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip gnome-themes-extra adwaita-icon-theme 2>/dev/null || true
 sed -i "s|theme-name=.*|theme-name=Adwaita-dark|g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 cat << 'EOCSS2' > "$ROOTFS/etc/lightdm/greeter.css"
 window, #login_window, #login_window frame, #login_window box {
@@ -3481,7 +3481,7 @@ EOCSS2
 
 
 # === WLASNY, BEZRAMKOWY EKRAN LOGOWANIA W STYLU DEBIAN/GNOME (ZERO BIALEGO PROSTOKATA!) ===
-chroot "$ROOTFS" apk add --no-cache lightdm-dev 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip lightdm-dev 2>/dev/null || true
 
 cat << 'EOGREETPY' > "$ROOTFS/usr/local/bin/macromag-greeter"
 #!/usr/bin/env python3
@@ -3689,7 +3689,7 @@ EOBLUE
 
 
 # === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
-chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
 chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
 chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
@@ -3767,7 +3767,7 @@ EODOCKDESK
 
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
-chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
@@ -3799,7 +3799,7 @@ case "$1" in
         echo "[MacroMag Package Engine] Szukanie '$1' w repozytoriach MacroMag i Flathub..."
         if sudo mur install "$1" 2>/dev/null; then
             exit 0
-        elif sudo apk add --no-cache "$1" 2>/dev/null; then
+        elif sudo apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip "$1" 2>/dev/null; then
             exit 0
         else
             echo "[MacroMag Hub] Pobieranie uniwersalnej paczki z Flathub..."
@@ -3824,7 +3824,7 @@ chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
 
 # === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
-chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
@@ -4076,7 +4076,7 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
 
 
 # === ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU) ===
-chroot "$ROOTFS" sh -c "apk add --no-cache fastfetch || true"
+chroot "$ROOTFS" sh -c "apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip fastfetch || true"
 if [ -f "$ROOTFS/usr/bin/fastfetch" ]; then
     cp -f "$ROOTFS/usr/bin/fastfetch" "$ROOTFS/usr/local/bin/fastfetch-real"
     cat << 'EOFFWRAP' > "$ROOTFS/usr/local/bin/fastfetch"
@@ -4483,7 +4483,7 @@ sed -i "s/theme-name=Adwaita-dark/theme-name=MacroMag-Glass/g" "$ROOTFS/etc/ligh
 cat "$ROOTFS/etc/lightdm/greeter.css" >> "$ROOTFS/usr/share/themes/MacroMag-Glass/gtk-3.0/gtk.css" 2>/dev/null || true
 
 
-chroot "$ROOTFS" apk add --no-cache lightdm-slick-greeter 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip lightdm-slick-greeter 2>/dev/null || true
 if [ -f "$ROOTFS/usr/sbin/slick-greeter" ]; then
     sed -i "s|greeter-session=.*|greeter-session=lightdm-slick-greeter|g" "$ROOTFS/etc/lightdm/lightdm.conf"
     cat << 'EOSLICK' > "$ROOTFS/etc/lightdm/slick-greeter.conf"
@@ -4499,7 +4499,7 @@ EOSLICK
 fi
 
 
-chroot "$ROOTFS" apk add --no-cache gnome-themes-extra adwaita-icon-theme 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip gnome-themes-extra adwaita-icon-theme 2>/dev/null || true
 sed -i "s|theme-name=.*|theme-name=Adwaita-dark|g" "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 cat << 'EOCSS2' > "$ROOTFS/etc/lightdm/greeter.css"
 window, #login_window, #login_window frame, #login_window box {
@@ -4513,7 +4513,7 @@ EOCSS2
 
 
 # === WLASNY, BEZRAMKOWY EKRAN LOGOWANIA W STYLU DEBIAN/GNOME (ZERO BIALEGO PROSTOKATA!) ===
-chroot "$ROOTFS" apk add --no-cache lightdm-dev 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip lightdm-dev 2>/dev/null || true
 
 cat << 'EOGREETPY' > "$ROOTFS/usr/local/bin/macromag-greeter"
 #!/usr/bin/env python3
@@ -4679,7 +4679,7 @@ EOBLUE
 
 
 # === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
-chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
 chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
 chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
@@ -4757,7 +4757,7 @@ EODOCKDESK
 
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
-chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
@@ -4789,7 +4789,7 @@ case "$1" in
         echo "[MacroMag Package Engine] Szukanie '$1' w repozytoriach MacroMag i Flathub..."
         if sudo mur install "$1" 2>/dev/null; then
             exit 0
-        elif sudo apk add --no-cache "$1" 2>/dev/null; then
+        elif sudo apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip "$1" 2>/dev/null; then
             exit 0
         else
             echo "[MacroMag Hub] Pobieranie uniwersalnej paczki z Flathub..."
@@ -4814,7 +4814,7 @@ chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
 
 # === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
-chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
@@ -5027,7 +5027,7 @@ EOBLUE
 
 
 # === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
-chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
 chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
 chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
@@ -5105,7 +5105,7 @@ EODOCKDESK
 
 
 # === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
-chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
 # === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
@@ -5137,7 +5137,7 @@ case "$1" in
         echo "[MacroMag Package Engine] Szukanie '$1' w repozytoriach MacroMag i Flathub..."
         if sudo mur install "$1" 2>/dev/null; then
             exit 0
-        elif sudo apk add --no-cache "$1" 2>/dev/null; then
+        elif sudo apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip "$1" 2>/dev/null; then
             exit 0
         else
             echo "[MacroMag Hub] Pobieranie uniwersalnej paczki z Flathub..."
@@ -5162,7 +5162,7 @@ chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
 
 # === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
-chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
@@ -5212,7 +5212,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 
 # === VIRTUAL MACHINE (GNOME BOXES) Z IKONA "V" (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
 sed -i '/grub-mkrescue -o MacroMag-aarch64.iso/i \
-chroot "$ROOTFS" apk add --no-cache gnome-boxes qemu-system-aarch64 libvirt-daemon 2>/dev/null || true\
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip gnome-boxes qemu-system-aarch64 libvirt-daemon 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag libvirt 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag kvm 2>/dev/null || true\
 chroot "$ROOTFS" rc-update add libvirtd default 2>/dev/null || true\
@@ -5236,7 +5236,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 
 # === PRZYWROCENIE POWIADOMIEN SYSTEMOWYCH (XFCE4-NOTIFYD) ===
 sed -i '/grub-mkrescue -o MacroMag-aarch64.iso/i \
-chroot "$ROOTFS" apk add --no-cache xfce4-notifyd 2>/dev/null || true\
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip xfce4-notifyd 2>/dev/null || true\
 mkdir -p "$ROOTFS/etc/skel/.config/autostart"\
 printf "[Desktop Entry]\\nType=Application\\nName=Notification Daemon\\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\\n" > "$ROOTFS/etc/skel/.config/autostart/xfce4-notifyd.desktop"\
 rm -rf "$ROOTFS/home/macromag/.config/autostart"\
@@ -5248,7 +5248,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # === AKTUALIZACJA OKNA "ABOUT MACROMAG OS" DO WERSJI 3.0 XFCE (ZERO APPLE-STYLE) ===
 
 # === 1. PELNY EKRAN W VMWARE BEZ CZARNYCH PASOW (OPEN-VM-TOOLS-GTK + VMWARE-USER) ===
-chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-egl 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip mesa-dri-gallium mesa-egl 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/skel/.config/autostart" "$ROOTFS/home/macromag/.config/autostart"
 printf "[Desktop Entry]\nType=Application\nName=VMware User Agent\nExec=/usr/bin/vmware-user\n" > "$ROOTFS/etc/skel/.config/autostart/vmware-user.desktop"
 cp -f "$ROOTFS/etc/skel/.config/autostart/vmware-user.desktop" "$ROOTFS/home/macromag/.config/autostart/"
@@ -5387,7 +5387,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # === FINALNY EKRAN LOGOWANIA: NIEBIESKO-BIALA TAPETA W GTK.OVERLAY + WLASNY USERNAME I HASLO BEZ PRZYCISKU + ===
 
 # === SSH SERVER APP (100% ENGLISH, CLEAN SYNTAX) ===
-chroot "$ROOTFS" apk add --no-cache openssh 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip openssh 2>/dev/null || true
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="14" y="15" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/><circle cx="20" cy="20" r="2" fill="#22c55e"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-ssh-server.svg"
 cat << 'EOSSH' > "$ROOTFS/usr/local/bin/macromag-ssh-app"
 #!/bin/sh
@@ -5641,7 +5641,7 @@ python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 
 # === VIRTUAL MACHINE (GNOME BOXES + QEMU/KVM) Z IKONA SERWERA (100% ENGLISH) ===
-chroot "$ROOTFS" apk add --no-cache gnome-boxes qemu-system-aarch64 libvirt-daemon 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip gnome-boxes qemu-system-aarch64 libvirt-daemon 2>/dev/null || true
 chroot "$ROOTFS" rc-update add libvirtd default 2>/dev/null || true
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="14" y="14" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="19" r="2" fill="#22c55e"/><rect x="14" y="27" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="32" r="2" fill="#22c55e"/><rect x="14" y="40" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="45" r="2" fill="#38bdf8"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-vm-server.svg"
 cat << 'EOVMD' > "$ROOTFS/usr/share/applications/macromag-vm.desktop"
@@ -5657,7 +5657,7 @@ EOVMD
 
 rm -f "$ROOTFS/usr/bin/fmtutil-sys" "$ROOTFS/usr/bin/fmtutil"
 # === PELNE WSPARCIE ROZRUCHOWE DLA RASPBERRY PI (RPI 3 / 4 / 5) ORAZ UEFI ARM64 ===
-chroot "$ROOTFS" apk add --no-cache linux-rpi raspberrypi-bootloader u-boot-raspberrypi 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip linux-rpi raspberrypi-bootloader u-boot-raspberrypi 2>/dev/null || true
 mkdir -p "$ISO_DIR/overlays"
 cp -rf "$ROOTFS/boot/"* "$ISO_DIR/" 2>/dev/null || true
 cp -rf "$ROOTFS/boot/dtbs-rpi/"* "$ISO_DIR/" 2>/dev/null || true
@@ -5680,7 +5680,7 @@ EORPICMD
 
 
 # === 1. OPTYMALIZACJA DLA RASPBERRY PI 3 (1 GB RAM): ZRAM W PAMIECI (ZERO ZUZYCIA KARTY SD) ===
-chroot "$ROOTFS" apk add --no-cache zram-init mesa-dri-gallium mesa-vulkan-broadcom flatpak gnome-software gnome-software-plugin-flatpak curl bash parted e2fsprogs rsync 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip zram-init mesa-dri-gallium mesa-vulkan-broadcom flatpak gnome-software gnome-software-plugin-flatpak curl bash parted e2fsprogs rsync 2>/dev/null || true
 chroot "$ROOTFS" rc-update add zram-init default 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 rm -f "$ROOTFS/etc/xdg/autostart/org.gnome.Software.desktop" "$ROOTFS/etc/xdg/autostart/gnome-software-service.desktop"
@@ -5805,7 +5805,7 @@ chroot "$ROOTFS" update-desktop-database /usr/share/applications 2>/dev/null || 
 
 # === NAPRAWA SKLEPU APP STORE (USUNIECIE APK-POLKIT2) + PEWNA REJESTRACJA FLATHUB ===
 chroot "$ROOTFS" apk del gnome-software-plugin-apk 2>/dev/null || true
-chroot "$ROOTFS" apk add --no-cache ca-certificates fuse3 xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip ca-certificates fuse3 xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
 chroot "$ROOTFS" update-ca-certificates 2>/dev/null || true
 curl -fsSL https://dl.flathub.org/repo/flathub.flatpakrepo -o "$ROOTFS/tmp/flathub.flatpakrepo" 2>/dev/null || true
 mkdir -p "$ROOTFS/var/lib/flatpak" && chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo 2>/dev/null || true 2>/dev/null || true
@@ -5826,7 +5826,7 @@ chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 
 
 # === DEFINITYWNA NAPRAWA SKLEPU (USUNIECIE LIBGS_PLUGIN_APK.SO) + BUBBLEWRAP DLA FLATPAK / STEAM ===
-chroot "$ROOTFS" apk add --no-cache bubblewrap dbus-x11 xdg-desktop-portal xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip bubblewrap dbus-x11 xdg-desktop-portal xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
 rm -f "$ROOTFS"/usr/lib/gnome-software/plugins-*/libgs_plugin_apk.so 2>/dev/null || true
 chmod u+s "$ROOTFS/usr/bin/bwrap" 2>/dev/null || true
 
@@ -5900,7 +5900,7 @@ chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 printf "#!/bin/sh\nexec ip -c a \"\$@\"\n" > "$ROOTFS/usr/local/bin/ipconfig" && chmod +x "$ROOTFS/usr/local/bin/ipconfig"
 
 # === NAPRAWA PING DLA ZWYKLYCH UZYTKOWNIKOW (BEZ ROOTA) ===
-chroot "$ROOTFS" apk add --no-cache iputils 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip iputils 2>/dev/null || true
 chmod u+s "$ROOTFS/bin/ping" "$ROOTFS/bin/busybox" 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/sysctl.d"
 printf "net.ipv4.ping_group_range=0 2147483647\n" > "$ROOTFS/etc/sysctl.d/99-ping.conf"
@@ -5944,7 +5944,7 @@ ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Invoke-Beep"
 
 
 # === AUTOMATYCZNY START PULSEAUDIO + STEROWNIKI AUDIO DLA IKONY GLOSNOSCI I KOMENDY SING ===
-chroot "$ROOTFS" apk add --no-cache pulseaudio pulseaudio-alsa pulseaudio-utils alsa-utils pavucontrol xfce4-pulseaudio-plugin 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip pulseaudio pulseaudio-alsa pulseaudio-utils alsa-utils pavucontrol xfce4-pulseaudio-plugin 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/modules-load.d"
 printf "snd-hda-intel\nsnd-intel8x0\nsnd-ens1371\nsnd-bcm2835\n" > "$ROOTFS/etc/modules-load.d/audio.conf"
 
@@ -5958,7 +5958,7 @@ EOPULSE
 
 
 # === NAPRAWA LOCK SCREEN, NAZWY KONTA NA PASKU ORAZ BLOKADA TWORZENIA WIELU KONT ===
-chroot "$ROOTFS" apk add --no-cache light-locker xfce4-screensaver 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip light-locker xfce4-screensaver 2>/dev/null || true
 
 # Wymuszenie dzialania Lock Screen przez dm-tool lock / light-locker-command
 cat << 'EOLOCK' > "$ROOTFS/usr/local/bin/xflock4"
@@ -5984,7 +5984,7 @@ printf "[Desktop Entry]\nType=Application\nName=Mute System Bell\nExec=xset b of
 
 
 # === PRZYWROCENIE POWIADOMIEN XFCE + KATALOG APPSTORE + GRAFICZNY POLICY EDITOR (GPO) ===
-chroot "$ROOTFS" apk add --no-cache xfce4-notifyd zenity 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip xfce4-notifyd zenity 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/macromag"
 printf "[Desktop Entry]\nType=Application\nName=XFCE Notification Daemon\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\nOnlyShowIn=XFCE;\n" > "$ROOTFS/etc/xdg/autostart/xfce4-notifyd.desktop"
 printf "vos_disabled=0\nterm_disabled=0\n" > "$ROOTFS/etc/macromag/vos.policy"
@@ -6039,7 +6039,7 @@ EOPOLDESK
 
 
 # === NAPRAWA RENDEROWANIA KAFELKOW EXPLORE W APP STORE (APPSTREAM + LIBRSVG) ===
-chroot "$ROOTFS" apk add --no-cache appstream appstream-glib librsvg shared-mime-info hicolor-icon-theme adwaita-icon-theme 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip appstream appstream-glib librsvg shared-mime-info hicolor-icon-theme adwaita-icon-theme 2>/dev/null || true
 chroot "$ROOTFS" update-mime-database /usr/share/mime 2>/dev/null || true
 chroot "$ROOTFS" gtk-update-icon-cache -f /usr/share/icons/Adwaita 2>/dev/null || true
 
@@ -6108,7 +6108,7 @@ grub-mkrescue -o MacroMag-aarch64.iso "$ISO_DIR"
 
 # === BUDOWANIE GOTOWEGO OBRAZU KARTY SD (.IMG) DLA RASPBERRY PI 3 MODEL B ===
 echo "[RPI3] Generating bootable SD card image MacroMag-RaspberryPi3-ARM64.img..."
-chroot "$ROOTFS" apk add --no-cache linux-rpi raspberrypi-bootloader 2>/dev/null || true
+chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip linux-rpi raspberrypi-bootloader 2>/dev/null || true
 
 IMG_FILE="MacroMag-RaspberryPi3-ARM64.img"
 dd if=/dev/zero of="$IMG_FILE" bs=1M count=5500 status=none
@@ -6166,3 +6166,20 @@ umount /mnt/rpi_boot /mnt/rpi_root
 losetup -d "$LOOP_DEV"
 xz -T0 -3 "$IMG_FILE"
 echo "[OK] Generated MacroMag-RaspberryPi3-ARM64.img.xz ready for SD card!"
+
+
+# Konfiguracja 2 GB Swap dla Raspberry Pi (ochrona przed OOM na 1 GB RAM)
+cat << 'EOSWAP' > /etc/local.d/macromag-swap.start
+#!/bin/sh
+if [ ! -f /swapfile ] && [ -w / ]; then
+    fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null 2>&1
+fi
+if [ -f /swapfile ]; then
+    swapon /swapfile 2>/dev/null || true
+fi
+EOSWAP
+chmod +x /etc/local.d/macromag-swap.start
+rc-update add local default 2>/dev/null || true
+rc-update add bluetooth default 2>/dev/null || true
