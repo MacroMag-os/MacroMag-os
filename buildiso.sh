@@ -6021,16 +6021,20 @@ chroot "$ROOTFS" apk add --no-cache podman docker docker-cli-compose curl bash s
 chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
 curl -fsSL "https://https://githubusercontent.com89luca89/distrobox/main/install" | sh -s -- --prefix "$ROOTFS/usr/local" 2>/dev/null || true
 
-cat << 'EOSTEAMSH' > "$ROOTFS/usr/local/bin/macromag-steam"
+cat << 'EOSTEAM' > "$ROOTFS/usr/local/bin/macromag-steam"
 #!/bin/sh
-grep -q "^$USER:" /etc/subuid 2>/dev/null || sudo sh -c "echo '$USER:100000:65536' >> /etc/subuid; echo '$USER:100000:65536' >> /etc/subgid; rc-service cgroups start"; podman system migrate >/dev/null 2>&1 || true >/dev/null 2>&1 || true
+export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+if ! grep -q "^$USER:" /etc/subuid 2>/dev/null; then
+    sudo sh -c "printf '$USER:100000:65536\n' >> /etc/subuid; printf '$USER:100000:65536\n' >> /etc/subgid; rc-service cgroups start" >/dev/null 2>&1 || true
+    podman system migrate >/dev/null 2>&1 || true
+fi
 xhost +si:localuser:"$USER" >/dev/null 2>&1 || true
 if ! distrobox list 2>/dev/null | grep -q "gaming"; then
-    xfce4-terminal --title="Steam & Proton Setup" -e "sh -c 'echo Initializing Steam container...; distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && distrobox enter gaming -- bash -c \"sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && distrobox-export --app steam\" && distrobox enter gaming -- steam || (echo Error occurred; read -p Press_Enter)'"
+    xfce4-terminal --title="Steam & Proton Auto-Setup" -e "sh -c 'echo [1/3] Creating Ubuntu 24.04 gaming container...; distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && echo [2/3] Installing Steam, Vulkan & 32-bit drivers... && distrobox enter gaming -- bash -c \"export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select \\\"I AGREE\\\" | sudo debconf-set-selections; echo steam steam/license note \\\"\\\" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && distrobox-export --app steam\" && echo [3/3] Launching Steam... && distrobox enter gaming -- steam'"
 else
     exec distrobox enter gaming -- steam
 fi
-EOSTEAMSH
+EOSTEAM
 chmod +x "$ROOTFS/usr/local/bin/macromag-steam"
 
 cat << 'EOSTEAMDESK' > "$ROOTFS/usr/share/applications/macromag-steam.desktop"
