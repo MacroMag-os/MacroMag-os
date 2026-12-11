@@ -1461,6 +1461,96 @@ if [ -n "$CHOICE" ]; then
     xfce4-terminal --title="Installing $CHOICE..." -e "sh -c 'sudo mur install $CHOICE; echo; read -p \"Done! Press Enter to close...\" _'"
 fi
 EOSTORE
+
+# === MacroMag MCU Control Center (ESP32 / Arduino / MicroPython / TinyC / JSON) ===
+chroot "$ROOTFS" apk add --no-cache tcc jq py3-pip py3-serial minicom thonny usbutils 2>/dev/null || true
+chroot "$ROOTFS" pip3 install --break-system-packages esptool mpremote adafruit-ampy 2>/dev/null || true
+curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz" | tar -xz -C "$ROOTFS/usr/local/bin/" arduino-cli 2>/dev/null || true
+
+for U in $(awk -F: '$3>=1000 && $1!="nobody" {print $1}' "$ROOTFS/etc/passwd"); do
+    chroot "$ROOTFS" addgroup "$U" dialout 2>/dev/null || true
+done
+
+cat << 'EOMCU' > "$ROOTFS/usr/local/bin/macromag-mcu-center"
+#!/usr/bin/env python3
+import gi, subprocess, glob, os, threading
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+
+class MCUWindow(Gtk.Window):
+    def __init__(self, port=""):
+        super().__init__(title="MacroMag MCU Control Center")
+        self.set_default_size(540, 420)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        vbox.set_margin_top(16); vbox.set_margin_bottom(16)
+        vbox.set_margin_start(16); vbox.set_margin_end(16)
+        self.add(vbox)
+
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        active_port = port if port in ports else (ports[0] if ports else "Brak płytki USB")
+
+        lbl = Gtk.Label()
+        lbl.set_markup(f"<big><b>Wykryto mikrokontroler USB</b></big>\nPort: <b>{active_port}</b>")
+        vbox.pack_start(lbl, False, False, 0)
+
+        self.log = Gtk.TextView()
+        self.log.set_editable(False)
+        self.log.get_buffer().set_text(f"Gotowy do pracy z ESP32 / Arduino / MicroPython / TinyC / JSON.\nAktywne porty: {', '.join(ports) if ports else 'brak'}\n")
+        sw = Gtk.ScrolledWindow()
+        sw.set_min_content_height(150)
+        sw.add(self.log)
+        vbox.pack_start(sw, True, True, 0)
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
+        vbox.pack_start(grid, False, False, 0)
+
+        btns = [
+            ("Sprawdź układ (esptool)", lambda w: self.run_cmd(f"esptool.py --port {active_port} chip_id")),
+            ("Otwórz Thonny (MicroPython)", lambda w: subprocess.Popen(["thonny"])),
+            ("Monitor Portu (115200)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {active_port}"])),
+            ("Arduino CLI / IDE", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'arduino-cli board list; exec sh'"])),
+            ("Środowisko Tiny C (tcc)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'tcc -v; echo Gotowy kompilator TinyC; exec sh'"])),
+            ("Test JSON (jq + python)", lambda w: self.run_cmd("python3 -c 'import json; print(json.dumps({\"board\": \"ESP32\", \"os\": \"MacroMag 3.0\"}, indent=2))'"))
+        ]
+        for idx, (title, cb) in enumerate(btns):
+            b = Gtk.Button(label=title)
+            b.connect("clicked", cb)
+            grid.attach(b, idx % 2, idx // 2, 1, 1)
+
+    def run_cmd(self, cmd):
+        buf = self.log.get_buffer()
+        buf.set_text(f"$ {cmd}\nWykonywanie...\n")
+        def worker():
+            res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+            out = (res.stdout or "") + (res.stderr or "")
+            GLib.idle_add(buf.set_text, f"$ {cmd}\n{out}")
+        threading.Thread(target=worker, daemon=True).start()
+
+win = MCUWindow(os.sys.argv[1] if len(os.sys.argv) > 1 else "")
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()
+EOMCU
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+
+mkdir -p "$ROOTFS/usr/share/applications"
+cat << 'EODESK' > "$ROOTFS/usr/share/applications/macromag-mcu.desktop"
+[Desktop Entry]
+Name=MacroMag MCU Control Center
+Comment=ESP32, Arduino, MicroPython, Tiny C & JSON Studio
+Exec=/usr/local/bin/macromag-mcu-center
+Icon=utilities-terminal
+Terminal=false
+Type=Application
+Categories=Development;Electronics;
+EODESK
+
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+EOUDEV
+
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
 chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
@@ -1891,6 +1981,96 @@ class StoreWin(Gtk.Window):
 
 win = StoreWin(); win.connect("destroy", Gtk.main_quit); win.show_all(); Gtk.main()
 EOSTOREGTK
+
+# === MacroMag MCU Control Center (ESP32 / Arduino / MicroPython / TinyC / JSON) ===
+chroot "$ROOTFS" apk add --no-cache tcc jq py3-pip py3-serial minicom thonny usbutils 2>/dev/null || true
+chroot "$ROOTFS" pip3 install --break-system-packages esptool mpremote adafruit-ampy 2>/dev/null || true
+curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz" | tar -xz -C "$ROOTFS/usr/local/bin/" arduino-cli 2>/dev/null || true
+
+for U in $(awk -F: '$3>=1000 && $1!="nobody" {print $1}' "$ROOTFS/etc/passwd"); do
+    chroot "$ROOTFS" addgroup "$U" dialout 2>/dev/null || true
+done
+
+cat << 'EOMCU' > "$ROOTFS/usr/local/bin/macromag-mcu-center"
+#!/usr/bin/env python3
+import gi, subprocess, glob, os, threading
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+
+class MCUWindow(Gtk.Window):
+    def __init__(self, port=""):
+        super().__init__(title="MacroMag MCU Control Center")
+        self.set_default_size(540, 420)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        vbox.set_margin_top(16); vbox.set_margin_bottom(16)
+        vbox.set_margin_start(16); vbox.set_margin_end(16)
+        self.add(vbox)
+
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        active_port = port if port in ports else (ports[0] if ports else "Brak płytki USB")
+
+        lbl = Gtk.Label()
+        lbl.set_markup(f"<big><b>Wykryto mikrokontroler USB</b></big>\nPort: <b>{active_port}</b>")
+        vbox.pack_start(lbl, False, False, 0)
+
+        self.log = Gtk.TextView()
+        self.log.set_editable(False)
+        self.log.get_buffer().set_text(f"Gotowy do pracy z ESP32 / Arduino / MicroPython / TinyC / JSON.\nAktywne porty: {', '.join(ports) if ports else 'brak'}\n")
+        sw = Gtk.ScrolledWindow()
+        sw.set_min_content_height(150)
+        sw.add(self.log)
+        vbox.pack_start(sw, True, True, 0)
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
+        vbox.pack_start(grid, False, False, 0)
+
+        btns = [
+            ("Sprawdź układ (esptool)", lambda w: self.run_cmd(f"esptool.py --port {active_port} chip_id")),
+            ("Otwórz Thonny (MicroPython)", lambda w: subprocess.Popen(["thonny"])),
+            ("Monitor Portu (115200)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {active_port}"])),
+            ("Arduino CLI / IDE", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'arduino-cli board list; exec sh'"])),
+            ("Środowisko Tiny C (tcc)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'tcc -v; echo Gotowy kompilator TinyC; exec sh'"])),
+            ("Test JSON (jq + python)", lambda w: self.run_cmd("python3 -c 'import json; print(json.dumps({\"board\": \"ESP32\", \"os\": \"MacroMag 3.0\"}, indent=2))'"))
+        ]
+        for idx, (title, cb) in enumerate(btns):
+            b = Gtk.Button(label=title)
+            b.connect("clicked", cb)
+            grid.attach(b, idx % 2, idx // 2, 1, 1)
+
+    def run_cmd(self, cmd):
+        buf = self.log.get_buffer()
+        buf.set_text(f"$ {cmd}\nWykonywanie...\n")
+        def worker():
+            res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+            out = (res.stdout or "") + (res.stderr or "")
+            GLib.idle_add(buf.set_text, f"$ {cmd}\n{out}")
+        threading.Thread(target=worker, daemon=True).start()
+
+win = MCUWindow(os.sys.argv[1] if len(os.sys.argv) > 1 else "")
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()
+EOMCU
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+
+mkdir -p "$ROOTFS/usr/share/applications"
+cat << 'EODESK' > "$ROOTFS/usr/share/applications/macromag-mcu.desktop"
+[Desktop Entry]
+Name=MacroMag MCU Control Center
+Comment=ESP32, Arduino, MicroPython, Tiny C & JSON Studio
+Exec=/usr/local/bin/macromag-mcu-center
+Icon=utilities-terminal
+Terminal=false
+Type=Application
+Categories=Development;Electronics;
+EODESK
+
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+EOUDEV
+
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
 chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
@@ -6306,6 +6486,96 @@ export GSK_RENDERER=cairo
 export GSK_RENDERER=cairo
 exec gnome-software "$@"
 EOSTORE
+
+# === MacroMag MCU Control Center (ESP32 / Arduino / MicroPython / TinyC / JSON) ===
+chroot "$ROOTFS" apk add --no-cache tcc jq py3-pip py3-serial minicom thonny usbutils 2>/dev/null || true
+chroot "$ROOTFS" pip3 install --break-system-packages esptool mpremote adafruit-ampy 2>/dev/null || true
+curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz" | tar -xz -C "$ROOTFS/usr/local/bin/" arduino-cli 2>/dev/null || true
+
+for U in $(awk -F: '$3>=1000 && $1!="nobody" {print $1}' "$ROOTFS/etc/passwd"); do
+    chroot "$ROOTFS" addgroup "$U" dialout 2>/dev/null || true
+done
+
+cat << 'EOMCU' > "$ROOTFS/usr/local/bin/macromag-mcu-center"
+#!/usr/bin/env python3
+import gi, subprocess, glob, os, threading
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+
+class MCUWindow(Gtk.Window):
+    def __init__(self, port=""):
+        super().__init__(title="MacroMag MCU Control Center")
+        self.set_default_size(540, 420)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        vbox.set_margin_top(16); vbox.set_margin_bottom(16)
+        vbox.set_margin_start(16); vbox.set_margin_end(16)
+        self.add(vbox)
+
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        active_port = port if port in ports else (ports[0] if ports else "Brak płytki USB")
+
+        lbl = Gtk.Label()
+        lbl.set_markup(f"<big><b>Wykryto mikrokontroler USB</b></big>\nPort: <b>{active_port}</b>")
+        vbox.pack_start(lbl, False, False, 0)
+
+        self.log = Gtk.TextView()
+        self.log.set_editable(False)
+        self.log.get_buffer().set_text(f"Gotowy do pracy z ESP32 / Arduino / MicroPython / TinyC / JSON.\nAktywne porty: {', '.join(ports) if ports else 'brak'}\n")
+        sw = Gtk.ScrolledWindow()
+        sw.set_min_content_height(150)
+        sw.add(self.log)
+        vbox.pack_start(sw, True, True, 0)
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
+        vbox.pack_start(grid, False, False, 0)
+
+        btns = [
+            ("Sprawdź układ (esptool)", lambda w: self.run_cmd(f"esptool.py --port {active_port} chip_id")),
+            ("Otwórz Thonny (MicroPython)", lambda w: subprocess.Popen(["thonny"])),
+            ("Monitor Portu (115200)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {active_port}"])),
+            ("Arduino CLI / IDE", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'arduino-cli board list; exec sh'"])),
+            ("Środowisko Tiny C (tcc)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'tcc -v; echo Gotowy kompilator TinyC; exec sh'"])),
+            ("Test JSON (jq + python)", lambda w: self.run_cmd("python3 -c 'import json; print(json.dumps({\"board\": \"ESP32\", \"os\": \"MacroMag 3.0\"}, indent=2))'"))
+        ]
+        for idx, (title, cb) in enumerate(btns):
+            b = Gtk.Button(label=title)
+            b.connect("clicked", cb)
+            grid.attach(b, idx % 2, idx // 2, 1, 1)
+
+    def run_cmd(self, cmd):
+        buf = self.log.get_buffer()
+        buf.set_text(f"$ {cmd}\nWykonywanie...\n")
+        def worker():
+            res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+            out = (res.stdout or "") + (res.stderr or "")
+            GLib.idle_add(buf.set_text, f"$ {cmd}\n{out}")
+        threading.Thread(target=worker, daemon=True).start()
+
+win = MCUWindow(os.sys.argv[1] if len(os.sys.argv) > 1 else "")
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()
+EOMCU
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+
+mkdir -p "$ROOTFS/usr/share/applications"
+cat << 'EODESK' > "$ROOTFS/usr/share/applications/macromag-mcu.desktop"
+[Desktop Entry]
+Name=MacroMag MCU Control Center
+Comment=ESP32, Arduino, MicroPython, Tiny C & JSON Studio
+Exec=/usr/local/bin/macromag-mcu-center
+Icon=utilities-terminal
+Terminal=false
+Type=Application
+Categories=Development;Electronics;
+EODESK
+
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+EOUDEV
+
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
 chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
@@ -6327,6 +6597,96 @@ export GSK_RENDERER=cairo
 export GSK_RENDERER=cairo
 exec gnome-software "$@"
 EOSTORE2
+
+# === MacroMag MCU Control Center (ESP32 / Arduino / MicroPython / TinyC / JSON) ===
+chroot "$ROOTFS" apk add --no-cache tcc jq py3-pip py3-serial minicom thonny usbutils 2>/dev/null || true
+chroot "$ROOTFS" pip3 install --break-system-packages esptool mpremote adafruit-ampy 2>/dev/null || true
+curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz" | tar -xz -C "$ROOTFS/usr/local/bin/" arduino-cli 2>/dev/null || true
+
+for U in $(awk -F: '$3>=1000 && $1!="nobody" {print $1}' "$ROOTFS/etc/passwd"); do
+    chroot "$ROOTFS" addgroup "$U" dialout 2>/dev/null || true
+done
+
+cat << 'EOMCU' > "$ROOTFS/usr/local/bin/macromag-mcu-center"
+#!/usr/bin/env python3
+import gi, subprocess, glob, os, threading
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+
+class MCUWindow(Gtk.Window):
+    def __init__(self, port=""):
+        super().__init__(title="MacroMag MCU Control Center")
+        self.set_default_size(540, 420)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        vbox.set_margin_top(16); vbox.set_margin_bottom(16)
+        vbox.set_margin_start(16); vbox.set_margin_end(16)
+        self.add(vbox)
+
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        active_port = port if port in ports else (ports[0] if ports else "Brak płytki USB")
+
+        lbl = Gtk.Label()
+        lbl.set_markup(f"<big><b>Wykryto mikrokontroler USB</b></big>\nPort: <b>{active_port}</b>")
+        vbox.pack_start(lbl, False, False, 0)
+
+        self.log = Gtk.TextView()
+        self.log.set_editable(False)
+        self.log.get_buffer().set_text(f"Gotowy do pracy z ESP32 / Arduino / MicroPython / TinyC / JSON.\nAktywne porty: {', '.join(ports) if ports else 'brak'}\n")
+        sw = Gtk.ScrolledWindow()
+        sw.set_min_content_height(150)
+        sw.add(self.log)
+        vbox.pack_start(sw, True, True, 0)
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
+        vbox.pack_start(grid, False, False, 0)
+
+        btns = [
+            ("Sprawdź układ (esptool)", lambda w: self.run_cmd(f"esptool.py --port {active_port} chip_id")),
+            ("Otwórz Thonny (MicroPython)", lambda w: subprocess.Popen(["thonny"])),
+            ("Monitor Portu (115200)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {active_port}"])),
+            ("Arduino CLI / IDE", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'arduino-cli board list; exec sh'"])),
+            ("Środowisko Tiny C (tcc)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'tcc -v; echo Gotowy kompilator TinyC; exec sh'"])),
+            ("Test JSON (jq + python)", lambda w: self.run_cmd("python3 -c 'import json; print(json.dumps({\"board\": \"ESP32\", \"os\": \"MacroMag 3.0\"}, indent=2))'"))
+        ]
+        for idx, (title, cb) in enumerate(btns):
+            b = Gtk.Button(label=title)
+            b.connect("clicked", cb)
+            grid.attach(b, idx % 2, idx // 2, 1, 1)
+
+    def run_cmd(self, cmd):
+        buf = self.log.get_buffer()
+        buf.set_text(f"$ {cmd}\nWykonywanie...\n")
+        def worker():
+            res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+            out = (res.stdout or "") + (res.stderr or "")
+            GLib.idle_add(buf.set_text, f"$ {cmd}\n{out}")
+        threading.Thread(target=worker, daemon=True).start()
+
+win = MCUWindow(os.sys.argv[1] if len(os.sys.argv) > 1 else "")
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()
+EOMCU
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+
+mkdir -p "$ROOTFS/usr/share/applications"
+cat << 'EODESK' > "$ROOTFS/usr/share/applications/macromag-mcu.desktop"
+[Desktop Entry]
+Name=MacroMag MCU Control Center
+Comment=ESP32, Arduino, MicroPython, Tiny C & JSON Studio
+Exec=/usr/local/bin/macromag-mcu-center
+Icon=utilities-terminal
+Terminal=false
+Type=Application
+Categories=Development;Electronics;
+EODESK
+
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+EOUDEV
+
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
 chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://flathub.org 2>/dev/null || true
 chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
