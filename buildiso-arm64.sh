@@ -2467,6 +2467,21 @@ chmod +x "$ROOTFS/etc/init.d/plymouth-quit"
 
 chroot "$ROOTFS" rc-update add plymouth-start sysinit 2>/dev/null || true
 chroot "$ROOTFS" rc-update add plymouth-quit default 2>/dev/null || true
+mkdir -p /etc/local.d
+cat << 'EOSWAP' > /etc/local.d/macromag-swap.start
+#!/bin/sh
+if [ ! -f /swapfile ] && [ -w / ]; then
+    fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null 2>&1
+fi
+if [ -f /swapfile ]; then
+    swapon /swapfile 2>/dev/null || true
+fi
+EOSWAP
+chmod +x /etc/local.d/macromag-swap.start
+rc-update add local default 2>/dev/null || true
+rc-update add bluetooth default 2>/dev/null || true
 
 
 # === A. PRAWDZIWY BOOT SPLASH PLYMOUTH W OPENRC (SYSINIT -> LIGHTDM) ===
@@ -6166,20 +6181,3 @@ umount /mnt/rpi_boot /mnt/rpi_root
 losetup -d "$LOOP_DEV"
 xz -T0 -3 "$IMG_FILE"
 echo "[OK] Generated MacroMag-RaspberryPi3-ARM64.img.xz ready for SD card!"
-
-
-# Konfiguracja 2 GB Swap dla Raspberry Pi (ochrona przed OOM na 1 GB RAM)
-cat << 'EOSWAP' > /etc/local.d/macromag-swap.start
-#!/bin/sh
-if [ ! -f /swapfile ] && [ -w / ]; then
-    fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
-    chmod 600 /swapfile
-    mkswap /swapfile >/dev/null 2>&1
-fi
-if [ -f /swapfile ]; then
-    swapon /swapfile 2>/dev/null || true
-fi
-EOSWAP
-chmod +x /etc/local.d/macromag-swap.start
-rc-update add local default 2>/dev/null || true
-rc-update add bluetooth default 2>/dev/null || true
