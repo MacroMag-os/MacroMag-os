@@ -1021,7 +1021,7 @@ cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
     font-weight: 700;
     text-shadow: none;
 }
-#panel-2 {
+# panel-2 {
     border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.16);
 }
@@ -1044,7 +1044,7 @@ cp kernel/vmlinuz* "$ISO_DIR/boot/vmlinuz"
 
 # Odstepy miedzy przyciskami na gornym pasku Apple
 cat << 'EOCSS2' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
-#panel-1 button, #panel-1 menuitem {
+# panel-1 button, #panel-1 menuitem {
     padding-left: 12px;
     padding-right: 12px;
     margin-right: 4px;
@@ -1104,7 +1104,7 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 mkdir -p "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/skel/.config/gtk-3.0" "$ROOTFS/etc/skel/.config/autostart"
 
 cat << 'EOCSS2' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
-#panel-1 button, #panel-1 menuitem {
+# panel-1 button, #panel-1 menuitem {
     padding-left: 12px;
     padding-right: 12px;
     margin-right: 4px;
@@ -1152,7 +1152,7 @@ cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
     font-weight: 700;
     text-shadow: none;
 }
-#panel-1 button, #panel-1 menuitem {
+# panel-1 button, #panel-1 menuitem {
     padding-left: 14px;
     padding-right: 14px;
     margin-right: 6px;
@@ -1171,7 +1171,7 @@ menu menuitem:hover, .menu menuitem:hover {
     background-color: rgba(59, 130, 246, 0.75);
     color: #ffffff;
 }
-#panel-2 {
+# panel-2 {
     border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.16);
 }
@@ -1230,10 +1230,10 @@ cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
-# === INSTALACJA BRAKUJACYCH IKON PAPIRUS, WHISKER MENU, FASTFETCH, XRANDR ===
+# INSTALACJA BRAKUJACYCH IKON PAPIRUS, WHISKER MENU, FASTFETCH, XRANDR
 chroot "$ROOTFS" apk add --no-cache papirus-icon-theme fastfetch gcompat xrandr xfce4-whiskermenu-plugin xfce4-notifyd plymouth xfce4-taskmanager xfce4-screenshooter btop zenity py3-gobject gtk+3.0 pciutils 2>/dev/null || true
 
-# === 1. BOOT SPLASH: GENERUJEMY PRAWIDLOWY PPM P6 1024x768 Z TWOJEGO MM.PNG DO INITRAMFS ===
+# 1. BOOT SPLASH: GENERUJEMY PRAWIDLOWY PPM P6 1024x768 Z TWOJEGO MM.PNG DO INITRAMFS
 python3 - << 'EOBOOT'
 import os; from PIL import Image
 import os
@@ -1287,7 +1287,7 @@ cp -f "$ISO_DIR/boot/fb0.raw" "$MINI_INIT/fb0.raw" 2>/dev/null || true
 cp -f "$ISO_DIR/boot/fb0.raw" "$MINI_INIT/fb0.raw" 2>/dev/null || true
 
 
-# === 2. XORG.CONF DLA VMWARE: ODBLOKOWANIE 1920x1080 FULLSCREEN BEZ CZARNYCH PASOW ===
+# 2. XORG.CONF DLA VMWARE: ODBLOKOWANIE 1920x1080 FULLSCREEN BEZ CZARNYCH PASOW
 mkdir -p "$ROOTFS/etc/X11/xorg.conf.d"
 cat << 'EOXORG' > "$ROOTFS/etc/X11/xorg.conf.d/10-monitor.conf"
 Section "Screen"
@@ -1299,7 +1299,7 @@ Section "Screen"
 EndSection
 EOXORG
 
-# === 3. NOWOCZESNY MOTYW OKIEN W STYLU MACOS (KOLOROWE KROPKI ZAMKNIJ/MINIMALIZUJ) ===
+# 3. NOWOCZESNY MOTYW OKIEN W STYLU MACOS (KOLOROWE KROPKI ZAMKNIJ/MINIMALIZUJ)
 THEME_DIR="$ROOTFS/usr/share/themes/MacroMag-Glass/xfwm4"
 mkdir -p "$THEME_DIR"
 cat << 'EOTHEME' > "$THEME_DIR/themerc"
@@ -1360,7 +1360,7 @@ cat << 'EOXWM' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
 EOXWM
 cp -f "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
 
-# === 4. ODSTEPY NA PASKU APPLE + OSZKLONE MENU + NOWOCZESNA CZCIONKA ===
+# 4. ODSTEPY NA PASKU APPLE + OSZKLONE MENU + NOWOCZESNA CZCIONKA
 mkdir -p "$ROOTFS/etc/xdg/gtk-3.0" "$ROOTFS/etc/skel/.config/gtk-3.0"
 cat << 'EOCSS' > "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
 .xfce4-panel, .xfce4-panel button, .xfce4-panel label, #clock-button, #clock-button label {
@@ -1391,14 +1391,14 @@ menu menuitem, .menu menuitem {
 menu menuitem:hover, .menu menuitem:hover {
     background-color: rgba(59, 130, 246, 0.8);
 }
-#panel-2 {
+# panel-2 {
     border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.16);
 }
 EOCSS
 cp -f "$ROOTFS/etc/xdg/gtk-3.0/gtk.css" "$ROOTFS/etc/skel/.config/gtk-3.0/gtk.css"
 
-# === 5. WHISKER MENU ZAMIAST ZWYKLEGO MENU + TAPETA TAPE.PNG ===
+# 5. WHISKER MENU ZAMIAST ZWYKLEGO MENU + TAPETA TAPE.PNG
 sed -i 's/"applicationsmenu"/"whiskermenu"/g' "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" 2>/dev/null || true
 
 TAPE_SRC=$(find . -maxdepth 3 -iname "tape.*" | head -n 1)
@@ -1412,16 +1412,16 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
 cat << 'EOWM' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
-#whiskermenu-window, #whiskermenu-window box, #whiskermenu-window treeview {
+# whiskermenu-window, #whiskermenu-window box, #whiskermenu-window treeview {
     background-color: rgba(16, 18, 24, 0.90);
     color: #ffffff;
 }
-#whiskermenu-window entry {
+# whiskermenu-window entry {
     background-color: rgba(255, 255, 255, 0.12);
     color: #ffffff;
     border-radius: 8px;
 }
-#whiskermenu-window treeview:selected {
+# whiskermenu-window treeview:selected {
     background-color: rgba(59, 130, 246, 0.85);
     color: #ffffff;
 }
@@ -1439,7 +1439,7 @@ cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
-# === A. GRAFICZNY SKLEP MACROMAG STORE (NAKŁADKA GUI NA MUR) ===
+# A. GRAFICZNY SKLEP MACROMAG STORE (NAKŁADKA GUI NA MUR)
 cat << 'EOSTORE' > "$ROOTFS/usr/local/bin/macromag-store"
 #!/bin/sh
 mur sync >/dev/null 2>&1 || true
@@ -1462,7 +1462,7 @@ if [ -n "$CHOICE" ]; then
 fi
 EOSTORE
 
-# === MacroMag MCU Control Center (ESP32 / Arduino / MicroPython / TinyC / JSON) ===
+# MacroMag MCU & SBC Control Center setup
 chroot "$ROOTFS" apk add --no-cache tcc jq py3-pip py3-serial minicom thonny usbutils 2>/dev/null || true
 chroot "$ROOTFS" pip3 install --break-system-packages esptool mpremote adafruit-ampy 2>/dev/null || true
 curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz" | tar -xz -C "$ROOTFS/usr/local/bin/" arduino-cli 2>/dev/null || true
@@ -1604,7 +1604,7 @@ EOTRIG
 chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-trigger"
 
 
-# === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
+# Logitech G923 steering wheel udev and kernel module rules
 chroot "$ROOTFS" apk add --no-cache linux-headers libevdev py3-evdev py3-pyudev 2>/dev/null || true
 grep -q "hid-logitech-hidpp" "$ROOTFS/etc/modules" 2>/dev/null || echo "hid-logitech-hidpp" >> "$ROOTFS/etc/modules"
 mkdir -p "$ROOTFS/etc/udev/rules.d"
@@ -1616,10 +1616,10 @@ SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="066
 SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
 EOG923
 
-# === Full Steam + Proton + Vulkan Gaming Support ===
+# Steam, Proton and Vulkan runtime configuration
 chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-vulkan-intel mesa-vulkan-ati vulkan-loader gamemode 2>/dev/null || true
 chroot "$ROOTFS" flatpak install --system --noninteractive -y flathub com.valvesoftware.Steam 2>/dev/null || true
-# Nadaj Steamowi dostęp do kierownic i kontrolerów (/dev/input i /dev/hidraw)
+# Grant Steam Flatpak access to input and hidraw devices
 chroot "$ROOTFS" flatpak override --system --device=all com.valvesoftware.Steam 2>/dev/null || true
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
@@ -1637,7 +1637,7 @@ Icon=system-software-install
 Categories=System;PackageManager;
 EOSTOREDESK
 
-# === B. EKRAN POWITALNY (MACROMAG WELCOME SCREEN) ===
+# B. EKRAN POWITALNY (MACROMAG WELCOME SCREEN)
 cat << 'EOWEL' > "$ROOTFS/usr/local/bin/macromag-welcome"
 #!/bin/sh
 ACTION=$(zenity --list --title="Welcome to MacroMag OS 3.0 Xfce" \
@@ -1667,7 +1667,7 @@ Name=MacroMag Welcome
 Exec=/usr/local/bin/macromag-welcome
 EOWELDESK
 
-# === C. SKROTY KLAWISZOWE WINDOWS/UBUNTU (SUPER -> MENU, TILING OKIEN, CTRL+SHIFT+ESC -> MONITOR, PRINT -> SCREENSHOT) ===
+# C. SKROTY KLAWISZOWE WINDOWS/UBUNTU (SUPER -> MENU, TILING OKIEN, CTRL+SHIFT+ESC -> MONITOR, PRINT -> SCREENSHOT)
 mkdir -p "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml"
 cat << 'EOKB' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -1692,13 +1692,13 @@ cat << 'EOKB' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard
 EOKB
 cp -f "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml" "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml"
 
-# === D. CIEMNE OSZKLONE WHISKER MENU + SZYBKI DNS 1.1.1.1 ===
+# D. CIEMNE OSZKLONE WHISKER MENU + SZYBKI DNS 1.1.1.1
 cat << 'EOWMCSS' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
-#whiskermenu-window, #whiskermenu-window box, #whiskermenu-window treeview {
+# whiskermenu-window, #whiskermenu-window box, #whiskermenu-window treeview {
     background-color: rgba(16, 18, 24, 0.90);
     color: #ffffff;
 }
-#whiskermenu-window entry {
+# whiskermenu-window entry {
     background-color: rgba(255, 255, 255, 0.12);
     color: #ffffff;
     border-radius: 8px;
@@ -1711,7 +1711,7 @@ cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
-# === PELNY KONFIGURATOR I INSTALATOR W STYLU UBUNTU (PYTHON GTK3) ===
+# PELNY KONFIGURATOR I INSTALATOR W STYLU UBUNTU (PYTHON GTK3)
 cat << 'EOINST' > "$ROOTFS/usr/local/bin/macromag-installer"
 #!/usr/bin/env python3
 import gi, subprocess, threading, glob, os
@@ -1917,13 +1917,13 @@ cp -f "$ROOTFS/usr/share/applications/macromag-installer.desktop" "$ROOTFS/home/
 chown 1000:1000 "$ROOTFS/home/macromag/Desktop/macromag-installer.desktop" 2>/dev/null || true
 
 
-# === A. PEWNY ALIAS FASTFETCH Z LOGO MM I NAZWA MACROMAG OS 3.0 XFCE ===
+# A. PEWNY ALIAS FASTFETCH Z LOGO MM I NAZWA MACROMAG OS 3.0 XFCE
 cat << 'EOFFSH' > "$ROOTFS/etc/profile.d/macromag-fastfetch.sh"
 alias fastfetch='fastfetch --logo /etc/macromag-ascii.txt --logo-color-1 cyan --logo-color-2 white --os-format "MacroMag OS 3.0 Xfce (x86_64)"'
 EOFFSH
 chmod +x "$ROOTFS/etc/profile.d/macromag-fastfetch.sh"
 
-# === B. EKRAN STARTOWY Z TWOIM LOGO MM W XORG (GWARANTOWANY NA KAZDEJ KARCIE GRAFICZNEJ!) ===
+# B. EKRAN STARTOWY Z TWOIM LOGO MM W XORG (GWARANTOWANY NA KAZDEJ KARCIE GRAFICZNEJ!)
 cat << 'EOSPLASH' > "$ROOTFS/usr/local/bin/macromag-bootsplash"
 #!/usr/bin/env python3
 import gi
@@ -1962,7 +1962,7 @@ w = BootLogo(); w.show_all(); Gtk.main()
 EOSPLASH
 chmod +x "$ROOTFS/usr/local/bin/macromag-bootsplash"
 
-# === C. CIEMNY GRAFICZNY SKLEP MACROMAG STORE (GTK3) ===
+# C. CIEMNY GRAFICZNY SKLEP MACROMAG STORE (GTK3)
 cat << 'EOSTOREGTK' > "$ROOTFS/usr/local/bin/macromag-store"
 #!/usr/bin/env python3
 import gi, subprocess, threading
@@ -2053,7 +2053,7 @@ class StoreWin(Gtk.Window):
 win = StoreWin(); win.connect("destroy", Gtk.main_quit); win.show_all(); Gtk.main()
 EOSTOREGTK
 
-# === MacroMag MCU Control Center (ESP32 / Arduino / MicroPython / TinyC / JSON) ===
+# MacroMag MCU & SBC Control Center setup
 chroot "$ROOTFS" apk add --no-cache tcc jq py3-pip py3-serial minicom thonny usbutils 2>/dev/null || true
 chroot "$ROOTFS" pip3 install --break-system-packages esptool mpremote adafruit-ampy 2>/dev/null || true
 curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz" | tar -xz -C "$ROOTFS/usr/local/bin/" arduino-cli 2>/dev/null || true
@@ -2144,7 +2144,7 @@ SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/
 EOUDEV
 
 
-# === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
+# Logitech G923 steering wheel udev and kernel module rules
 chroot "$ROOTFS" apk add --no-cache linux-headers libevdev py3-evdev py3-pyudev 2>/dev/null || true
 grep -q "hid-logitech-hidpp" "$ROOTFS/etc/modules" 2>/dev/null || echo "hid-logitech-hidpp" >> "$ROOTFS/etc/modules"
 mkdir -p "$ROOTFS/etc/udev/rules.d"
@@ -2156,10 +2156,10 @@ SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="066
 SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
 EOG923
 
-# === Full Steam + Proton + Vulkan Gaming Support ===
+# Steam, Proton and Vulkan runtime configuration
 chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-vulkan-intel mesa-vulkan-ati vulkan-loader gamemode 2>/dev/null || true
 chroot "$ROOTFS" flatpak install --system --noninteractive -y flathub com.valvesoftware.Steam 2>/dev/null || true
-# Nadaj Steamowi dostęp do kierownic i kontrolerów (/dev/input i /dev/hidraw)
+# Grant Steam Flatpak access to input and hidraw devices
 chroot "$ROOTFS" flatpak override --system --device=all com.valvesoftware.Steam 2>/dev/null || true
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
@@ -2167,7 +2167,7 @@ chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub https://fla
 chroot "$ROOTFS" flatpak update --system --appstream -y 2>/dev/null || true
 grep -q "flatpak/exports/share" "$ROOTFS/etc/profile" 2>/dev/null || echo 'export XDG_DATA_DIRS="/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"' >> "$ROOTFS/etc/profile"
 
-# === D. MONITOR ZASOBOW W STYLU WINDOWS TASK MANAGER (NAZWY CPU, GPU, RAM, DYSK, SIEC) ===
+# D. MONITOR ZASOBOW W STYLU WINDOWS TASK MANAGER (NAZWY CPU, GPU, RAM, DYSK, SIEC)
 cat << 'EOSYSMON' > "$ROOTFS/usr/local/bin/macromag-sysmon"
 #!/usr/bin/env python3
 import gi, subprocess, os, shutil
@@ -2295,7 +2295,7 @@ cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
-# === 1. GENEROWANIE PEWNEGO LOGO MM DO GRUB (PO INSTALACJI PYTHON3-PIL!) ===
+# 1. GENEROWANIE PEWNEGO LOGO MM DO GRUB (PO INSTALACJI PYTHON3-PIL!)
 python3 - << 'EOGRUBIMG'
 import os; from PIL import Image
 import os
@@ -2308,7 +2308,7 @@ if os.path.exists(src):
     bg.save("build_iso/boot/grub/splash.png")
 EOGRUBIMG
 
-# === 2. PRZYWROCENIE IKONY MM I NAPISU "MacroMag" W WHISKER MENU NA GORNYM PASKU ===
+# 2. PRZYWROCENIE IKONY MM I NAPISU "MacroMag" W WHISKER MENU NA GORNYM PASKU
 mkdir -p "$ROOTFS/etc/skel/.config/xfce4/panel"
 cat << 'EOWHISK' > "$ROOTFS/etc/skel/.config/xfce4/panel/whiskermenu-1.rc"
 button-title= MacroMag
@@ -2322,10 +2322,10 @@ item-icon-size=2
 category-icon-size=1
 EOWHISK
 
-# === 3. LINK SYMB. xfce4-taskmanager -> macromag-sysmon (DZIALA Z KAZDEGO SKROTU I DOCKA) ===
+# 3. LINK SYMB. xfce4-taskmanager -> macromag-sysmon (DZIALA Z KAZDEGO SKROTU I DOCKA)
 ln -sf /usr/local/bin/macromag-sysmon "$ROOTFS/usr/local/bin/xfce4-taskmanager"
 
-# === 4. PEWNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM ===
+# 4. PEWNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM
 cat << 'EOAUTO2' > "$ROOTFS/etc/skel/.config/autostart/macromag-welcome.desktop"
 [Desktop Entry]
 Type=Application
@@ -2341,7 +2341,7 @@ cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
-# === 1. PEWNY OBRAZ SPLASH.PNG W GRUB ===
+# 1. PEWNY OBRAZ SPLASH.PNG W GRUB
 python3 - << 'EOGRUB5'
 import os; from PIL import Image
 import os
@@ -2355,7 +2355,7 @@ if os.path.exists(src):
     bg.save("build_iso/boot/grub/splash.png")
 EOGRUB5
 
-# === 2. PRZYWROCENIE LOGO MM I NAPISU "MacroMag" W WHISKER MENU ===
+# 2. PRZYWROCENIE LOGO MM I NAPISU "MacroMag" W WHISKER MENU
 mkdir -p "$ROOTFS/etc/xdg/xfce4/panel" "$ROOTFS/etc/skel/.config/xfce4/panel"
 cat << 'EOWHISK5' > "$ROOTFS/etc/xdg/xfce4/panel/whiskermenu-1.rc"
 button-title= MacroMag
@@ -2370,7 +2370,7 @@ category-icon-size=1
 EOWHISK5
 cp -f "$ROOTFS/etc/xdg/xfce4/panel/whiskermenu-1.rc" "$ROOTFS/etc/skel/.config/xfce4/panel/whiskermenu-1.rc"
 
-# === 3. SKRYPT STARTOWY (LOGO + KONFIGURATOR UBUNTU-STYLE BEZ SREDNIKOW W .DESKTOP) ===
+# 3. SKRYPT STARTOWY (LOGO + KONFIGURATOR UBUNTU-STYLE BEZ SREDNIKOW W .DESKTOP)
 cat << 'EOSTART5' > "$ROOTFS/usr/local/bin/macromag-startup"
 #!/bin/sh
 (sleep 3; xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -t int -s 1 -t int -s 20 -t int -s 21 -t int -s 22 -t int -s 23 -t int -s 24 -t int -s 2 -t int -s 3 -t int -s 4 -t int -s 6 -t int -s 7 -t int -s 8 --create 2>/dev/null || true; ) &
@@ -2386,7 +2386,7 @@ Name=MacroMag Setup
 Exec=/usr/local/bin/macromag-startup
 EOAUTO5
 
-# === 4. BEZPIECZNY MONITOR WYDAJNOSCI (MACROMAG-SYSMON) + SKROT CTRL+SHIFT+ESC ===
+# 4. BEZPIECZNY MONITOR WYDAJNOSCI (MACROMAG-SYSMON) + SKROT CTRL+SHIFT+ESC
 cat << 'EOSYS5' > "$ROOTFS/usr/local/bin/macromag-sysmon"
 #!/usr/bin/env python3
 import gi, subprocess, os, shutil
@@ -2497,7 +2497,7 @@ cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
-# === PRAWDZIWY EKRAN STARTOWY PLYMOUTH (DRM/KMS) Z LOGO MM ===
+# PRAWDZIWY EKRAN STARTOWY PLYMOUTH (DRM/KMS) Z LOGO MM
 PLY_DIR="$ROOTFS/usr/share/plymouth/themes/macromag"
 mkdir -p "$PLY_DIR" "$ROOTFS/etc/plymouth"
 python3 - << 'EOPLY'
@@ -2539,7 +2539,7 @@ cp -a "$PLY_DIR/"* "$MINI_INIT/usr/share/plymouth/themes/macromag/" 2>/dev/null 
 cp -a "$ROOTFS/etc/plymouth/plymouthd.conf" "$MINI_INIT/etc/plymouth/" 2>/dev/null || true
 
 
-# === PRZYWROCENIE LOGO MM I NAPISU "MacroMag" W XFCE4-PANEL.XML ===
+# PRZYWROCENIE LOGO MM I NAPISU "MacroMag" W XFCE4-PANEL.XML
 python3 - << 'EOPANEL6'
 for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
            "build_rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"]:
@@ -2558,7 +2558,7 @@ for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         pass
 EOPANEL6
 
-# === CZYSTY, NIEZAWODNY KREATOR KONFIGURACJI UBUNTU-STYLE (BEZ BLEDOW SKLADNI) ===
+# CZYSTY, NIEZAWODNY KREATOR KONFIGURACJI UBUNTU-STYLE (BEZ BLEDOW SKLADNI)
 cat << 'EOINST6' > "$ROOTFS/usr/local/bin/macromag-installer"
 #!/usr/bin/env python3
 import gi, subprocess, threading, glob, os
@@ -2725,7 +2725,7 @@ cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
-# === PRAWDZIWY BOOT SPLASH PLYMOUTH W OPENRC (SYSINIT -> LIGHTDM) ===
+# PRAWDZIWY BOOT SPLASH PLYMOUTH W OPENRC (SYSINIT -> LIGHTDM)
 chroot "$ROOTFS" apk add --no-cache plymouth 2>/dev/null || true
 
 PLY_R="$ROOTFS/usr/share/plymouth/themes/macromag"
@@ -2801,7 +2801,7 @@ chroot "$ROOTFS" rc-update add plymouth-start sysinit 2>/dev/null || true
 chroot "$ROOTFS" rc-update add plymouth-quit default 2>/dev/null || true
 
 
-# === A. PRAWDZIWY BOOT SPLASH PLYMOUTH W OPENRC (SYSINIT -> LIGHTDM) ===
+# A. PRAWDZIWY BOOT SPLASH PLYMOUTH W OPENRC (SYSINIT -> LIGHTDM)
 chroot "$ROOTFS" apk add --no-cache plymouth 2>/dev/null || true
 
 PLY_R="$ROOTFS/usr/share/plymouth/themes/macromag"
@@ -2874,7 +2874,7 @@ chmod +x "$ROOTFS/etc/init.d/plymouth-quit"
 chroot "$ROOTFS" rc-update add plymouth-start sysinit 2>/dev/null || true
 chroot "$ROOTFS" rc-update add plymouth-quit default 2>/dev/null || true
 
-# === B. CZYSTY SKRYPT STARTOWY (BEZ UKRYWANIA PANELI + OTWARCIE KREATORA UBUNTU) ===
+# B. CZYSTY SKRYPT STARTOWY (BEZ UKRYWANIA PANELI + OTWARCIE KREATORA UBUNTU)
 cat << 'EOSTARTV' > "$ROOTFS/usr/local/bin/macromag-startup"
 #!/bin/sh
 /usr/local/bin/macromag-bootsplash
@@ -2883,11 +2883,11 @@ EOSTARTV
 chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
 
 
-# === 1. NADANIE CHMOD +X WSZYSTKIM IKONOM W DOCKU (ZEBY KAZDA REAGOWALA NA KLIKNIECIE) ===
+# 1. NADANIE CHMOD +X WSZYSTKIM IKONOM W DOCKU (ZEBY KAZDA REAGOWALA NA KLIKNIECIE)
 chmod +x "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-"*/*.desktop 2>/dev/null || true
 chmod +x "$ROOTFS/usr/share/applications/"*.desktop 2>/dev/null || true
 
-# === 2. GWARANTOWANY PRZYCISK MACROMAG (WHISKER MENU Z SEARCH) NA POCZATKU GORNEGO PASKA ===
+# 2. GWARANTOWANY PRZYCISK MACROMAG (WHISKER MENU Z SEARCH) NA POCZATKU GORNEGO PASKA
 python3 - << 'EOPAN8'
 for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
            "build_rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"]:
@@ -2900,7 +2900,7 @@ for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         pass
 EOPAN8
 
-# === 3. PEWNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM (NOHUP + DISPLAY=:0) ===
+# 3. PEWNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM (NOHUP + DISPLAY=:0)
 cat << 'EOSTART8' > "$ROOTFS/usr/local/bin/macromag-startup"
 #!/bin/sh
 export DISPLAY=:0
@@ -2909,7 +2909,7 @@ nohup python3 /usr/local/bin/macromag-installer >/tmp/macromag-installer.log 2>&
 EOSTART8
 chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
 
-# === 4. ODŚWIEŻENIE KONFIGURACJI W KATALOGU DOMOWYM ===
+# 4. ODŚWIEŻENIE KONFIGURACJI W KATALOGU DOMOWYM
 rm -rf "$ROOTFS/home/macromag/.config"
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
@@ -2929,7 +2929,7 @@ cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 
-# === 1. NAPRAWA PRZYCISKU MACROMAG (WHISKER MENU Z LOGO MM) NA GORNYM PASKU ===
+# 1. NAPRAWA PRZYCISKU MACROMAG (WHISKER MENU Z LOGO MM) NA GORNYM PASKU
 python3 - << 'EOPAN'
 for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
            "build_rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"]:
@@ -2943,14 +2943,14 @@ for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         pass
 EOPAN
 
-# === 2. NAPRAWA ZIELONEJ RAKIETY W DOCKU (XFCE4-APPFINDER) ===
+# 2. NAPRAWA ZIELONEJ RAKIETY W DOCKU (XFCE4-APPFINDER)
 sed -i 's|^Exec=.*|Exec=xfce4-appfinder|' "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-10/"*.desktop 2>/dev/null || true
 chmod +x "$ROOTFS/etc/skel/.config/xfce4/panel/launcher-"*/*.desktop 2>/dev/null || true
 
-# === 3. WERYFIKACJA KREATORA KONFIGURACJI UBUNTU-STYLE ===
+# 3. WERYFIKACJA KREATORA KONFIGURACJI UBUNTU-STYLE
 # skipped old check: # skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 
-# === 4. ODŚWIEŻENIE KONFIGURACJI W KATALOGU DOMOWYM ===
+# 4. ODŚWIEŻENIE KONFIGURACJI W KATALOGU DOMOWYM
 rm -rf "$ROOTFS/home/macromag/.config"
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
@@ -3065,7 +3065,7 @@ exec switch_root /mnt/newroot /sbin/init
 EOINIT
 chmod +x "$MINI_INIT/init"
 (cd "$MINI_INIT" && 
-# === PAKOWANIE PLYMOUTH DO INITRAMFS (PRZED CPIO!) ===
+# PAKOWANIE PLYMOUTH DO INITRAMFS (PRZED CPIO!)
 mkdir -p "$MINI_INIT/lib" "$MINI_INIT/usr/lib/plymouth" "$MINI_INIT/usr/share/plymouth/themes/macromag" "$MINI_INIT/etc/plymouth" "$MINI_INIT/run/plymouth"
 cp -a "$ROOTFS/lib/ld-musl-"* "$MINI_INIT/lib/" 2>/dev/null || true
 cp -a "$ROOTFS/sbin/plymouthd" "$ROOTFS/bin/plymouth" "$MINI_INIT/bin/" 2>/dev/null || true
@@ -3119,7 +3119,7 @@ initrd /boot/initramfs.img
 }
 GRUBEOF
 
-# === FINALNE DOPINANIE PASKA, KREATORA I OBRAZU GRUB ===
+# FINALNE DOPINANIE PASKA, KREATORA I OBRAZU GRUB
 python3 - << 'EOFINAL'
 import os; from PIL import Image
 import os
@@ -3170,7 +3170,7 @@ mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
-# === BEZPIECZNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM ===
+# BEZPIECZNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM
 cat << 'EOSTART11' > "$ROOTFS/usr/local/bin/macromag-startup"
 #!/bin/sh
 /usr/local/bin/macromag-bootsplash
@@ -3179,7 +3179,7 @@ EOSTART11
 chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
 
 
-# === NADPISANIE CZYSTEGO KREATORA KONFIGURACJI TUŻ PRZED SPAKOWANIEM SQUASHFS ===
+# NADPISANIE CZYSTEGO KREATORA KONFIGURACJI TUŻ PRZED SPAKOWANIEM SQUASHFS
 cat << 'EOWIZ12' > "$ROOTFS/usr/local/bin/macromag-installer"
 #!/usr/bin/env python3
 import gi, subprocess, threading, glob, os
@@ -3379,7 +3379,7 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
 # skipped old check: # skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 
 
-# === ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU) ===
+# ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU)
 chroot "$ROOTFS" sh -c "apk add --no-cache fastfetch || true"
 if [ -f "$ROOTFS/usr/bin/fastfetch" ]; then
     cp -f "$ROOTFS/usr/bin/fastfetch" "$ROOTFS/usr/local/bin/fastfetch-real"
@@ -3391,19 +3391,19 @@ EOFFWRAP
 fi
 
 
-# === 1. PRZEZROCZYSTY, SZKLANY EKRAN LOGOWANIA LIGHTDM (Z TAPETA I LOGO MM) ===
+# 1. PRZEZROCZYSTY, SZKLANY EKRAN LOGOWANIA LIGHTDM (Z TAPETA I LOGO MM)
 mkdir -p "$ROOTFS/etc/lightdm" "$ROOTFS/usr/share/macromag"
 cp -f "$ROOTFS/usr/share/backgrounds/"* "$ROOTFS/usr/share/macromag/login-bg.png" 2>/dev/null || cp -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" "$ROOTFS/usr/share/macromag/login-bg.png"
 
 cat << 'EOGREETCSS' > "$ROOTFS/etc/lightdm/greeter.css"
-#login_window, #panel_window {
+# login_window, #panel_window {
     background-color: rgba(12, 16, 24, 0.62);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 18px;
     color: #ffffff;
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
 }
-#panel_window {
+# panel_window {
     border-radius: 0px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
@@ -3443,11 +3443,11 @@ hide-user-image=false
 screensaver-timeout=60
 EOLIGHTDM
 
-# === 2. MOZLIWOSC UTWORZENIA WLASNEGO UZYTKOWNIKA I PRZELACZENIA LOGOWANIA W KREATORZE ===
+# 2. MOZLIWOSC UTWORZENIA WLASNEGO UZYTKOWNIKA I PRZELACZENIA LOGOWANIA W KREATORZE
 # Dopisujemy ustawienie domyslnego uzytkownika w LightDM po utworzeniu nowego konta w macromag-installer
 sed -i 's|subprocess.run(\["sudo", "chpasswd"\], input=(u + ":" + pw).encode(), stderr=subprocess.DEVNULL)|subprocess.run(["sudo", "chpasswd"], input=(u + ":" + pw).encode(), stderr=subprocess.DEVNULL); subprocess.run(["sudo", "sh", "-c", "mkdir -p /home/" + u + "/.config \&\& cp -rf /etc/skel/.config/. /home/" + u + "/.config/ \&\& chown -R " + u + ":" + u + " /home/" + u])|g' "$ROOTFS/usr/local/bin/macromag-installer" 2>/dev/null || true
 
-# === 3. WBUDOWANA NA STALE AUTORSKA POWLOKA OBIEKTOWA VOS (WZOROWANA NA POWERSHELL BEZ .NET) ===
+# 3. WBUDOWANA NA STALE AUTORSKA POWLOKA OBIEKTOWA VOS (WZOROWANA NA POWERSHELL BEZ .NET)
 cat << 'EOVOS' > "$ROOTFS/usr/local/bin/vos"
 #!/usr/bin/env python3
 import os, sys, shutil, subprocess, platform, datetime, getpass, socket
@@ -3618,7 +3618,7 @@ Categories=System;TerminalEmulator;
 EOVOSDESK
 
 
-# === EKRAN LOGOWANIA W STYLU GDM (CIEMNE TLO + LOGO MM I NAPIS MACROMAG OS NA DOLE) ===
+# EKRAN LOGOWANIA W STYLU GDM (CIEMNE TLO + LOGO MM I NAPIS MACROMAG OS NA DOLE)
 python3 - << 'EOGDMBG'
 import os; from PIL import Image, ImageDraw, ImageFont
 import os
@@ -3643,18 +3643,18 @@ bg.save("build_rootfs/usr/share/macromag/login-bg.png")
 EOGDMBG
 
 cat << 'EOGDMCSS' > "$ROOTFS/etc/lightdm/greeter.css"
-#login_window {
+# login_window {
     background-color: #1a1b20;
     border: none;
     box-shadow: none;
     color: #ffffff;
 }
-#panel_window {
+# panel_window {
     background-color: rgba(18, 19, 24, 0.85);
     border: none;
     color: #e2e8f0;
 }
-#user_image {
+# user_image {
     border-radius: 999px;
 }
 entry {
@@ -3696,7 +3696,7 @@ hide-user-image=false
 EOGDMCONF
 
 
-# === CZYSTY EKRAN LOGOWANIA BEZ PROSTOKATA + TYPOWY AWATAR UZYTKOWNIKA ===
+# CZYSTY EKRAN LOGOWANIA BEZ PROSTOKATA + TYPOWY AWATAR UZYTKOWNIKA
 cat << 'EOGREETFIX' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 [greeter]
 background=/usr/share/macromag/login-bg.png
@@ -3714,24 +3714,24 @@ EOGREETFIX
 
 cat << 'EOGTKLOGIN' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
 .lightdm-gtk-greeter #login_window,
-#login_window,
-#login_window frame,
-#login_window box,
-#login_window window {
+# login_window,
+# login_window frame,
+# login_window box,
+# login_window window {
     background-color: #1a1b20;
     background-color: #1a1b20;
     background-image: none;
     border: none;
     box-shadow: none;
 }
-#login_window entry {
+# login_window entry {
     background-color: rgba(44, 46, 54, 0.92);
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 10px;
     padding: 9px 14px;
 }
-#login_window button {
+# login_window button {
     background-color: rgba(44, 46, 54, 0.92);
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -3816,7 +3816,7 @@ window, #login_window, #login_window frame, #login_window box {
 EOCSS2
 
 
-# === WLASNY, BEZRAMKOWY EKRAN LOGOWANIA W STYLU DEBIAN/GNOME (ZERO BIALEGO PROSTOKATA!) ===
+# WLASNY, BEZRAMKOWY EKRAN LOGOWANIA W STYLU DEBIAN/GNOME (ZERO BIALEGO PROSTOKATA!)
 chroot "$ROOTFS" apk add --no-cache lightdm-dev 2>/dev/null || true
 
 cat << 'EOGREETPY' > "$ROOTFS/usr/local/bin/macromag-greeter"
@@ -4024,7 +4024,7 @@ im.save(os.environ.get("ROOTFS","build_rootfs")+"/usr/share/macromag/login-blue.
 EOBLUE
 
 
-# === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
+# WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW
 chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
 chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
@@ -4102,11 +4102,11 @@ Categories=Development;System;
 EODOCKDESK
 
 
-# === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
+# 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU)
 chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
-# === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
+# 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX)
 cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
 NAME="MacroMag OS"
 ID=macromag
@@ -4125,7 +4125,7 @@ cat << 'EOMOTD' > "$ROOTFS/etc/motd"
 MacroMag OS 3.0 Desktop | Type 'vos' for Object Shell or 'mm-pkg' to install apps.
 EOMOTD
 
-# === 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB) ===
+# 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB)
 cat << 'EOMMPKG' > "$ROOTFS/usr/local/bin/mm-pkg"
 #!/bin/sh
 case "$1" in
@@ -4159,14 +4159,14 @@ EOMMPKG
 chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
 
-# === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
+# FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG)
 chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
-# === 1. PEWNY PRZYCISK "MacroMag" Z LOGO MM NA POCZATKU GORNEGO PASKA ===
+# 1. PEWNY PRZYCISK "MacroMag" Z LOGO MM NA POCZATKU GORNEGO PASKA
 python3 - << 'EOPAN10'
 import os
 for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml",
@@ -4181,7 +4181,7 @@ for xp in ["build_rootfs/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xm
         open(xp, "w").write(txt)
 EOPAN10
 
-# === 2. PEWNY START KREATORA KONFIGURACJI PO WEJSCIU NA PULPIT ===
+# 2. PEWNY START KREATORA KONFIGURACJI PO WEJSCIU NA PULPIT
 cat << 'EOINSTSH10' > "$ROOTFS/usr/local/bin/launch-installer.sh"
 #!/bin/sh
 sleep 3
@@ -4196,13 +4196,13 @@ Name=MacroMag Setup Wizard
 Exec=/usr/local/bin/launch-installer.sh
 EOINSTAUTO10
 
-# === 3. ODSWIEZENIE KATALOGU DOMOWEGO I PONOWNE SPAKOWANIE SQUASHFS ===
+# 3. ODSWIEZENIE KATALOGU DOMOWEGO I PONOWNE SPAKOWANIE SQUASHFS
 rm -rf "$ROOTFS/home/macromag/.config"
 mkdir -p "$ROOTFS/home/macromag/.config"
 cp -rf "$ROOTFS/etc/skel/.config/." "$ROOTFS/home/macromag/.config/"
 chown -R 1000:1000 "$ROOTFS/home/macromag"
 
-# === BEZPIECZNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM ===
+# BEZPIECZNE URUCHOMIENIE KREATORA KONFIGURACJI PO EKRANIE POWITALNYM
 cat << 'EOSTART11' > "$ROOTFS/usr/local/bin/macromag-startup"
 #!/bin/sh
 /usr/local/bin/macromag-bootsplash
@@ -4211,7 +4211,7 @@ EOSTART11
 chmod +x "$ROOTFS/usr/local/bin/macromag-startup"
 
 
-# === NADPISANIE CZYSTEGO KREATORA KONFIGURACJI TUŻ PRZED SPAKOWANIEM SQUASHFS ===
+# NADPISANIE CZYSTEGO KREATORA KONFIGURACJI TUŻ PRZED SPAKOWANIEM SQUASHFS
 cat << 'EOWIZ12' > "$ROOTFS/usr/local/bin/macromag-installer"
 #!/usr/bin/env python3
 import gi, subprocess, threading, glob, os
@@ -4411,7 +4411,7 @@ chmod +x "$ROOTFS/usr/local/bin/macromag-installer"
 # skipped old check: # skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-installer"
 
 
-# === ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU) ===
+# ZABEZPIECZENIE DZIALAJACEGO FASTFETCH Z LOGO MM (BEZ RUSZANIA RESZTY SYSTEMU)
 chroot "$ROOTFS" sh -c "apk add --no-cache fastfetch || true"
 if [ -f "$ROOTFS/usr/bin/fastfetch" ]; then
     cp -f "$ROOTFS/usr/bin/fastfetch" "$ROOTFS/usr/local/bin/fastfetch-real"
@@ -4423,19 +4423,19 @@ EOFFWRAP
 fi
 
 
-# === 1. PRZEZROCZYSTY, SZKLANY EKRAN LOGOWANIA LIGHTDM (Z TAPETA I LOGO MM) ===
+# 1. PRZEZROCZYSTY, SZKLANY EKRAN LOGOWANIA LIGHTDM (Z TAPETA I LOGO MM)
 mkdir -p "$ROOTFS/etc/lightdm" "$ROOTFS/usr/share/macromag"
 cp -f "$ROOTFS/usr/share/backgrounds/"* "$ROOTFS/usr/share/macromag/login-bg.png" 2>/dev/null || cp -f "$ROOTFS/usr/share/pixmaps/macromag-logo.png" "$ROOTFS/usr/share/macromag/login-bg.png"
 
 cat << 'EOGREETCSS' > "$ROOTFS/etc/lightdm/greeter.css"
-#login_window, #panel_window {
+# login_window, #panel_window {
     background-color: rgba(12, 16, 24, 0.62);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 18px;
     color: #ffffff;
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
 }
-#panel_window {
+# panel_window {
     border-radius: 0px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
@@ -4475,11 +4475,11 @@ hide-user-image=false
 screensaver-timeout=60
 EOLIGHTDM
 
-# === 2. MOZLIWOSC UTWORZENIA WLASNEGO UZYTKOWNIKA I PRZELACZENIA LOGOWANIA W KREATORZE ===
+# 2. MOZLIWOSC UTWORZENIA WLASNEGO UZYTKOWNIKA I PRZELACZENIA LOGOWANIA W KREATORZE
 # Dopisujemy ustawienie domyslnego uzytkownika w LightDM po utworzeniu nowego konta w macromag-installer
 sed -i 's|subprocess.run(\["sudo", "chpasswd"\], input=(u + ":" + pw).encode(), stderr=subprocess.DEVNULL)|subprocess.run(["sudo", "chpasswd"], input=(u + ":" + pw).encode(), stderr=subprocess.DEVNULL); subprocess.run(["sudo", "sh", "-c", "mkdir -p /home/" + u + "/.config \&\& cp -rf /etc/skel/.config/. /home/" + u + "/.config/ \&\& chown -R " + u + ":" + u + " /home/" + u])|g' "$ROOTFS/usr/local/bin/macromag-installer" 2>/dev/null || true
 
-# === 3. WBUDOWANA NA STALE AUTORSKA POWLOKA OBIEKTOWA VOS (WZOROWANA NA POWERSHELL BEZ .NET) ===
+# 3. WBUDOWANA NA STALE AUTORSKA POWLOKA OBIEKTOWA VOS (WZOROWANA NA POWERSHELL BEZ .NET)
 cat << 'EOVOS' > "$ROOTFS/usr/local/bin/vos"
 #!/usr/bin/env python3
 import os, sys, shutil, subprocess, platform, datetime, getpass, socket
@@ -4650,7 +4650,7 @@ Categories=System;TerminalEmulator;
 EOVOSDESK
 
 
-# === EKRAN LOGOWANIA W STYLU GDM (CIEMNE TLO + LOGO MM I NAPIS MACROMAG OS NA DOLE) ===
+# EKRAN LOGOWANIA W STYLU GDM (CIEMNE TLO + LOGO MM I NAPIS MACROMAG OS NA DOLE)
 python3 - << 'EOGDMBG'
 import os; from PIL import Image, ImageDraw, ImageFont
 import os
@@ -4675,18 +4675,18 @@ bg.save("build_rootfs/usr/share/macromag/login-bg.png")
 EOGDMBG
 
 cat << 'EOGDMCSS' > "$ROOTFS/etc/lightdm/greeter.css"
-#login_window {
+# login_window {
     background-color: #1a1b20;
     border: none;
     box-shadow: none;
     color: #ffffff;
 }
-#panel_window {
+# panel_window {
     background-color: rgba(18, 19, 24, 0.85);
     border: none;
     color: #e2e8f0;
 }
-#user_image {
+# user_image {
     border-radius: 999px;
 }
 entry {
@@ -4728,7 +4728,7 @@ hide-user-image=false
 EOGDMCONF
 
 
-# === CZYSTY EKRAN LOGOWANIA BEZ PROSTOKATA + TYPOWY AWATAR UZYTKOWNIKA ===
+# CZYSTY EKRAN LOGOWANIA BEZ PROSTOKATA + TYPOWY AWATAR UZYTKOWNIKA
 cat << 'EOGREETFIX' > "$ROOTFS/etc/lightdm/lightdm-gtk-greeter.conf"
 [greeter]
 background=/usr/share/macromag/login-bg.png
@@ -4746,24 +4746,24 @@ EOGREETFIX
 
 cat << 'EOGTKLOGIN' >> "$ROOTFS/etc/xdg/gtk-3.0/gtk.css"
 .lightdm-gtk-greeter #login_window,
-#login_window,
-#login_window frame,
-#login_window box,
-#login_window window {
+# login_window,
+# login_window frame,
+# login_window box,
+# login_window window {
     background-color: #1a1b20;
     background-color: #1a1b20;
     background-image: none;
     border: none;
     box-shadow: none;
 }
-#login_window entry {
+# login_window entry {
     background-color: rgba(44, 46, 54, 0.92);
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 10px;
     padding: 9px 14px;
 }
-#login_window button {
+# login_window button {
     background-color: rgba(44, 46, 54, 0.92);
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -4848,7 +4848,7 @@ window, #login_window, #login_window frame, #login_window box {
 EOCSS2
 
 
-# === WLASNY, BEZRAMKOWY EKRAN LOGOWANIA W STYLU DEBIAN/GNOME (ZERO BIALEGO PROSTOKATA!) ===
+# WLASNY, BEZRAMKOWY EKRAN LOGOWANIA W STYLU DEBIAN/GNOME (ZERO BIALEGO PROSTOKATA!)
 chroot "$ROOTFS" apk add --no-cache lightdm-dev 2>/dev/null || true
 
 cat << 'EOGREETPY' > "$ROOTFS/usr/local/bin/macromag-greeter"
@@ -5014,7 +5014,7 @@ im.save(os.environ.get("ROOTFS","build_rootfs")+"/usr/share/macromag/login-blue.
 EOBLUE
 
 
-# === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
+# WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW
 chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
 chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
@@ -5092,11 +5092,11 @@ Categories=Development;System;
 EODOCKDESK
 
 
-# === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
+# 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU)
 chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
-# === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
+# 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX)
 cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
 NAME="MacroMag OS"
 ID=macromag
@@ -5115,7 +5115,7 @@ cat << 'EOMOTD' > "$ROOTFS/etc/motd"
 MacroMag OS 3.0 Desktop | Type 'vos' for Object Shell or 'mm-pkg' to install apps.
 EOMOTD
 
-# === 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB) ===
+# 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB)
 cat << 'EOMMPKG' > "$ROOTFS/usr/local/bin/mm-pkg"
 #!/bin/sh
 case "$1" in
@@ -5149,14 +5149,14 @@ EOMMPKG
 chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
 
-# === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
+# FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG)
 chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
-# === PELNOEKRANOWY GREETER Z MENEDZEREM OKIEN XFWM4 W TLE ===
+# PELNOEKRANOWY GREETER Z MENEDZEREM OKIEN XFWM4 W TLE
 cat << 'EOGREETWRAP' > "$ROOTFS/usr/local/bin/macromag-greeter-run"
 #!/bin/sh
 xfwm4 --compositor=on --daemon 2>/dev/null || true
@@ -5362,7 +5362,7 @@ im.save(os.environ.get("ROOTFS","build_rootfs")+"/usr/share/macromag/login-blue.
 EOBLUE
 
 
-# === WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW ===
+# WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW
 chroot "$ROOTFS" apk add --no-cache docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
 chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
@@ -5440,11 +5440,11 @@ Categories=Development;System;
 EODOCKDESK
 
 
-# === 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU) ===
+# 1. LEKKIE FUNKCJE Z DUZYCH DYSTRYBUCJI (0 MB RAM W SPOCZYNKU)
 chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak xarchiver p7zip unzip tar gvfs udisks2 ntfs-3g exfatprogs xfce4-screenshooter 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
-# === 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX) ===
+# 2. WLASNA TOZSAMOSC MACROMAG OS (ZAMIAST ALPINE LINUX)
 cat << 'EOOSREL' > "$ROOTFS/etc/os-release"
 NAME="MacroMag OS"
 ID=macromag
@@ -5463,7 +5463,7 @@ cat << 'EOMOTD' > "$ROOTFS/etc/motd"
 MacroMag OS 3.0 Desktop | Type 'vos' for Object Shell or 'mm-pkg' to install apps.
 EOMOTD
 
-# === 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB) ===
+# 3. AUTORSKI MENEDZER APLIKACJI MM-PKG (LACZY MUR, PAKIETY SYSTEMOWE I FLATHUB)
 cat << 'EOMMPKG' > "$ROOTFS/usr/local/bin/mm-pkg"
 #!/bin/sh
 case "$1" in
@@ -5497,7 +5497,7 @@ EOMMPKG
 chmod +x "$ROOTFS/usr/local/bin/mm-pkg"
 
 
-# === FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG) ===
+# FINALNE DODATKI: APPIMAGE (FUSE/GCOMPAT), FIREWALL (UFW), CZYTNIK PDF (ATRIL) I KODEKI (FFMPEG)
 chroot "$ROOTFS" apk add --no-cache fuse fuse3 gcompat ufw atril ffmpeg 2>/dev/null || true
 
 rm -f "$ISO_DIR/boot/filesystem.squashfs"
@@ -5505,7 +5505,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"
 
 # skipped: grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso "$ISO_DIR"
 
-# === ROZBUDOWANA APLIKACJA MACROMAG SETTINGS (100% ENGLISH) ===
+# ROZBUDOWANA APLIKACJA MACROMAG SETTINGS (100% ENGLISH)
 sed -i '/grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso/i \
 cat << "EOSET" > "$ROOTFS/usr/local/bin/macromag-settings"\
 #!/usr/bin/env python3\
@@ -5546,7 +5546,7 @@ printf "[Desktop Entry]\\nType=Application\\nName=MacroMag Settings\\nExec=/usr/
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
-# === VIRTUAL MACHINE (GNOME BOXES) Z IKONA "V" (100% ENGLISH, 0 MB RAM W SPOCZYNKU) ===
+# VIRTUAL MACHINE (GNOME BOXES) Z IKONA "V" (100% ENGLISH, 0 MB RAM W SPOCZYNKU)
 sed -i '/grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso/i \
 chroot "$ROOTFS" apk add --no-cache gnome-boxes qemu-system-x86_64 libvirt-daemon 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag libvirt 2>/dev/null || true\
@@ -5570,7 +5570,7 @@ EOVMDESK\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
-# === PRZYWROCENIE POWIADOMIEN SYSTEMOWYCH (XFCE4-NOTIFYD) ===
+# PRZYWROCENIE POWIADOMIEN SYSTEMOWYCH (XFCE4-NOTIFYD)
 sed -i '/grub-mkrescue --mbr-force-bootable -o MacroMag-Desktop-x86_64.iso/i \
 chroot "$ROOTFS" apk add --no-cache xfce4-notifyd 2>/dev/null || true\
 mkdir -p "$ROOTFS/etc/skel/.config/autostart"\
@@ -5581,16 +5581,16 @@ chown -R 1000:1000 "$ROOTFS/home/macromag/.config"\
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
-# === AKTUALIZACJA OKNA "ABOUT MACROMAG OS" DO WERSJI 3.0 XFCE (ZERO APPLE-STYLE) ===
+# AKTUALIZACJA OKNA "ABOUT MACROMAG OS" DO WERSJI 3.0 XFCE (ZERO APPLE-STYLE)
 
-# === 1. PELNY EKRAN W VMWARE BEZ CZARNYCH PASOW (OPEN-VM-TOOLS-GTK + VMWARE-USER) ===
+# 1. PELNY EKRAN W VMWARE BEZ CZARNYCH PASOW (OPEN-VM-TOOLS-GTK + VMWARE-USER)
 chroot "$ROOTFS" apk add --no-cache open-vm-tools-gtk xf86-video-vmware 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/skel/.config/autostart" "$ROOTFS/home/macromag/.config/autostart"
 printf "[Desktop Entry]\nType=Application\nName=VMware User Agent\nExec=/usr/bin/vmware-user\n" > "$ROOTFS/etc/skel/.config/autostart/vmware-user.desktop"
 cp -f "$ROOTFS/etc/skel/.config/autostart/vmware-user.desktop" "$ROOTFS/home/macromag/.config/autostart/"
 chown -R 1000:1000 "$ROOTFS/home/macromag/.config"
 
-# === 2. PRZEZROCZYSTY EKRAN LOGOWANIA (NIEBIESKO-BIALA TAPETA + USERNAME I HASLO) ===
+# 2. PRZEZROCZYSTY EKRAN LOGOWANIA (NIEBIESKO-BIALA TAPETA + USERNAME I HASLO)
 python3 - << 'EOBG'
 import os
 from PIL import Image, ImageDraw, ImageFilter
@@ -5731,9 +5731,9 @@ find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
 rm -f "$ISO_DIR/boot/filesystem.squashfs"\
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend' buildiso.sh
 
-# === FINALNY EKRAN LOGOWANIA: NIEBIESKO-BIALA TAPETA W GTK.OVERLAY + WLASNY USERNAME I HASLO BEZ PRZYCISKU + ===
+# FINALNY EKRAN LOGOWANIA: NIEBIESKO-BIALA TAPETA W GTK.OVERLAY + WLASNY USERNAME I HASLO BEZ PRZYCISKU +
 
-# === SSH SERVER APP (100% ENGLISH, CLEAN SYNTAX) ===
+# SSH SERVER APP (100% ENGLISH, CLEAN SYNTAX)
 chroot "$ROOTFS" apk add --no-cache openssh 2>/dev/null || true
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="14" y="15" width="36" height="10" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/><circle cx="20" cy="20" r="2" fill="#22c55e"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-ssh-server.svg"
 cat << 'EOSSH' > "$ROOTFS/usr/local/bin/macromag-ssh-app"
@@ -5762,7 +5762,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
-# === LICENCJA BSL 1.1 DLA VOS (CZYSTA FORMA BEZ KORPORACYJNEGO ZARGONU) ===
+# LICENCJA BSL 1.1 DLA VOS (CZYSTA FORMA BEZ KORPORACYJNEGO ZARGONU)
 mkdir -p "$ROOTFS/usr/share/licenses/vos"
 cat << 'EOBSL' > "$ROOTFS/usr/share/licenses/vos/LICENSE"
 MacroMag Virtual Object Shell (VOS) - Business Source License 1.1 (BSL 1.1)
@@ -5782,7 +5782,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"
 
 
 
-# === NAPRAWA LOGOWANIA NOWEGO KONTA (PASSWD -U), PRZYCISK LOG IN ORAZ SZEROKI EKRAN VMWARE ===
+# NAPRAWA LOGOWANIA NOWEGO KONTA (PASSWD -U), PRZYCISK LOG IN ORAZ SZEROKI EKRAN VMWARE
 python3 - << 'EOPATCH'
 import os
 r = os.environ.get("ROOTFS", "build_rootfs")
@@ -5804,7 +5804,7 @@ rm -f "$ISO_DIR/boot/filesystem.squashfs"
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
-# === 1. UPRAWNIENIA SUDO DLA LIGHTDM DO TWORZENIA KONT + SZEROKI EKRAN VIRTUAL-1 ===
+# 1. UPRAWNIENIA SUDO DLA LIGHTDM DO TWORZENIA KONT + SZEROKI EKRAN VIRTUAL-1
 mkdir -p "$ROOTFS/etc/sudoers.d"
 printf "lightdm ALL=(ALL) NOPASSWD: ALL\n" > "$ROOTFS/etc/sudoers.d/lightdm"
 chmod 0440 "$ROOTFS/etc/sudoers.d/lightdm"
@@ -5862,7 +5862,7 @@ EOG2
 # skipped old check: # skipped old check: python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 
-# === PRAWDZIWY KATALOG $ROOTFS (SYS.ARGV[1]) + GRUPA WHEEL DLA LIGHTDM + SZEROKI EKRAN ===
+# PRAWDZIWY KATALOG $ROOTFS (SYS.ARGV[1]) + GRUPA WHEEL DLA LIGHTDM + SZEROKI EKRAN
 chroot "$ROOTFS" addgroup lightdm wheel 2>/dev/null || true
 printf "Defaults:lightdm !requiretty\nlightdm ALL=(ALL) NOPASSWD: ALL\n" > "$ROOTFS/etc/sudoers.d/lightdm"
 chmod 0440 "$ROOTFS/etc/sudoers.d/lightdm"
@@ -5889,9 +5889,9 @@ EOREAL
 
 
 cat << 'EOC' > /tmp/mm_mkuser.c
-#include <unistd.h>
-#include <stdlib.h>
-#include <stdio.h>
+# include <unistd.h>
+# include <stdlib.h>
+# include <stdio.h>
 int main(int argc, char **argv) {
     if (argc < 3) return 1;
     setuid(0); setgid(0);
@@ -5927,20 +5927,20 @@ EOPY
 python3 -c "import base64; open('$ROOTFS/usr/local/bin/macromag-greeter', 'wb').write(base64.b64decode('IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwppbXBvcnQgZ2ksIHRpbWUsIHN1YnByb2Nlc3MsIG9zCmdpLnJlcXVpcmVfdmVyc2lvbigiR3RrIiwgIjMuMCIpCmdpLnJlcXVpcmVfdmVyc2lvbigiTGlnaHRETSIsICIxIikKZnJvbSBnaS5yZXBvc2l0b3J5IGltcG9ydCBHdGssIEdkaywgR2RrUGl4YnVmLCBHTGliLCBMaWdodERNCgpDU1MgPSBiIndpbmRvd3tiYWNrZ3JvdW5kOiMwZjJkNjk7Y29sb3I6I2ZmZn0uYmFye2JhY2tncm91bmQ6cmdiYSgxMCwxNSwyOCwwLjY1KTtwYWRkaW5nOjZweCAxOHB4fS5nbGFzc3tiYWNrZ3JvdW5kOnJnYmEoMTUsMjMsNDIsMC41OCk7Ym9yZGVyOjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LDAuMjIpO2JvcmRlci1yYWRpdXM6MjJweDtwYWRkaW5nOjMycHggNDJweH0uYXZ7YmFja2dyb3VuZDpyZ2JhKDI1NSwyNTUsMjU1LDAuMTQpO2JvcmRlci1yYWRpdXM6OTk5cHg7cGFkZGluZzoyMnB4fWVudHJ5e2JhY2tncm91bmQ6cmdiYSgxNSwyMyw0MiwwLjc4KTtiYWNrZ3JvdW5kLWltYWdlOm5vbmU7Y29sb3I6I2ZmZjtib3JkZXI6MXB4IHNvbGlkIHJnYmEoMjU1LDI1NSwyNTUsMC4yNSk7Ym9yZGVyLXJhZGl1czoxMHB4O3BhZGRpbmc6MTBweCAxNHB4O2ZvbnQtc2l6ZToxNHB4fWVudHJ5OmZvY3Vze2JvcmRlci1jb2xvcjojNjBhNWZhfWJ1dHRvbntiYWNrZ3JvdW5kOnRyYW5zcGFyZW50O2JvcmRlcjpub25lO2NvbG9yOiNmZmZ9YnV0dG9uLmdve2JhY2tncm91bmQ6IzI1NjNlYjtjb2xvcjojZmZmO2JvcmRlci1yYWRpdXM6MTBweDtwYWRkaW5nOjEwcHggMjRweDtmb250LXdlaWdodDpib2xkfWJ1dHRvbi5nbzpob3ZlcntiYWNrZ3JvdW5kOiMzYjgyZjZ9IgoKdyA9IEd0ay5XaW5kb3coKQp3LnNldF9kZWNvcmF0ZWQoRmFsc2UpCmQgPSBHZGsuRGlzcGxheS5nZXRfZGVmYXVsdCgpCmcgPSAoZC5nZXRfcHJpbWFyeV9tb25pdG9yKCkgb3IgZC5nZXRfbW9uaXRvcigwKSkuZ2V0X2dlb21ldHJ5KCkKdy5zZXRfZGVmYXVsdF9zaXplKGcud2lkdGgsIGcuaGVpZ2h0KQp3LnJlc2l6ZShnLndpZHRoLCBnLmhlaWdodCkKdy5tb3ZlKDAsIDApCncuZnVsbHNjcmVlbigpCgpwID0gR3RrLkNzc1Byb3ZpZGVyKCkKcC5sb2FkX2Zyb21fZGF0YShDU1MpCkd0ay5TdHlsZUNvbnRleHQuYWRkX3Byb3ZpZGVyX2Zvcl9zY3JlZW4oR2RrLlNjcmVlbi5nZXRfZGVmYXVsdCgpLCBwLCA2MDApCgpvdiA9IEd0ay5PdmVybGF5KCkKdy5hZGQob3YpCmlmIG9zLnBhdGguZXhpc3RzKCIvdXNyL3NoYXJlL21hY3JvbWFnL2xvZ2luLWJsdWUucG5nIik6CiAgICBiZ19wYiA9IEdka1BpeGJ1Zi5QaXhidWYubmV3X2Zyb21fZmlsZV9hdF9zY2FsZSgiL3Vzci9zaGFyZS9tYWNyb21hZy9sb2dpbi1ibHVlLnBuZyIsIGcud2lkdGgsIGcuaGVpZ2h0LCBGYWxzZSkKICAgIG92LmFkZChHdGsuSW1hZ2UubmV3X2Zyb21fcGl4YnVmKGJnX3BiKSkKCnJvb3QgPSBHdGsuQm94KG9yaWVudGF0aW9uPTEpCm92LmFkZF9vdmVybGF5KHJvb3QpCnRvcCA9IEd0ay5Cb3goKQp0b3AuZ2V0X3N0eWxlX2NvbnRleHQoKS5hZGRfY2xhc3MoImJhciIpCmNsayA9IEd0ay5MYWJlbCgpCnRvcC5zZXRfY2VudGVyX3dpZGdldChjbGspCnB3ciA9IEd0ay5CdXR0b24ubmV3X2Zyb21faWNvbl9uYW1lKCJzeXN0ZW0tc2h1dGRvd24tc3ltYm9saWMiLCAxKQpwd3IuY29ubmVjdCgiY2xpY2tlZCIsIGxhbWJkYSBfOiBzdWJwcm9jZXNzLnJ1bihbInBvd2Vyb2ZmIl0pKQp0b3AucGFja19lbmQocHdyLCAwLCAwLCAwKQpyb290LnBhY2tfc3RhcnQodG9wLCAwLCAwLCAwKQpHTGliLnRpbWVvdXRfYWRkKDEwMDAsIGxhbWJkYTogKGNsay5zZXRfdGV4dCh0aW1lLnN0cmZ0aW1lKCIlZCAlYiAgJUg6JU0iKSksIFRydWUpWzFdKQpjbGsuc2V0X3RleHQodGltZS5zdHJmdGltZSgiJWQgJWIgICVIOiVNIikpCgpjYXJkID0gR3RrLkJveChvcmllbnRhdGlvbj0xLCBzcGFjaW5nPTE0KQpjYXJkLmdldF9zdHlsZV9jb250ZXh0KCkuYWRkX2NsYXNzKCJnbGFzcyIpCmNhcmQuc2V0X3ZhbGlnbihHdGsuQWxpZ24uQ0VOVEVSKQpjYXJkLnNldF9oYWxpZ24oR3RrLkFsaWduLkNFTlRFUikKYXZiID0gR3RrLkJveCgpCmF2Yi5nZXRfc3R5bGVfY29udGV4dCgpLmFkZF9jbGFzcygiYXYiKQphdmIuc2V0X2hhbGlnbihHdGsuQWxpZ24uQ0VOVEVSKQphdiA9IEd0ay5JbWFnZS5uZXdfZnJvbV9pY29uX25hbWUoImF2YXRhci1kZWZhdWx0LXN5bWJvbGljIiwgNikKYXYuc2V0X3BpeGVsX3NpemUoNzIpCmF2Yi5hZGQoYXYpCmNhcmQucGFja19zdGFydChhdmIsIDAsIDAsIDIpCgp1ZSA9IEd0ay5FbnRyeSgpCnVlLnNldF9wbGFjZWhvbGRlcl90ZXh0KCJDcmVhdGUgb3IgZW50ZXIgVXNlcm5hbWUiKQp1ZS5zZXRfc2l6ZV9yZXF1ZXN0KDI2MCwgLTEpCmNhcmQucGFja19zdGFydCh1ZSwgMCwgMCwgMCkKCnBlID0gR3RrLkVudHJ5KCkKcGUuc2V0X3Zpc2liaWxpdHkoRmFsc2UpCnBlLnNldF9wbGFjZWhvbGRlcl90ZXh0KCJDcmVhdGUgb3IgZW50ZXIgUGFzc3dvcmQiKQpwZS5zZXRfc2l6ZV9yZXF1ZXN0KDI2MCwgLTEpCnBlLnNldF9pY29uX2Zyb21faWNvbl9uYW1lKDEsICJ2aWV3LXJldmVhbC1zeW1ib2xpYyIpCnBlLmNvbm5lY3QoImljb24tcHJlc3MiLCBsYW1iZGEgZSwgaSwgZXY6IGUuc2V0X3Zpc2liaWxpdHkobm90IGUuZ2V0X3Zpc2liaWxpdHkoKSkpCmNhcmQucGFja19zdGFydChwZSwgMCwgMCwgMCkKCmxiID0gR3RrLkJ1dHRvbihsYWJlbD0iTG9nIEluIikKbGIuZ2V0X3N0eWxlX2NvbnRleHQoKS5hZGRfY2xhc3MoImdvIikKbGIuc2V0X3NpemVfcmVxdWVzdCgyNjAsIC0xKQpjYXJkLnBhY2tfc3RhcnQobGIsIDAsIDAsIDQpCgplcnIgPSBHdGsuTGFiZWwobGFiZWw9IiIpCmNhcmQucGFja19zdGFydChlcnIsIDAsIDAsIDApCnJvb3QucGFja19zdGFydChjYXJkLCAxLCAxLCAwKQoKYm90ID0gR3RrLkJveChzcGFjaW5nPTEwKQpib3Quc2V0X2hhbGlnbihHdGsuQWxpZ24uQ0VOVEVSKQpib3Quc2V0X21hcmdpbl9ib3R0b20oMzIpCmlmIG9zLnBhdGguZXhpc3RzKCIvdXNyL3NoYXJlL3BpeG1hcHMvbWFjcm9tYWctbG9nby5wbmciKToKICAgIGJvdC5wYWNrX3N0YXJ0KEd0ay5JbWFnZS5uZXdfZnJvbV9waXhidWYoR2RrUGl4YnVmLlBpeGJ1Zi5uZXdfZnJvbV9maWxlX2F0X3NjYWxlKCIvdXNyL3NoYXJlL3BpeG1hcHMvbWFjcm9tYWctbG9nby5wbmciLCAzNCwgMzQsIFRydWUpKSwgMCwgMCwgMCkKYmwgPSBHdGsuTGFiZWwoKQpibC5zZXRfbWFya3VwKCI8c3BhbiBzaXplPVx4Mjd4LWxhcmdlXHgyNyB3ZWlnaHQ9XHgyN2JvbGRceDI3Pk1hY3JvTWFnIE9TIDMuMDwvc3Bhbj4iKQpib3QucGFja19zdGFydChibCwgMCwgMCwgMCkKcm9vdC5wYWNrX2VuZChib3QsIDAsIDAsIDApCgpnciA9IExpZ2h0RE0uR3JlZXRlcigpCmdyLmNvbm5lY3RfdG9fZGFlbW9uX3N5bmMoKQpnci5jb25uZWN0KCJzaG93LXByb21wdCIsIGxhbWJkYSBnLCB0LCBwdDogZ3IucmVzcG9uZChwZS5nZXRfdGV4dCgpKSkKCmRlZiBvbl9kb25lKGcpOgogICAgaWYgZy5nZXRfaXNfYXV0aGVudGljYXRlZCgpOgogICAgICAgIHN1YnByb2Nlc3MucnVuKFsicGtpbGwiLCAieGZ3bTQiXSkKICAgICAgICBmb3Igc2VzcyBpbiAoTm9uZSwgInhmY2UiLCAieGZjZTQiKToKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgaWYgZy5zdGFydF9zZXNzaW9uX3N5bmMoc2Vzcyk6CiAgICAgICAgICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgICAgIGV4Y2VwdCBFeGNlcHRpb246CiAgICAgICAgICAgICAgICBwYXNzCiAgICBlbHNlOgogICAgICAgIGVyci5zZXRfbWFya3VwKCI8c3BhbiBjb2xvcj1ceDI3I2ZjYTVhNVx4Mjc+SW52YWxpZCB1c2VybmFtZSBvciBwYXNzd29yZDwvc3Bhbj4iKQoKZ3IuY29ubmVjdCgiYXV0aGVudGljYXRpb24tY29tcGxldGUiLCBvbl9kb25lKQoKZGVmIGRvX2xvZ2luKF89Tm9uZSk6CiAgICB1ID0gdWUuZ2V0X3RleHQoKS5zdHJpcCgpLmxvd2VyKCkKICAgIHB3ID0gcGUuZ2V0X3RleHQoKQogICAgaWYgbm90IHUgb3Igbm90IHB3IG9yIG5vdCB1LmlzYWxudW0oKToKICAgICAgICBlcnIuc2V0X21hcmt1cCgiPHNwYW4gY29sb3I9XHgyNyNmY2E1YTVceDI3PkVudGVyIGxldHRlcnMvZGlnaXRzIGZvciB1c2VybmFtZSAmYW1wOyBwYXNzd29yZDwvc3Bhbj4iKQogICAgICAgIHJldHVybgogICAgZXJyLnNldF9tYXJrdXAoIjxzcGFuIGNvbG9yPVx4MjcjOTNjNWZkXHgyNz5TaWduaW5nIGluLi4uPC9zcGFuPiIpCiAgICBzdWJwcm9jZXNzLnJ1bihbIi91c3IvbG9jYWwvYmluL21tLWNyZWF0ZS11c2VyIiwgdSwgcHddKQogICAgaWYgZ3IuZ2V0X2luX2F1dGhlbnRpY2F0aW9uKCk6CiAgICAgICAgZ3IuY2FuY2VsX2F1dGhlbnRpY2F0aW9uKCkKICAgIEdMaWIudGltZW91dF9hZGQoMjUwLCBsYW1iZGE6IChnci5hdXRoZW50aWNhdGUodSksIEZhbHNlKVsxXSkKCnVlLmNvbm5lY3QoImFjdGl2YXRlIiwgbGFtYmRhIF86IHBlLmdyYWJfZm9jdXMoKSkKcGUuY29ubmVjdCgiYWN0aXZhdGUiLCBkb19sb2dpbikKbGIuY29ubmVjdCgiY2xpY2tlZCIsIGRvX2xvZ2luKQp1ZS5ncmFiX2ZvY3VzKCkKdy5zaG93X2FsbCgpCkd0ay5tYWluKCkK'))"
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
-# === AKTUALIZACJA OKNA ABOUT MACROMAG OS DO 3.0 XFCE (ZERO APPLE-STYLE) ===
+# AKTUALIZACJA OKNA ABOUT MACROMAG OS DO 3.0 XFCE (ZERO APPLE-STYLE)
 find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
   -e "s/2\.1v/3.0/g" \
   -e "s/MacroMag Apple-Style Environment/MacroMag Desktop Environment (Xfce)/g" \
   -e "s/Apple-Style/MacroMag Native/g" \
   -e "s|https://macromag.org|https://github.com|g" {} + 2>/dev/null || true
 
-# === AKTUALIZACJA OKNA ABOUT MACROMAG OS DO 3.0 XFCE (Z ZACHOWANIEM MACROMAG.ORG) ===
+# AKTUALIZACJA OKNA ABOUT MACROMAG OS DO 3.0 XFCE (Z ZACHOWANIEM MACROMAG.ORG)
 find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" -type f -exec sed -i \
   -e "s/2\.1v/3.0/g" \
   -e "s/MacroMag Apple-Style Environment/MacroMag Desktop Environment (Xfce)/g" \
   -e "s/Apple-Style/MacroMag Native/g" {} + 2>/dev/null || true
 
-# === DEMON TWORZENIA KONT DZIALAJACY JAKO PRAWDZIWY ROOT W OPENRC (OMJA NOSUID W LIVE ISO) ===
+# DEMON TWORZENIA KONT DZIALAJACY JAKO PRAWDZIWY ROOT W OPENRC (OMJA NOSUID W LIVE ISO)
 cat << 'EOUSERD' > "$ROOTFS/usr/local/bin/mm-userd"
 #!/usr/bin/env python3
 import socket, subprocess, os
@@ -5991,7 +5991,7 @@ EOPATCHG
 python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 
-# === VIRTUAL MACHINE (GNOME BOXES + QEMU/KVM) Z IKONA SERWERA (100% ENGLISH) ===
+# VIRTUAL MACHINE (GNOME BOXES + QEMU/KVM) Z IKONA SERWERA (100% ENGLISH)
 chroot "$ROOTFS" apk add --no-cache gnome-boxes qemu-system-x86_64 libvirt-daemon 2>/dev/null || true
 chroot "$ROOTFS" rc-update add libvirtd default 2>/dev/null || true
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="14" y="14" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="19" r="2" fill="#22c55e"/><rect x="14" y="27" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="32" r="2" fill="#22c55e"/><rect x="14" y="40" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="45" r="2" fill="#38bdf8"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-vm-server.svg"
@@ -6006,7 +6006,7 @@ Categories=System;Emulator;
 EOVMD
 
 
-# === 1. STEAM + PROTON (FLATPAK GLIBC SANDBOX + STEROWNIKI VULKAN) ===
+# 1. STEAM + PROTON (FLATPAK GLIBC SANDBOX + STEROWNIKI VULKAN)
 chroot "$ROOTFS" apk add --no-cache mesa-vulkan-intel mesa-vulkan-ati mesa-vulkan-nouveau xf86-video-nouveau mesa-dri-gallium flatpak 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
@@ -6032,7 +6032,7 @@ Icon=/usr/share/pixmaps/macromag-steam.svg
 Categories=Game;
 EOSTEAMDESK
 
-# === 2. BLYSKAWICZNY INSTALATOR SYSTEMU NA STALE NA DYSK (45 SEKUND, BEZ WISZENIA W VMWARE) ===
+# 2. BLYSKAWICZNY INSTALATOR SYSTEMU NA STALE NA DYSK (45 SEKUND, BEZ WISZENIA W VMWARE)
 cat << 'EOINST' > "$ROOTFS/usr/local/bin/macromag-install-disk"
 #!/bin/sh
 clear
@@ -6167,7 +6167,7 @@ Categories=System;
 EOINSTDESK
 
 
-# === PELNY EKOSYSTEM APLIKACJI: APP STORE (FLATPAK), SPOTIFY, DISCORD, STEAM + DISTROBOX (ARCH) ===
+# PELNY EKOSYSTEM APLIKACJI: APP STORE (FLATPAK), SPOTIFY, DISCORD, STEAM + DISTROBOX (ARCH)
 chroot "$ROOTFS" apk add --no-cache mkinitfs flatpak gnome-software gnome-software-plugin-flatpak curl bash 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 
@@ -6222,7 +6222,7 @@ Categories=Network;InstantMessaging;
 EODISC
 
 
-# === PELNE WSPARCIE SIMRACING: LOGITECH G923 / G29 / THRUSTMASTER + OVERSTEER + CONTENT MANAGER ===
+# PELNE WSPARCIE SIMRACING: LOGITECH G923 / G29 / THRUSTMASTER + OVERSTEER + CONTENT MANAGER
 chroot "$ROOTFS" apk add --no-cache linux-headers eudev joystick sdl2 2>/dev/null || true
 
 # 1. Reguly udev (pelny dostep do Force Feedback, pedalow i H-shiftera bez roota)
@@ -6286,7 +6286,7 @@ Categories=Game;
 EOACDESK
 
 
-# === OBSLUGA KLIKANIA INSTALL NA STRONIE FLATHUB.ORG (FLATPAK+HTTPS & .FLATPAKREF) ===
+# OBSLUGA KLIKANIA INSTALL NA STRONIE FLATHUB.ORG (FLATPAK+HTTPS & .FLATPAKREF)
 cat << 'EOFLMIME' > "$ROOTFS/usr/share/applications/macromag-flathub-handler.desktop"
 [Desktop Entry]
 Type=Application
@@ -6299,7 +6299,7 @@ EOFLMIME
 chroot "$ROOTFS" update-desktop-database /usr/share/applications 2>/dev/null || true
 
 
-# === NAPRAWA SKLEPU APP STORE (USUNIECIE APK-POLKIT2) + PEWNA REJESTRACJA FLATHUB ===
+# NAPRAWA SKLEPU APP STORE (USUNIECIE APK-POLKIT2) + PEWNA REJESTRACJA FLATHUB
 chroot "$ROOTFS" apk del gnome-software-plugin-apk 2>/dev/null || true
 chroot "$ROOTFS" apk add --no-cache ca-certificates fuse3 xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
 chroot "$ROOTFS" update-ca-certificates 2>/dev/null || true
@@ -6321,7 +6321,7 @@ EOFLRUN2
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 
 
-# === DEFINITYWNA NAPRAWA SKLEPU (USUNIECIE LIBGS_PLUGIN_APK.SO) + BUBBLEWRAP DLA FLATPAK / STEAM ===
+# DEFINITYWNA NAPRAWA SKLEPU (USUNIECIE LIBGS_PLUGIN_APK.SO) + BUBBLEWRAP DLA FLATPAK / STEAM
 chroot "$ROOTFS" apk add --no-cache bubblewrap dbus-x11 xdg-desktop-portal xdg-desktop-portal-gtk flatpak gnome-software gnome-software-plugin-flatpak 2>/dev/null || true
 rm -f "$ROOTFS"/usr/lib/gnome-software/plugins-*/libgs_plugin_apk.so 2>/dev/null || true
 chmod u+s "$ROOTFS/usr/bin/bwrap" 2>/dev/null || true
@@ -6341,7 +6341,7 @@ EOFLRUN3
 chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 
 
-# === EASTER EGG: KOMENDA 'creator' W TERMINALU I POWLOCE VOS ===
+# EASTER EGG: KOMENDA 'creator' W TERMINALU I POWLOCE VOS
 cat << 'EOCREATOR' > "$ROOTFS/usr/local/bin/creator"
 #!/bin/sh
 echo "Adrian Morawski"
@@ -6349,7 +6349,7 @@ EOCREATOR
 chmod +x "$ROOTFS/usr/local/bin/creator"
 
 
-# === OPTYMALIZACJA POD MODY 8K / CSP (VM.MAX_MAP_COUNT) + DOSTEP USB (--DEVICE=ALL) DLA STEAM ===
+# OPTYMALIZACJA POD MODY 8K / CSP (VM.MAX_MAP_COUNT) + DOSTEP USB (--DEVICE=ALL) DLA STEAM
 mkdir -p "$ROOTFS/etc/sysctl.d"
 printf "vm.max_map_count=2147483642\n" > "$ROOTFS/etc/sysctl.d/99-gaming.conf"
 
@@ -6358,7 +6358,7 @@ chroot "$ROOTFS" apk add --no-cache mesa-vulkan-nouveau xf86-video-nouveau 2>/de
 sed -i 's|flatpak install --user -y flathub $APP_ID|flatpak install --user -y flathub $APP_ID \&\& flatpak override --user --device=all "$APP_ID"|' "$ROOTFS/usr/local/bin/mm-flatrun"
 
 
-# === POLITYKA ADMINISTRATORA DLA VOS SHELL (JAK WINDOWS GPO) ===
+# POLITYKA ADMINISTRATORA DLA VOS SHELL (JAK WINDOWS GPO)
 mkdir -p "$ROOTFS/etc/macromag"
 printf "# Set disabled=1 to block VOS Shell for non-root users\ndisabled=0\n" > "$ROOTFS/etc/macromag/vos.policy"
 
@@ -6379,7 +6379,7 @@ python3 -c "import base64; open('$ROOTFS/usr/local/bin/vos-cmdlets','wb').write(
 chmod +x "$ROOTFS/usr/local/bin/vos-cmdlets"
 for K in $(python3 "$ROOTFS/usr/local/bin/vos-cmdlets" Get-Command | awk 'NR>1{print $1}'); do ln -sf /usr/local/bin/vos-cmdlets "$ROOTFS/usr/local/bin/$K" 2>/dev/null || true; done
 
-# === NAPRAWA KLUCZA GPG FLATHUB (PELNY URL .FLATPAKREPO) ===
+# NAPRAWA KLUCZA GPG FLATHUB (PELNY URL .FLATPAKREPO)
 chroot "$ROOTFS" flatpak remote-delete --system --force flathub 2>/dev/null || true
 curl -fsSL "https://dl.flathub.org/repo/flathub.flatpakrepo" -o "$ROOTFS/tmp/flathub.flatpakrepo"
 mkdir -p "$ROOTFS/var/lib/flatpak" && chroot "$ROOTFS" flatpak remote-add --system --if-not-exists flathub /tmp/flathub.flatpakrepo 2>/dev/null || true
@@ -6404,14 +6404,14 @@ chmod +x "$ROOTFS/usr/local/bin/mm-flatrun"
 
 printf "#!/bin/sh\nexec ip -c a \"\$@\"\n" > "$ROOTFS/usr/local/bin/ipconfig" && chmod +x "$ROOTFS/usr/local/bin/ipconfig"
 
-# === NAPRAWA PING DLA ZWYKLYCH UZYTKOWNIKOW (BEZ ROOTA) ===
+# NAPRAWA PING DLA ZWYKLYCH UZYTKOWNIKOW (BEZ ROOTA)
 chroot "$ROOTFS" apk add --no-cache iputils 2>/dev/null || true
 chmod u+s "$ROOTFS/bin/ping" "$ROOTFS/bin/busybox" 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/sysctl.d"
 printf "net.ipv4.ping_group_range=0 2147483647\n" > "$ROOTFS/etc/sysctl.d/99-ping.conf"
 
 
-# === UBUNTU-STYLE AUTO-INSTALLER (GDY WYBRANO INSTALL W GRUB) + IKONA NA PULPICIE LIVE ===
+# UBUNTU-STYLE AUTO-INSTALLER (GDY WYBRANO INSTALL W GRUB) + IKONA NA PULPICIE LIVE
 mkdir -p "$ROOTFS/etc/xdg/autostart"
 cat << 'EOAUTOI' > "$ROOTFS/usr/local/bin/mm-autoinstall-check"
 #!/bin/sh
@@ -6434,7 +6434,7 @@ EOAUTODESK
 sed -i 's|echo "\[4/4\] Cleaning up|rm -f /mnt/target/etc/xdg/autostart/macromag-setup-wizard.desktop /mnt/target/usr/share/applications/macromag-disk-install.desktop\necho "[4/4] Cleaning up|' "$ROOTFS/usr/local/bin/macromag-install-disk"
 
 
-# === KOMENDA BEEP / INVOKE-BEEP W VOS (JAK [CONSOLE]::BEEP W POWERSHELLU) ===
+# KOMENDA BEEP / INVOKE-BEEP W VOS (JAK [CONSOLE]::BEEP W POWERSHELLU)
 cat << 'EOBEEP' > "$ROOTFS/usr/local/bin/Invoke-Beep"
 #!/usr/bin/env python3
 import sys
@@ -6463,7 +6463,7 @@ chmod +x "$ROOTFS/usr/local/bin/Invoke-Beep"
 ln -sf /usr/local/bin/Invoke-Beep "$ROOTFS/usr/local/bin/beep"
 
 
-# === PROSTA KOMENDA 'sing' / 'Sing' ORAZ 'beep' W VOS I TERMINALU ===
+# PROSTA KOMENDA 'sing' / 'Sing' ORAZ 'beep' W VOS I TERMINALU
 python3 -c "import base64; open('$ROOTFS/usr/local/bin/sing', 'wb').write(base64.b64decode('IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwppbXBvcnQgc3lzLCBvcywgbWF0aCwgc3RydWN0LCBzdWJwcm9jZXNzLCB0aW1lCgpkZWYgcGxheV9iZWVwKGZyZXE9NDQwLCBtcz0zMDApOgogICAgcmF0ZSA9IDIyMDUwCiAgICBuID0gaW50KHJhdGUgKiAoaW50KG1zKSAvIDEwMDAuMCkpCiAgICBkYXRhID0gYiIiLmpvaW4oc3RydWN0LnBhY2soIjxoIiwgaW50KDEyMDAwICogbWF0aC5zaW4oMiAqIG1hdGgucGkgKiBmbG9hdChmcmVxKSAqIGkgLyByYXRlKSkpIGZvciBpIGluIHJhbmdlKG4pKQogICAgcCA9IHN1YnByb2Nlc3MuUG9wZW4oWyJhcGxheSIsICItcSIsICItciIsIHN0cihyYXRlKSwgIi1mIiwgIlMxNl9MRSIsICItdCIsICJyYXciXSwgc3RkaW49c3VicHJvY2Vzcy5QSVBFKQogICAgcC5jb21tdW5pY2F0ZShkYXRhKQoKZGVmIHNpbmdfbWVsb2R5KCk6CiAgICBub3RlcyA9IFsoNjU5LDE1MCksKDY1OSwxNTApLCgwLDE1MCksKDY1OSwxNTApLCgwLDE1MCksKDUyMywxNTApLCg2NTksMzAwKSwoNzg0LDMwMCksKDAsMzAwKSwoMzkyLDMwMCldCiAgICBmb3IgZiwgZCBpbiBub3RlczoKICAgICAgICBwbGF5X2JlZXAoZiwgZCkgaWYgZiA+IDAgZWxzZSB0aW1lLnNsZWVwKGQgLyAxMDAwLjApCgpjbWQgPSBvcy5wYXRoLmJhc2VuYW1lKHN5cy5hcmd2WzBdKS5sb3dlcigpCmlmIGNtZCA9PSAic2luZyIgb3IgKGxlbihzeXMuYXJndikgPiAxIGFuZCBzeXMuYXJndlsxXS5sb3dlcigpID09ICJzaW5nIik6CiAgICBzaW5nX21lbG9keSgpCmVsc2U6CiAgICBmID0gZmxvYXQoc3lzLmFyZ3ZbMV0pIGlmIGxlbihzeXMuYXJndikgPiAxIGVsc2UgNDQwCiAgICBkID0gaW50KHN5cy5hcmd2WzJdKSBpZiBsZW4oc3lzLmFyZ3YpID4gMiBlbHNlIDMwMAogICAgcGxheV9iZWVwKGYsIGQpCg=='))"
 chmod +x "$ROOTFS/usr/local/bin/sing"
 ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Sing"
@@ -6471,7 +6471,7 @@ ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/beep"
 ln -sf /usr/local/bin/sing "$ROOTFS/usr/local/bin/Invoke-Beep"
 
 
-# === AUTOMATYCZNY START PULSEAUDIO + STEROWNIKI AUDIO DLA IKONY GLOSNOSCI I KOMENDY SING ===
+# AUTOMATYCZNY START PULSEAUDIO + STEROWNIKI AUDIO DLA IKONY GLOSNOSCI I KOMENDY SING
 chroot "$ROOTFS" apk add --no-cache pulseaudio pulseaudio-alsa pulseaudio-utils alsa-utils pavucontrol xfce4-pulseaudio-plugin 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/modules-load.d"
 printf "snd-hda-intel\nsnd-intel8x0\nsnd-ens1371\nsnd-bcm2835\n" > "$ROOTFS/etc/modules-load.d/audio.conf"
@@ -6485,7 +6485,7 @@ OnlyShowIn=XFCE;
 EOPULSE
 
 
-# === NAPRAWA LOCK SCREEN, NAZWY KONTA NA PASKU ORAZ BLOKADA TWORZENIA WIELU KONT ===
+# NAPRAWA LOCK SCREEN, NAZWY KONTA NA PASKU ORAZ BLOKADA TWORZENIA WIELU KONT
 chroot "$ROOTFS" apk add --no-cache light-locker xfce4-screensaver 2>/dev/null || true
 
 # Wymuszenie dzialania Lock Screen przez dm-tool lock / light-locker-command
@@ -6505,13 +6505,13 @@ for F in $(grep -rlE "adduser|useradd" "$ROOTFS/usr/local/bin" "$ROOTFS/etc/ligh
 done
 
 
-# === CALKOWITE WYLACZENIE GLOSNEGO PISKU PCSPKR (BACKSPACE BEEP) ===
+# CALKOWITE WYLACZENIE GLOSNEGO PISKU PCSPKR (BACKSPACE BEEP)
 mkdir -p "$ROOTFS/etc/modprobe.d" "$ROOTFS/etc/xdg/autostart"
 printf "blacklist pcspkr\nblacklist snd_pcsp\n" > "$ROOTFS/etc/modprobe.d/no-pcspkr.conf"
 printf "[Desktop Entry]\nType=Application\nName=Mute System Bell\nExec=xset b off\nOnlyShowIn=XFCE;\n" > "$ROOTFS/etc/xdg/autostart/mute-bell.desktop"
 
 
-# === WYSWIETLANIE PROCENTOW BATERII OBOK IKONY NA LAPTOPACH ===
+# WYSWIETLANIE PROCENTOW BATERII OBOK IKONY NA LAPTOPACH
 mkdir -p "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
 cat << 'EOBAT' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -6523,7 +6523,7 @@ cat << 'EOBAT' > "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-m
 EOBAT
 
 
-# === PRZYWROCENIE POWIADOMIEN XFCE + KATALOG APPSTORE + GRAFICZNY POLICY EDITOR (GPO) ===
+# PRZYWROCENIE POWIADOMIEN XFCE + KATALOG APPSTORE + GRAFICZNY POLICY EDITOR (GPO)
 chroot "$ROOTFS" apk add --no-cache xfce4-notifyd zenity 2>/dev/null || true
 mkdir -p "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/macromag"
 printf "[Desktop Entry]\nType=Application\nName=XFCE Notification Daemon\nExec=/usr/lib/xfce4/notifyd/xfce4-notifyd\nOnlyShowIn=XFCE;\n" > "$ROOTFS/etc/xdg/autostart/xfce4-notifyd.desktop"
@@ -6578,7 +6578,7 @@ Categories=Settings;System;
 EOPOLDESK
 
 
-# === NAPRAWA RENDEROWANIA KAFELKOW EXPLORE W APP STORE (APPSTREAM + LIBRSVG) ===
+# NAPRAWA RENDEROWANIA KAFELKOW EXPLORE W APP STORE (APPSTREAM + LIBRSVG)
 chroot "$ROOTFS" apk add --no-cache appstream appstream-glib librsvg shared-mime-info hicolor-icon-theme adwaita-icon-theme 2>/dev/null || true
 chroot "$ROOTFS" update-mime-database /usr/share/mime 2>/dev/null || true
 chroot "$ROOTFS" gtk-update-icon-cache -f /usr/share/icons/Adwaita 2>/dev/null || true
@@ -6593,7 +6593,7 @@ export GSK_RENDERER=cairo
 exec gnome-software "$@"
 EOSTORE
 
-# === MacroMag MCU Control Center (ESP32 / Arduino / MicroPython / TinyC / JSON) ===
+# MacroMag MCU & SBC Control Center setup
 chroot "$ROOTFS" apk add --no-cache tcc jq py3-pip py3-serial minicom thonny usbutils 2>/dev/null || true
 chroot "$ROOTFS" pip3 install --break-system-packages esptool mpremote adafruit-ampy 2>/dev/null || true
 curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz" | tar -xz -C "$ROOTFS/usr/local/bin/" arduino-cli 2>/dev/null || true
@@ -6684,7 +6684,7 @@ SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/
 EOUDEV
 
 
-# === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
+# Logitech G923 steering wheel udev and kernel module rules
 chroot "$ROOTFS" apk add --no-cache linux-headers libevdev py3-evdev py3-pyudev 2>/dev/null || true
 grep -q "hid-logitech-hidpp" "$ROOTFS/etc/modules" 2>/dev/null || echo "hid-logitech-hidpp" >> "$ROOTFS/etc/modules"
 mkdir -p "$ROOTFS/etc/udev/rules.d"
@@ -6696,10 +6696,10 @@ SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="066
 SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
 EOG923
 
-# === Full Steam + Proton + Vulkan Gaming Support ===
+# Steam, Proton and Vulkan runtime configuration
 chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-vulkan-intel mesa-vulkan-ati vulkan-loader gamemode 2>/dev/null || true
 chroot "$ROOTFS" flatpak install --system --noninteractive -y flathub com.valvesoftware.Steam 2>/dev/null || true
-# Nadaj Steamowi dostęp do kierownic i kontrolerów (/dev/input i /dev/hidraw)
+# Grant Steam Flatpak access to input and hidraw devices
 chroot "$ROOTFS" flatpak override --system --device=all com.valvesoftware.Steam 2>/dev/null || true
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
@@ -6709,7 +6709,7 @@ grep -q "flatpak/exports/share" "$ROOTFS/etc/profile" 2>/dev/null || echo 'expor
 sed -i 's|Exec=gnome-software|Exec=/usr/local/bin/macromag-store|g' "$ROOTFS"/usr/share/applications/*.desktop 2>/dev/null || true
 
 
-# === SYSTEMOWE REPOZYTORIUM FLATHUB DLA GNOME-SOFTWARE (APP STORE) ===
+# SYSTEMOWE REPOZYTORIUM FLATHUB DLA GNOME-SOFTWARE (APP STORE)
 cat << 'EOSTORE2' > "$ROOTFS/usr/local/bin/macromag-store"
 #!/bin/sh
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$(dbus-daemon --session --fork --print-address 2>/dev/null)}"
@@ -6724,7 +6724,7 @@ export GSK_RENDERER=cairo
 exec gnome-software "$@"
 EOSTORE2
 
-# === MacroMag MCU Control Center (ESP32 / Arduino / MicroPython / TinyC / JSON) ===
+# MacroMag MCU & SBC Control Center setup
 chroot "$ROOTFS" apk add --no-cache tcc jq py3-pip py3-serial minicom thonny usbutils 2>/dev/null || true
 chroot "$ROOTFS" pip3 install --break-system-packages esptool mpremote adafruit-ampy 2>/dev/null || true
 curl -fsSL "https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz" | tar -xz -C "$ROOTFS/usr/local/bin/" arduino-cli 2>/dev/null || true
@@ -6815,7 +6815,7 @@ SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/
 EOUDEV
 
 
-# === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
+# Logitech G923 steering wheel udev and kernel module rules
 chroot "$ROOTFS" apk add --no-cache linux-headers libevdev py3-evdev py3-pyudev 2>/dev/null || true
 grep -q "hid-logitech-hidpp" "$ROOTFS/etc/modules" 2>/dev/null || echo "hid-logitech-hidpp" >> "$ROOTFS/etc/modules"
 mkdir -p "$ROOTFS/etc/udev/rules.d"
@@ -6827,10 +6827,10 @@ SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c266", MODE="066
 SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c26e", MODE="0666", TAG+="uaccess"
 EOG923
 
-# === Full Steam + Proton + Vulkan Gaming Support ===
+# Steam, Proton and Vulkan runtime configuration
 chroot "$ROOTFS" apk add --no-cache mesa-dri-gallium mesa-vulkan-intel mesa-vulkan-ati vulkan-loader gamemode 2>/dev/null || true
 chroot "$ROOTFS" flatpak install --system --noninteractive -y flathub com.valvesoftware.Steam 2>/dev/null || true
-# Nadaj Steamowi dostęp do kierownic i kontrolerów (/dev/input i /dev/hidraw)
+# Grant Steam Flatpak access to input and hidraw devices
 chroot "$ROOTFS" flatpak override --system --device=all com.valvesoftware.Steam 2>/dev/null || true
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
@@ -6840,7 +6840,7 @@ grep -q "flatpak/exports/share" "$ROOTFS/etc/profile" 2>/dev/null || echo 'expor
 
 mkdir -p "$ROOTFS/etc/sudoers.d" && printf "%%wheel ALL=(ALL) NOPASSWD: /usr/bin/flatpak remote-add *, /usr/bin/flatpak update *\n" > "$ROOTFS/etc/sudoers.d/macromag-flatpak" && chmod 440 "$ROOTFS/etc/sudoers.d/macromag-flatpak"
 
-# === JEDNORAZOWY KREATOR KONTA (PO UTWORZENIU KONTA TYLKO LOGOWANIE + WRONG PASSWORD) ===
+# JEDNORAZOWY KREATOR KONTA (PO UTWORZENIU KONTA TYLKO LOGOWANIE + WRONG PASSWORD)
 for GFILE in $(grep -rl "Create or enter Password" "$ROOTFS" 2>/dev/null); do
     if grep -q "Create or enter Password" "$GFILE" 2>/dev/null; then
         python3 -c '
@@ -6855,7 +6855,7 @@ done
 
 chroot "$ROOTFS" apk add --no-cache squashfs-tools
 
-# === WRAPPER ADDUSER: ZERO "LINUX USER" ORAZ TYLKO JEDNO KONTO UZYTKOWNIKA ===
+# WRAPPER ADDUSER: ZERO "LINUX USER" ORAZ TYLKO JEDNO KONTO UZYTKOWNIKA
 sed -i 's/:MacroMag User:/::/g' "$ROOTFS/etc/passwd" 2>/dev/null || true
 mkdir -p "$ROOTFS/usr/local/sbin"
 cat << 'EOADD' > "$ROOTFS/usr/local/sbin/adduser"
@@ -6869,7 +6869,7 @@ EOADD
 chmod +x "$ROOTFS/usr/local/sbin/adduser"
 
 
-# === ZAPIS JADRA, INITRAMFS ORAZ MOTYWU GRUB WEWNATRZ ROOTFS DLA INSTALATORA DYSKOWEGO ===
+# ZAPIS JADRA, INITRAMFS ORAZ MOTYWU GRUB WEWNATRZ ROOTFS DLA INSTALATORA DYSKOWEGO
 mkdir -p "$ROOTFS/usr/share/macromag-boot/grub"
 cp -f "$ROOTFS"/boot/vmlinuz* "$ROOTFS"/boot/initramfs* "$ROOTFS/usr/share/macromag-boot/" 2>/dev/null || true
 find iso_build -name "vmlinuz*" -o -name "initramfs*" | xargs -I{} cp -f {} "$ROOTFS/usr/share/macromag-boot/" 2>/dev/null || true
@@ -6889,7 +6889,7 @@ ls -lh "$ROOTFS/usr/share/macromag-boot/"
 mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 6 -noappend
 
 
-# === PELNE WSPARCIE SECURE BOOT (MICROSOFT-SIGNED SHIMX64.EFI + MOKMANAGER + SBSIGN) ===
+# PELNE WSPARCIE SECURE BOOT (MICROSOFT-SIGNED SHIMX64.EFI + MOKMANAGER + SBSIGN)
 apt-get update -qq && apt-get install -y -qq shim-signed sbsigntool openssl isolinux syslinux-common 2>/dev/null || true
 mkdir -p /tmp/sb_keys
 openssl req -new -x509 -newkey rsa:2048 -sha256 -days 3650 -nodes -subj "/CN=MacroMag OS Secure Boot CA/" -keyout /tmp/sb_keys/MOK.key -out /tmp/sb_keys/MOK.pem 2>/dev/null
