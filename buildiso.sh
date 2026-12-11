@@ -6030,9 +6030,9 @@ if ! grep -q "^$USER:" /etc/subuid 2>/dev/null; then
 fi
 xhost +si:localuser:"$USER" >/dev/null 2>&1 || true
 if ! distrobox list 2>/dev/null | grep -q "gaming"; then
-    xfce4-terminal --title="Steam & Proton Auto-Setup" -e "sh -c 'echo [1/3] Creating Ubuntu 24.04 gaming container...; distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && echo [2/3] Installing Steam, Vulkan & 32-bit drivers... && distrobox enter gaming -- bash -c \"export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select \\\"I AGREE\\\" | sudo debconf-set-selections; echo steam steam/license note \\\"\\\" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && distrobox-export --app steam\" && echo [3/3] Launching Steam... && distrobox enter gaming -- steam'"
+    xfce4-terminal --title="Steam & Proton Auto-Setup" -e "sh -c 'echo [1/3] Creating Ubuntu 24.04 gaming container...; distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && echo [2/3] Installing Steam, Vulkan & 32-bit drivers... && distrobox enter gaming -- bash -c \"export DEBIAN_FRONTEND=noninteractive; echo steam steam/question select \\\"I AGREE\\\" | sudo debconf-set-selections; echo steam steam/license note \\\"\\\" | sudo debconf-set-selections; sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y debconf-utils steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && sudo ln -sf /usr/games/steam /usr/local/bin/steam && distrobox-export --app steam\" && echo [3/3] Launching Steam... && distrobox enter gaming -- /usr/games/steam'"
 else
-    exec distrobox enter gaming -- steam
+    exec distrobox enter gaming -- /usr/games/steam
 fi
 EOSTEAM
 chmod +x "$ROOTFS/usr/local/bin/macromag-steam"
