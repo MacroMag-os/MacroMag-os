@@ -19,7 +19,7 @@ jobs:
         run: |
           sudo add-apt-repository -y universe || true
           sudo apt-get update
-          sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= grub-pc-bin squashfs-tools grub-efi-amd64-bin xorriso mtools parted dosfstools dosfstools musl-tools wget cpio zip
+          sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= grub-pc-bin squashfs-tools grub-efi-amd64-bin xorriso mtools parted dosfstools musl-tools wget cpio zip xz-utils
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -40,14 +40,6 @@ jobs:
           MOK_PEM_BASE64: ${{ secrets.MOK_PEM_BASE64 }}
         run: chmod +x buildiso.sh && sudo -E ./buildiso.sh
 
-      - name: Package ISO to ZIP
-        run: |
-          if [ -f MacroMag-Desktop-x86_64.iso ]; then
-            echo "No zip"
-          elif [ -f MacroMag-x86_64.iso ]; then
-            echo "No zip"
-          fi
-
       - name: Upload x86_64 ISO Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -58,7 +50,7 @@ jobs:
             *.zip
 
   build-iso-aarch64:
-    name: Build ARM64 ISO (aarch64)
+    name: Build ARM64 ISO & Raspberry Pi Image (aarch64)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -67,16 +59,13 @@ jobs:
         uses: docker/setup-qemu-action@v3
         with:
           platforms: arm64
+
       - name: Install ARM64 cross-build dependencies
-        continue-on-error: true
         run: |
           sudo add-apt-repository -y universe || true
-          sudo apt-get update
-          true
-          sudo add-apt-repository -y universe || true
-          sudo apt-get update
-          sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= software-properties-common && sudo add-apt-repository -y universe && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= software-properties-common && sudo add-apt-repository -y universe && sudo rm -f /etc/apt/apt.conf.d/99needrestart && sudo apt-get update -qq && sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::=  gcc-aarch64-linux-gnu grub-common xorriso mtools parted dosfstools dosfstools wget cpio zip squashfs-tools || sudo dpkg --configure -a || true
-          apt-get download  && sudo dpkg-deb -x *.deb / && rm -f *.deb
+          sudo rm -f /etc/apt/apt.conf.d/99needrestart
+          sudo apt-get update -qq
+          sudo NEEDRESTART_MODE=a DEBIAN_FRONTEND=noninteractive apt-get install -y -o DPkg::Post-Invoke::= software-properties-common gcc-aarch64-linux-gnu grub-common xorriso mtools parted dosfstools wget cpio zip xz-utils squashfs-tools kpartx
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -91,17 +80,18 @@ jobs:
       - name: Compile Rust Workspace for ARM64
         run: CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=aarch64-linux-gnu-gcc cargo build --release --target aarch64-unknown-linux-musl
 
-      - name: Build Full MacroMag ISO (ARM64)
+      - name: Build Full MacroMag ISO & SD Image (ARM64)
         run: chmod +x buildiso-arm64.sh && sudo ./buildiso-arm64.sh
 
-      - name: Upload aarch64 ISO Artifact
+      - name: Upload aarch64 Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: MacroMag-aarch64-ISO
           path: |
-            MacroMag-aarch64.iso
+            *.iso
+            *.img.xz
+            *.img
 
-  
   publish-release:
     name: Publish to GitHub Releases
     needs: [build-iso-x86_64, build-iso-aarch64]
@@ -117,8 +107,7 @@ jobs:
       - name: Generate SHA256SUMS
         run: |
           cd dist
-          sha256sum *.iso > SHA256SUMS.txt
-          *.img.xz
+          sha256sum *.iso *.img.xz > SHA256SUMS.txt 2>/dev/null || sha256sum * > SHA256SUMS.txt
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
@@ -126,6 +115,7 @@ jobs:
           files: |
             dist/*.zip
             dist/*.iso
-            *.img.xz
+            dist/*.img.xz
             dist/SHA256SUMS.txt
           generate_release_notes: true
+
