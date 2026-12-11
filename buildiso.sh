@@ -6803,7 +6803,7 @@ sed -i 's/:MacroMag User:/::/g' "$ROOTFS/etc/passwd" 2>/dev/null || true
 mkdir -p "$ROOTFS/usr/local/sbin"
 cat << 'EOADD' > "$ROOTFS/usr/local/sbin/adduser"
 #!/bin/sh
-if [ "$ALLOW_NEW_USER" != "1" ] && awk -F: '$3>=1000 && $1!="nobody" {found=1} END{exit !found}' /etc/passwd; then
+if [ "$(id -u)" -ne 0 ] && awk -F: '$3>=1000 && $1!="nobody" {found=1} END{exit !found}' /etc/passwd; then
     echo "User already exists. Cannot create another account from login screen." >&2
     exit 1
 fi
