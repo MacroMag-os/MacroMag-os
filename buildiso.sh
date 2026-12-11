@@ -6023,6 +6023,7 @@ curl -fsSL "https://https://githubusercontent.com89luca89/distrobox/main/install
 
 cat << 'EOSTEAMSH' > "$ROOTFS/usr/local/bin/macromag-steam"
 #!/bin/sh
+grep -q "^$USER:" /etc/subuid 2>/dev/null || sudo sh -c "echo '$USER:100000:65536' >> /etc/subuid; echo '$USER:100000:65536' >> /etc/subgid; rc-service cgroups start" >/dev/null 2>&1 || true
 xhost +si:localuser:"$USER" >/dev/null 2>&1 || true
 if ! distrobox list 2>/dev/null | grep -q "gaming"; then
     xfce4-terminal --title="Steam & Proton Setup" -e "sh -c 'echo Initializing Steam container...; distrobox create -n gaming -i docker.io/library/ubuntu:24.04 -Y && distrobox enter gaming -- bash -c \"sudo dpkg --add-architecture i386 && sudo apt-get update && sudo apt-get install -y steam-installer mesa-vulkan-drivers libgl1-mesa-dri:i386 && distrobox-export --app steam\" && distrobox enter gaming -- steam || (echo Error occurred; read -p Press_Enter)'"
