@@ -5814,12 +5814,15 @@ cp -f /mnt/target/usr/share/macromag-boot/initramfs* /mnt/target/boot/ 2>/dev/nu
 mount --bind /dev /mnt/target/dev 2>/dev/null || true
 mount --bind /proc /mnt/target/proc 2>/dev/null || true
 mount --bind /sys /mnt/target/sys 2>/dev/null || true
+mkdir -p /mnt/target/etc/mkinitfs
+cat << 'EOMK' > /mnt/target/etc/mkinitfs/mkinitfs.conf
+features="ata base ide scsi sata virtio nvme usb ext4 lvm raid"
+EOMK
 KVER=$(ls /mnt/target/lib/modules 2>/dev/null | head -n 1)
 IFILE_BOOT=$(ls /mnt/target/boot/initramfs* 2>/dev/null | head -n 1 | xargs -r basename)
 [ -z "$IFILE_BOOT" ] && IFILE_BOOT="initramfs-lts"
 if [ -n "$KVER" ] && [ -x /mnt/target/sbin/mkinitfs ]; then
-    mkdir -p /mnt/target/etc/mkinitfs
-    echo 'features="ata base ide scsi sata virtio nvme usb ext4"' > /mnt/target/etc/mkinitfs/mkinitfs.conf
+    chroot /mnt/target /sbin/depmod -a "$KVER" 2>/dev/null || true
     chroot /mnt/target /sbin/mkinitfs -c /etc/mkinitfs/mkinitfs.conf -o "/boot/$IFILE_BOOT" "$KVER"
 fi
 umount /mnt/target/sys 2>/dev/null || true
