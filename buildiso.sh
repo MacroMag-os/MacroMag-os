@@ -5689,6 +5689,9 @@ def do_login(_=None):
         os.makedirs(f"/home/{u}/.config", exist_ok=True)
         subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
         subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+        subprocess.run(["passwd", "-l", "macromag"], stderr=subprocess.DEVNULL)
+        subprocess.run(["passwd", "-l", "root"], stderr=subprocess.DEVNULL)
+        subprocess.run(["sed", "-i", "s|^macromag:.*:/bin/sh|macromag:x:1000:1000:System:/nonexistent:/sbin/nologin|", "/etc/passwd"])
     elif u not in existing_users:
         err.set_text("Account locked: invalid username")
         return
@@ -5946,6 +5949,9 @@ while True:
             os.makedirs(f"/home/{u}/.config", exist_ok=True)
             subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
             subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+        subprocess.run(["passwd", "-l", "macromag"], stderr=subprocess.DEVNULL)
+        subprocess.run(["passwd", "-l", "root"], stderr=subprocess.DEVNULL)
+        subprocess.run(["sed", "-i", "s|^macromag:.*:/bin/sh|macromag:x:1000:1000:System:/nonexistent:/sbin/nologin|", "/etc/passwd"])
     conn.sendall(b"OK")
     conn.close()
 EOUSERD
