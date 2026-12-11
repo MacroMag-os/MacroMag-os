@@ -1548,7 +1548,8 @@ EODESK
 
 mkdir -p "$ROOTFS/etc/udev/rules.d"
 cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
-ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
 EOUDEV
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
@@ -2068,7 +2069,8 @@ EODESK
 
 mkdir -p "$ROOTFS/etc/udev/rules.d"
 cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
-ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
 EOUDEV
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
@@ -6573,7 +6575,8 @@ EODESK
 
 mkdir -p "$ROOTFS/etc/udev/rules.d"
 cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
-ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
 EOUDEV
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
@@ -6684,7 +6687,8 @@ EODESK
 
 mkdir -p "$ROOTFS/etc/udev/rules.d"
 cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
-ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
 EOUDEV
 
 chmod +x "$ROOTFS/usr/local/bin/macromag-store"
