@@ -6319,7 +6319,7 @@ for GFILE in $(find "$ROOTFS/usr/local/bin" "$ROOTFS/usr/share" "$ROOTFS/etc/lig
 p = "'"$GFILE"'"
 txt = open(p).read()
 txt = txt.replace("Create or enter Password", "Enter Password")
-txt = txt.replace("-g \"Linux User\"", "").replace("-g '''Linux User'''", "")
+txt = txt.replace("-g \"MacroMag User\"", "").replace("-g '''MacroMag User'''", "")
 open(p, "w").write(txt)
 ' 2>/dev/null || true
     fi
@@ -6328,7 +6328,7 @@ done
 chroot "$ROOTFS" apk add --no-cache squashfs-tools
 
 # === WRAPPER ADDUSER: ZERO "LINUX USER" ORAZ TYLKO JEDNO KONTO UZYTKOWNIKA ===
-sed -i 's/:Linux User:/::/g' "$ROOTFS/etc/passwd" 2>/dev/null || true
+sed -i 's/:MacroMag User:/::/g' "$ROOTFS/etc/passwd" 2>/dev/null || true
 mkdir -p "$ROOTFS/usr/local/sbin"
 cat << 'EOADD' > "$ROOTFS/usr/local/sbin/adduser"
 #!/bin/sh
