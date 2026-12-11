@@ -1473,50 +1473,81 @@ done
 
 cat << 'EOMCU' > "$ROOTFS/usr/local/bin/macromag-mcu-center"
 #!/usr/bin/env python3
-import gi, subprocess, glob, os, threading
+import gi, subprocess, glob, os, threading, shutil
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib
 
 class MCUWindow(Gtk.Window):
     def __init__(self, port=""):
         super().__init__(title="MacroMag MCU Control Center")
-        self.set_default_size(540, 420)
+        self.set_default_size(600, 460)
         self.set_position(Gtk.WindowPosition.CENTER)
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        vbox.set_margin_top(16); vbox.set_margin_bottom(16)
-        vbox.set_margin_start(16); vbox.set_margin_end(16)
+        vbox.set_margin_top(14); vbox.set_margin_bottom(14)
+        vbox.set_margin_start(14); vbox.set_margin_end(14)
         self.add(vbox)
 
-        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
-        active_port = port if port in ports else (ports[0] if ports else "Brak płytki USB")
+        self.combo = Gtk.ComboBoxText()
+        self.refresh_ports(port)
 
-        lbl = Gtk.Label()
-        lbl.set_markup(f"<big><b>Wykryto mikrokontroler USB</b></big>\nPort: <b>{active_port}</b>")
-        vbox.pack_start(lbl, False, False, 0)
+        top_box = Gtk.Box(spacing=8)
+        top_box.pack_start(Gtk.Label(label="Aktywny port USB:"), False, False, 0)
+        top_box.pack_start(self.combo, True, True, 0)
+        btn_ref = Gtk.Button(label="Odśwież porty")
+        btn_ref.connect("clicked", lambda w: self.refresh_ports())
+        top_box.pack_start(btn_ref, False, False, 0)
+        vbox.pack_start(top_box, False, False, 0)
 
         self.log = Gtk.TextView()
         self.log.set_editable(False)
-        self.log.get_buffer().set_text(f"Gotowy do pracy z ESP32 / Arduino / MicroPython / TinyC / JSON.\nAktywne porty: {', '.join(ports) if ports else 'brak'}\n")
+        self.log.set_monospace(True)
+        self.log.get_buffer().set_text("Gotowy. Wybierz port ESP32/Arduino i akcję poniżej.\n")
         sw = Gtk.ScrolledWindow()
-        sw.set_min_content_height(150)
+        sw.set_min_content_height(180)
         sw.add(self.log)
         vbox.pack_start(sw, True, True, 0)
 
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
         vbox.pack_start(grid, False, False, 0)
 
+        esp_bin = shutil.which("esptool.py") or shutil.which("esptool") or "esptool.py"
+
         btns = [
-            ("Sprawdź układ (esptool)", lambda w: self.run_cmd(f"esptool.py --port {active_port} chip_id")),
-            ("Otwórz Thonny (MicroPython)", lambda w: subprocess.Popen(["thonny"])),
-            ("Monitor Portu (115200)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {active_port}"])),
-            ("Arduino CLI / IDE", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'arduino-cli board list; exec sh'"])),
-            ("Środowisko Tiny C (tcc)", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'tcc -v; echo Gotowy kompilator TinyC; exec sh'"])),
-            ("Test JSON (jq + python)", lambda w: self.run_cmd("python3 -c 'import json; print(json.dumps({\"board\": \"ESP32\", \"os\": \"MacroMag 3.0\"}, indent=2))'"))
+            ("1. Identyfikuj układ (esptool)", lambda w: self.run_cmd(f"{esp_bin} --port {self.get_port()} chip_id")),
+            ("2. Wymaż Flash ESP32 (Erase)", lambda w: self.run_cmd(f"{esp_bin} --port {self.get_port()} erase_flash")),
+            ("3. Edytor MicroPython (Thonny)", lambda w: subprocess.Popen(["thonny"])),
+            ("4. Konsola MicroPython REPL", lambda w: subprocess.Popen(["xfce4-terminal", "-e", f"mpremote connect {self.get_port()}"])),
+            ("5. Arduino CLI / Wykryj płytkę", lambda w: self.run_cmd("arduino-cli board list")),
+            ("6. Kompiluj & Uruchom Tiny C", lambda w: self.run_tinyc_demo()),
+            ("7. Waliduj JSON (jq + Python)", lambda w: self.run_cmd("python3 -c 'import json; d={"mcu":"ESP32","status":"OK"}; print(json.dumps(d,indent=2))'")),
+            ("8. Zainstaluj Arduino IDE v2", lambda w: subprocess.Popen(["xfce4-terminal", "-e", "sh -c 'flatpak install -y flathub cc.arduino.IDE2; exec sh'"]))
         ]
         for idx, (title, cb) in enumerate(btns):
             b = Gtk.Button(label=title)
             b.connect("clicked", cb)
             grid.attach(b, idx % 2, idx // 2, 1, 1)
+
+    def refresh_ports(self, prefer=""):
+        self.combo.remove_all()
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        if not ports:
+            self.combo.append_text("Brak podłączonej płytki USB")
+            self.combo.set_active(0)
+            return
+        active_idx = 0
+        for i, p in enumerate(ports):
+            self.combo.append_text(p)
+            if p == prefer:
+                active_idx = i
+        self.combo.set_active(active_idx)
+
+    def get_port(self):
+        t = self.combo.get_active_text()
+        return t if t and t.startswith("/dev/") else "/dev/ttyUSB0"
+
+    def run_tinyc_demo(self):
+        code = '#include <stdio.h>\nint main(){ printf("TinyC działa natywnie w MacroMag OS!\\n"); return 0; }'
+        self.run_cmd(f"printf '{code}' > /tmp/test_mcu.c && tcc -run /tmp/test_mcu.c")
 
     def run_cmd(self, cmd):
         buf = self.log.get_buffer()
@@ -1548,9 +1579,17 @@ EODESK
 
 mkdir -p "$ROOTFS/etc/udev/rules.d"
 cat << 'EOUDEV' > "$ROOTFS/etc/udev/rules.d/99-macromag-mcu.rules"
-ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout"
-SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout", RUN+="/bin/sh -c 'DISPLAY=:0 XAUTHORITY=$(ls /home/*/.Xauthority 2>/dev/null | head -n 1) /usr/local/bin/macromag-mcu-center /dev/%k >/dev/null 2>&1 &'"
+ACTION=="add", SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*|ttyACM[0-9]*", MODE="0666", GROUP="dialout", RUN+="/usr/bin/setsid -f /usr/local/bin/macromag-mcu-trigger /dev/%k"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="303a", MODE="0666", GROUP="dialout"
 EOUDEV
+cat << 'EOTRIG' > "$ROOTFS/usr/local/bin/macromag-mcu-trigger"
+#!/bin/sh
+sleep 1
+U=$(awk -F: '$3>=1000 && $1!="nobody" {print $1; exit}' /etc/passwd)
+[ -z "$U" ] && exit 0
+su - "$U" -c "DISPLAY=:0 /usr/local/bin/macromag-mcu-center '$1' >/dev/null 2>&1 &"
+EOTRIG
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-trigger"
 
 
 # === Logitech G923 Racing Wheel (Force Feedback & TrueForce) ===
