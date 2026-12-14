@@ -2650,8 +2650,10 @@ start() {
 EOQUITPLY
 chmod +x "$ROOTFS/etc/init.d/plymouth-quit"
 
-chroot "$ROOTFS" rc-update add plymouth-start sysinit 2>/dev/null || true
-chroot "$ROOTFS" rc-update add plymouth-quit default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add plymouth-start sysinit 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add plymouth-quit default 2>/dev/null || true
 mkdir -p /etc/local.d
 cat << 'EOSWAP' > /etc/local.d/macromag-swap.start
 #!/bin/sh
@@ -2665,7 +2667,9 @@ if [ -f /swapfile ]; then
 fi
 EOSWAP
 chmod +x /etc/local.d/macromag-swap.start
+rc-update add ntpd default 2>/dev/null || true
 rc-update add local default 2>/dev/null || true
+rc-update add ntpd default 2>/dev/null || true
 rc-update add bluetooth default 2>/dev/null || true
 
 
@@ -2739,8 +2743,10 @@ start() {
 EOQUITPLYV
 chmod +x "$ROOTFS/etc/init.d/plymouth-quit"
 
-chroot "$ROOTFS" rc-update add plymouth-start sysinit 2>/dev/null || true
-chroot "$ROOTFS" rc-update add plymouth-quit default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add plymouth-start sysinit 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add plymouth-quit default 2>/dev/null || true
 
 # B. CZYSTY SKRYPT STARTOWY (BEZ UKRYWANIA PANELI + OTWARCIE KREATORA UBUNTU)
 cat << 'EOSTARTV' > "$ROOTFS/usr/local/bin/macromag-startup"
@@ -2827,7 +2833,8 @@ chown -R 1000:1000 "$ROOTFS/home/macromag"
 
 # Smartphone USB (MTP/iOS) and Bluetooth file transfer support
 chroot "$ROOTFS" apk add --no-cache gvfs gvfs-mtp gvfs-gphoto2 gvfs-afc libimobiledevice usbmuxd bluez blueman 2>/dev/null || true
-chroot "$ROOTFS" rc-update add bluetooth default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add bluetooth default 2>/dev/null || true
 
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
@@ -3896,8 +3903,10 @@ EOBLUE
 # WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW
 chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
-chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
-chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add cgroups boot 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add docker default 2>/dev/null || true
 
 # Niebieska ikona chmury Docker (SVG)
 mkdir -p "$ROOTFS/usr/share/pixmaps" "$ROOTFS/usr/share/applications"
@@ -4886,8 +4895,10 @@ EOBLUE
 # WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW
 chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
-chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
-chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add cgroups boot 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add docker default 2>/dev/null || true
 
 # Niebieska ikona chmury Docker (SVG)
 mkdir -p "$ROOTFS/usr/share/pixmaps" "$ROOTFS/usr/share/applications"
@@ -5234,8 +5245,10 @@ EOBLUE
 # WBUDOWANY DOCKER + APLIKACJA Z IKONA CHMURY DO SZYBKIEGO STAWIANIA KONTENEROW
 chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip docker docker-cli-compose 2>/dev/null || true
 chroot "$ROOTFS" addgroup macromag docker 2>/dev/null || true
-chroot "$ROOTFS" rc-update add cgroups boot 2>/dev/null || true
-chroot "$ROOTFS" rc-update add docker default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add cgroups boot 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add docker default 2>/dev/null || true
 
 # Niebieska ikona chmury Docker (SVG)
 mkdir -p "$ROOTFS/usr/share/pixmaps" "$ROOTFS/usr/share/applications"
@@ -5420,7 +5433,8 @@ sed -i '/grub-mkrescue -o MacroMag-aarch64.iso/i \
 chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip gnome-boxes qemu-system-aarch64 libvirt-daemon 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag libvirt 2>/dev/null || true\
 chroot "$ROOTFS" addgroup macromag kvm 2>/dev/null || true\
-chroot "$ROOTFS" rc-update add libvirtd default 2>/dev/null || true\
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add libvirtd default 2>/dev/null || true\
 cat << "EOVMSVG" > "$ROOTFS/usr/share/pixmaps/macromag-vm.svg"\
 <svg xmlns="http://w3.org" viewBox="0 0 64 64">\
   <rect width="64" height="64" rx="14" fill="#1e293b"/>\
@@ -5845,7 +5859,8 @@ command_background="yes"
 pidfile="/run/mm-userd.pid"
 EOINIT
 chmod +x "$ROOTFS/etc/init.d/mm-userd"
-chroot "$ROOTFS" rc-update add mm-userd default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add mm-userd default 2>/dev/null || true
 
 python3 - "$ROOTFS" << 'EOPATCHG'
 import sys
@@ -5862,7 +5877,8 @@ python3 -m py_compile "$ROOTFS/usr/local/bin/macromag-greeter"
 
 # VIRTUAL MACHINE (GNOME BOXES + QEMU/KVM) Z IKONA SERWERA (100% ENGLISH)
 chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip gnome-boxes qemu-system-aarch64 libvirt-daemon 2>/dev/null || true
-chroot "$ROOTFS" rc-update add libvirtd default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add libvirtd default 2>/dev/null || true
 printf '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="14" y="14" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="19" r="2" fill="#22c55e"/><rect x="14" y="27" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="32" r="2" fill="#22c55e"/><rect x="14" y="40" width="36" height="10" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.8"/><circle cx="20" cy="45" r="2" fill="#38bdf8"/></svg>\n' > "$ROOTFS/usr/share/pixmaps/macromag-vm-server.svg"
 cat << 'EOVMD' > "$ROOTFS/usr/share/applications/macromag-vm.desktop"
 [Desktop Entry]
@@ -5902,7 +5918,8 @@ EORPICMD
 
 # 1. OPTYMALIZACJA DLA RASPBERRY PI 3 (1 GB RAM): ZRAM W PAMIECI (ZERO ZUZYCIA KARTY SD)
 chroot "$ROOTFS" apk add --no-cache linux-firmware-brcm wpa_supplicant bluez bluez-openrc libgpiod i2c-tools py3-pip zram-init mesa-dri-gallium mesa-vulkan-broadcom flatpak gnome-software gnome-software-plugin-flatpak curl bash parted e2fsprogs rsync 2>/dev/null || true
-chroot "$ROOTFS" rc-update add zram-init default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
+rc-update add zram-init default 2>/dev/null || true
 chroot "$ROOTFS" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
 rm -f "$ROOTFS/etc/xdg/autostart/org.gnome.Software.desktop" "$ROOTFS/etc/xdg/autostart/gnome-software-service.desktop"
 
