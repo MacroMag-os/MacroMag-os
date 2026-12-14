@@ -5889,7 +5889,8 @@ arm_64bit=1
 enable_uart=1
 kernel=vmlinuz-rpi
 initramfs initramfs-rpi followkernel
-dtoverlay=vc4-kms-v3d
+dtoverlay=vc4-fkms-v3d
+hdmi_force_hotplug=1
 max_framebuffers=2
 gpu_mem=128
 EORPICFG
@@ -6676,12 +6677,13 @@ kernel=kernel8.img
 initramfs initramfs-rpi followkernel
 gpu_mem=128
 dtparam=audio=on
-dtoverlay=vc4-kms-v3d
+dtoverlay=vc4-fkms-v3d
+hdmi_force_hotplug=1
 max_framebuffers=2
 EOCFG
 
 ROOT_PUUID=$(blkid -s PARTUUID -o value "${LOOP_DEV}p2")
-echo "console=serial0,115200 console=tty1 root=PARTUUID=${ROOT_PUUID} rootfstype=ext4 fsck.repair=yes rootwait quiet" > /mnt/rpi_boot/cmdline.txt
+echo "console=serial0,115200 console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 fsck.repair=yes rootwait quiet" > /mnt/rpi_boot/cmdline.txt
 
 sync
 umount /mnt/rpi_boot /mnt/rpi_root
