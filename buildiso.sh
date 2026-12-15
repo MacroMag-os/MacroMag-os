@@ -2953,7 +2953,7 @@ Type=Application
 EOOBEX
 
 
-cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
+cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop" 2>/dev/null || true
 
 
 chroot "$ROOTFS" apk add --no-cache pciutils usbutils util-linux lsblk iproute2 py3-gobject3 gtk+3.0 kmod edid-decode 2>/dev/null || true
@@ -3058,7 +3058,7 @@ EOSYS
 chmod +x "$ROOTFS/usr/local/bin/macromag-sysinfo"
 mkdir -p "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/Desktop"
 printf "[Desktop Entry]\nName=System Info Manager\nComment=Hardware Summary & Driver Manager\nExec=/usr/local/bin/macromag-sysinfo\nIcon=utilities-system-monitor\nTerminal=false\nType=Application\nCategories=System;Monitor;\n" > "$ROOTFS/usr/share/applications/system-info-manager.desktop"
-cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
+cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop" 2>/dev/null || true
 
 
 chroot "$ROOTFS" apk add --no-cache libnotify udisks2 xfce4-notifyd 2>/dev/null || true
