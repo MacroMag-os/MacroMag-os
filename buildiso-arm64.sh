@@ -3015,6 +3015,33 @@ mkdir -p "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/Desktop"
 printf "[Desktop Entry]\nName=System Info Manager\nComment=Hardware Summary & Driver Manager\nExec=/usr/local/bin/macromag-sysinfo\nIcon=utilities-system-monitor\nTerminal=false\nType=Application\nCategories=System;Monitor;\n" > "$ROOTFS/usr/share/applications/system-info-manager.desktop"
 cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
 
+
+chroot "$ROOTFS" apk add --no-cache libnotify udisks2 xfce4-notifyd 2>/dev/null || true
+cat << 'EOUSB' > "$ROOTFS/usr/local/bin/macromag-usb-notify"
+#!/bin/sh
+DEV="/dev/$1"
+[ -b "$DEV" ] || exit 0
+case "$1" in sda*|nvme0n1*|mmcblk0*) exit 0 ;; esac
+sleep 2
+MNT=$(lsblk -no MOUNTPOINT "$DEV" 2>/dev/null | head -n 1)
+if [ -z "$MNT" ]; then
+    udisksctl mount -b "$DEV" --no-user-interaction >/dev/null 2>&1 || true
+    sleep 1
+    MNT=$(lsblk -no MOUNTPOINT "$DEV" 2>/dev/null | head -n 1)
+fi
+[ -z "$MNT" ] && exit 0
+LBL=$(lsblk -no LABEL "$DEV" 2>/dev/null | head -n 1)
+[ -z "$LBL" ] && LBL="Removable Drive"
+SZ=$(lsblk -no SIZE "$DEV" 2>/dev/null | head -n 1)
+USR=$(who | awk '{print $1}' | head -n 1)
+[ -z "$USR" ] && exit 0
+UID_N=$(id -u "$USR")
+su - "$USR" -c "DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$UID_N/bus notify-send -i drive-removable-media -u normal --action=open='Open Drive' 'Storage Connected: $LBL ($SZ)' 'Mounted at $MNT — Click to browse files' | grep -q open && DISPLAY=:0 thunar '$MNT'" >/dev/null 2>&1 &
+EOUSB
+chmod +x "$ROOTFS/usr/local/bin/macromag-usb-notify"
+mkdir -p "$ROOTFS/etc/udev/rules.d"
+echo 'ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", RUN+="/usr/local/bin/macromag-usb-notify %k"' > "$ROOTFS/etc/udev/rules.d/99-macromag-storage.rules"
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
