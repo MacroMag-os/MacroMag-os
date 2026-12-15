@@ -3041,6 +3041,7 @@ echo 'ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", RUN+="/usr/l
 
 
 chroot "$ROOTFS" apk add --no-cache dmidecode 2>/dev/null || true
+mkdir -p "$ROOTFS/etc/sudoers.d"
 echo "%wheel ALL=(ALL) NOPASSWD: /usr/sbin/dmidecode" > "$ROOTFS/etc/sudoers.d/macromag-dmi"
 chmod 0440 "$ROOTFS/etc/sudoers.d/macromag-dmi"
 mkdir -p "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/Desktop"
