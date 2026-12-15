@@ -6481,13 +6481,16 @@ printf "vos_disabled=%s\nterm_disabled=%s\n" "$V" "$T" | sudo tee /etc/macromag/
 notify-send "MacroMag Policy" "Administrator policies updated." 2>/dev/null || true
 EOPOLGUI
 chmod +x "$ROOTFS/usr/local/bin/macromag-policy-gui"
+mkdir -p "$ROOTFS/etc/sudoers.d"
+echo "%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-policy-gui" > "$ROOTFS/etc/sudoers.d/macromag-policy"
+chmod 0440 "$ROOTFS/etc/sudoers.d/macromag-policy"
 
 cat << 'EOPOLDESK' > "$ROOTFS/usr/share/applications/macromag-policy.desktop"
 [Desktop Entry]
 Type=Application
 Name=MacroMag Policy Editor (GPO)
 Comment=Enable or disable VOS Shell and Terminal for users
-Exec=pkexec /usr/local/bin/macromag-policy-gui
+Exec=sudo /usr/local/bin/macromag-policy-gui
 Icon=preferences-system
 Categories=Settings;System;
 EOPOLDESK
