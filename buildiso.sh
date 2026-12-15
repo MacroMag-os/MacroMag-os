@@ -2953,7 +2953,8 @@ Type=Application
 EOOBEX
 
 
-cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop" 2>/dev/null || true
+cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
+chmod +x "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop" 2>/dev/null || true
 
 
 chroot "$ROOTFS" apk add --no-cache pciutils usbutils util-linux lsblk iproute2 py3-gobject3 gtk+3.0 kmod edid-decode 2>/dev/null || true
@@ -3058,7 +3059,8 @@ EOSYS
 chmod +x "$ROOTFS/usr/local/bin/macromag-sysinfo"
 mkdir -p "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/Desktop"
 printf "[Desktop Entry]\nName=System Info Manager\nComment=Hardware Summary & Driver Manager\nExec=/usr/local/bin/macromag-sysinfo\nIcon=utilities-system-monitor\nTerminal=false\nType=Application\nCategories=System;Monitor;\n" > "$ROOTFS/usr/share/applications/system-info-manager.desktop"
-cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop" 2>/dev/null || true
+cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
+chmod +x "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop" 2>/dev/null || true
 
 
 chroot "$ROOTFS" apk add --no-cache libnotify udisks2 xfce4-notifyd 2>/dev/null || true
@@ -6763,6 +6765,8 @@ rm -rf ~/.cache/gnome-software/* 2>/dev/null || true
 flatpak update --appstream -y >/dev/null 2>&1 &
 export GSK_RENDERER=cairo
 export GSK_RENDERER=cairo
+killall gnome-software >/dev/null 2>&1 || true
+if [ ! -d "$HOME/.local/share/flatpak/appstream/flathub" ]; then xfce4-terminal --title="Updating Flathub Catalog" -e "sh -c 'flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; flatpak update --appstream -y'"; fi
 exec gnome-software "$@"
 EOSTORE
 
@@ -6833,6 +6837,8 @@ fi
 rm -rf ~/.cache/gnome-software/* 2>/dev/null || true
 export GSK_RENDERER=cairo
 export GSK_RENDERER=cairo
+killall gnome-software >/dev/null 2>&1 || true
+if [ ! -d "$HOME/.local/share/flatpak/appstream/flathub" ]; then xfce4-terminal --title="Updating Flathub Catalog" -e "sh -c 'flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; flatpak update --appstream -y'"; fi
 exec gnome-software "$@"
 EOSTORE2
 
