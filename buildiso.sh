@@ -3717,6 +3717,193 @@ def main():
                     ["Set-Location <path>", "cd, sl", "Change current working directory"],
                     ["Clear-Host", "cls, clear", "Clear the VOS terminal screen"],
                     ["Invoke-Package <pkg>", "mur install", "Install software via MacroMag User Repository"],
+                ["Get-Creators", "creators", "MacroMag OS Creator"],
+                ["Get-AdminSummary", "admincheck", "System health check"],
+                ["Get-Esp32S3Profile", "gesps3", "ESP32-S3 N16R8 profile"],
+                ["Get-OpenPort", "gport", "Listening network ports"],
+                ["Get-Service", "gsvc", "OpenRC services"],
+                ["Get-DeviceSerial", "gserial", "Hardware serial number"],
+                ["Get-BoardModel", "gboard", "Board or PC model"],
+                ["Get-ThermalZone", "gtemp", "CPU/Board temperatures"],
+                ["Get-BlockDevice", "gdisk", "Disks and partitions"],
+                ["Get-VosStats", "vosinfo", "VOS cmdlet count"],
+                ["Get-LocalUser", "guser", "List local users"],
+                ["Show-LocalUser", "sguser", "Display list local users"],
+                ["Inspect-LocalUser", "iguser", "Inspect list local users"],
+                ["Get-LocalGroup", "ggroup", "List system groups"],
+                ["Show-LocalGroup", "sggroup", "Display list system groups"],
+                ["Inspect-LocalGroup", "iggroup", "Inspect list system groups"],
+                ["Get-SudoPolicy", "gsudo", "Sudoers config"],
+                ["Show-SudoPolicy", "sgsudo", "Display sudoers config"],
+                ["Inspect-SudoPolicy", "igsudo", "Inspect sudoers config"],
+                ["Get-LoginHistory", "glast", "Recent logins"],
+                ["Show-LoginHistory", "sglast", "Display recent logins"],
+                ["Inspect-LoginHistory", "iglast", "Inspect recent logins"],
+                ["Get-ActiveSession", "gwho", "Logged-in users"],
+                ["Show-ActiveSession", "sgwho", "Display logged-in users"],
+                ["Inspect-ActiveSession", "igwho", "Inspect logged-in users"],
+                ["Get-HostName", "ghost", "System hostname"],
+                ["Show-HostName", "sghost", "Display system hostname"],
+                ["Inspect-HostName", "ighost", "Inspect system hostname"],
+                ["Get-TimeZone", "gtz", "System date & TZ"],
+                ["Show-TimeZone", "sgtz", "Display system date & tz"],
+                ["Inspect-TimeZone", "igtz", "Inspect system date & tz"],
+                ["Get-AuditLog", "gaudit", "Kernel audit log"],
+                ["Show-AuditLog", "sgaudit", "Display kernel audit log"],
+                ["Inspect-AuditLog", "igaudit", "Inspect kernel audit log"],
+                ["Get-RootProcess", "grootp", "Root processes"],
+                ["Show-RootProcess", "sgrootp", "Display root processes"],
+                ["Inspect-RootProcess", "igrootp", "Inspect root processes"],
+                ["Get-Environment", "genv", "Env variables"],
+                ["Show-Environment", "sgenv", "Display env variables"],
+                ["Inspect-Environment", "igenv", "Inspect env variables"],
+                ["Get-OsRelease", "gos", "OS release info"],
+                ["Show-OsRelease", "sgos", "Display os release info"],
+                ["Inspect-OsRelease", "igos", "Inspect os release info"],
+                ["Get-KernelVersion", "gkern", "Kernel version"],
+                ["Show-KernelVersion", "sgkern", "Display kernel version"],
+                ["Inspect-KernelVersion", "igkern", "Inspect kernel version"],
+                ["Get-KernelCmdline", "gcmd", "Boot parameters"],
+                ["Show-KernelCmdline", "sgcmd", "Display boot parameters"],
+                ["Inspect-KernelCmdline", "igcmd", "Inspect boot parameters"],
+                ["Get-LoadAverage", "gload", "CPU load average"],
+                ["Show-LoadAverage", "sgload", "Display cpu load average"],
+                ["Inspect-LoadAverage", "igload", "Inspect cpu load average"],
+                ["Get-FirewallRule", "gfw", "Iptables rules"],
+                ["Show-FirewallRule", "sgfw", "Display iptables rules"],
+                ["Inspect-FirewallRule", "igfw", "Inspect iptables rules"],
+                ["Get-SshKey", "gsshk", "Public SSH keys"],
+                ["Show-SshKey", "sgsshk", "Display public ssh keys"],
+                ["Inspect-SshKey", "igsshk", "Inspect public ssh keys"],
+                ["Get-SshStatus", "gsshs", "SSH daemon status"],
+                ["Show-SshStatus", "sgsshs", "Display ssh daemon status"],
+                ["Inspect-SshStatus", "igsshs", "Inspect ssh daemon status"],
+                ["Get-KernelEntropy", "gent", "Crypto entropy"],
+                ["Show-KernelEntropy", "sgent", "Display crypto entropy"],
+                ["Inspect-KernelEntropy", "igent", "Inspect crypto entropy"],
+                ["Get-SubUidMap", "gsubuid", "Container subuids"],
+                ["Show-SubUidMap", "sgsubuid", "Display container subuids"],
+                ["Inspect-SubUidMap", "igsubuid", "Inspect container subuids"],
+                ["Get-UdevRule", "gudev", "Custom udev rules"],
+                ["Show-UdevRule", "sgudev", "Display custom udev rules"],
+                ["Inspect-UdevRule", "igudev", "Inspect custom udev rules"],
+                ["Get-RunningService", "rsvc", "Active services"],
+                ["Show-RunningService", "srsvc", "Display active services"],
+                ["Inspect-RunningService", "irsvc", "Inspect active services"],
+                ["Get-DockerStatus", "gdock", "Docker status"],
+                ["Show-DockerStatus", "sgdock", "Display docker status"],
+                ["Inspect-DockerStatus", "igdock", "Inspect docker status"],
+                ["Get-BluetoothStatus", "gbt", "Bluetooth status"],
+                ["Show-BluetoothStatus", "sgbt", "Display bluetooth status"],
+                ["Inspect-BluetoothStatus", "igbt", "Inspect bluetooth status"],
+                ["Get-NetRoute", "groute", "Routing table"],
+                ["Show-NetRoute", "sgroute", "Display routing table"],
+                ["Inspect-NetRoute", "igroute", "Inspect routing table"],
+                ["Get-DnsServer", "gdns", "DNS resolvers"],
+                ["Show-DnsServer", "sgdns", "Display dns resolvers"],
+                ["Inspect-DnsServer", "igdns", "Inspect dns resolvers"],
+                ["Get-ArpTable", "garp", "ARP neighbor cache"],
+                ["Show-ArpTable", "sgarp", "Display arp neighbor cache"],
+                ["Inspect-ArpTable", "igarp", "Inspect arp neighbor cache"],
+                ["Get-SocketStats", "gsock", "Socket summary"],
+                ["Show-SocketStats", "sgsock", "Display socket summary"],
+                ["Inspect-SocketStats", "igsock", "Inspect socket summary"],
+                ["Get-PublicIp", "gpubip", "External IPv4"],
+                ["Show-PublicIp", "sgpubip", "Display external ipv4"],
+                ["Inspect-PublicIp", "igpubip", "Inspect external ipv4"],
+                ["Get-WifiNetwork", "gwifi", "Scan Wi-Fi"],
+                ["Show-WifiNetwork", "sgwifi", "Display scan wi-fi"],
+                ["Inspect-WifiNetwork", "igwifi", "Inspect scan wi-fi"],
+                ["Get-BluetoothDevice", "gbtdev", "BT devices"],
+                ["Show-BluetoothDevice", "sgbtdev", "Display bt devices"],
+                ["Inspect-BluetoothDevice", "igbtdev", "Inspect bt devices"],
+                ["Get-NetTraffic", "gnetstat", "NIC counters"],
+                ["Show-NetTraffic", "sgnetstat", "Display nic counters"],
+                ["Inspect-NetTraffic", "ignetstat", "Inspect nic counters"],
+                ["Get-HostsFile", "ghosts", "Static hosts"],
+                ["Show-HostsFile", "sghosts", "Display static hosts"],
+                ["Inspect-HostsFile", "ighosts", "Inspect static hosts"],
+                ["Get-IpAddress", "gip", "IP addresses"],
+                ["Show-IpAddress", "sgip", "Display ip addresses"],
+                ["Inspect-IpAddress", "igip", "Inspect ip addresses"],
+                ["Get-TcpConnection", "gtcp", "Active TCP"],
+                ["Show-TcpConnection", "sgtcp", "Display active tcp"],
+                ["Inspect-TcpConnection", "igtcp", "Inspect active tcp"],
+                ["Get-PciDevice", "gpci", "PCI/PCIe devices"],
+                ["Show-PciDevice", "sgpci", "Display pci/pcie devices"],
+                ["Inspect-PciDevice", "igpci", "Inspect pci/pcie devices"],
+                ["Get-UsbDevice", "gusb", "USB devices"],
+                ["Show-UsbDevice", "sgusb", "Display usb devices"],
+                ["Inspect-UsbDevice", "igusb", "Inspect usb devices"],
+                ["Get-MotherboardInfo", "gmobo", "Motherboard DMI"],
+                ["Show-MotherboardInfo", "sgmobo", "Display motherboard dmi"],
+                ["Inspect-MotherboardInfo", "igmobo", "Inspect motherboard dmi"],
+                ["Get-BiosInfo", "gbios", "BIOS/UEFI info"],
+                ["Show-BiosInfo", "sgbios", "Display bios/uefi info"],
+                ["Inspect-BiosInfo", "igbios", "Inspect bios/uefi info"],
+                ["Get-BatteryStatus", "gbat", "Battery health"],
+                ["Show-BatteryStatus", "sgbat", "Display battery health"],
+                ["Inspect-BatteryStatus", "igbat", "Inspect battery health"],
+                ["Get-GpuInfo", "ggpu", "Graphics adapter"],
+                ["Show-GpuInfo", "sggpu", "Display graphics adapter"],
+                ["Inspect-GpuInfo", "iggpu", "Inspect graphics adapter"],
+                ["Get-AudioDevice", "gaudio", "Sound cards"],
+                ["Show-AudioDevice", "sgaudio", "Display sound cards"],
+                ["Inspect-AudioDevice", "igaudio", "Inspect sound cards"],
+                ["Get-KernelModule", "glsmod", "Loaded modules"],
+                ["Show-KernelModule", "sglsmod", "Display loaded modules"],
+                ["Inspect-KernelModule", "iglsmod", "Inspect loaded modules"],
+                ["Get-CpuInfo", "gcpu", "CPU architecture"],
+                ["Show-CpuInfo", "sgcpu", "Display cpu architecture"],
+                ["Inspect-CpuInfo", "igcpu", "Inspect cpu architecture"],
+                ["Get-MemoryDetail", "gmem", "RAM & Swap detail"],
+                ["Show-MemoryDetail", "sgmem", "Display ram & swap detail"],
+                ["Inspect-MemoryDetail", "igmem", "Inspect ram & swap detail"],
+                ["Get-InputDevice", "ginput", "HID devices"],
+                ["Show-InputDevice", "sginput", "Display hid devices"],
+                ["Inspect-InputDevice", "iginput", "Inspect hid devices"],
+                ["Get-WheelStatus", "gwheel", "G923 wheel nodes"],
+                ["Show-WheelStatus", "sgwheel", "Display g923 wheel nodes"],
+                ["Inspect-WheelStatus", "igwheel", "Inspect g923 wheel nodes"],
+                ["Get-SerialPort", "gcom", "UART/OTG ports"],
+                ["Show-SerialPort", "sgcom", "Display uart/otg ports"],
+                ["Inspect-SerialPort", "igcom", "Inspect uart/otg ports"],
+                ["Get-EspChip", "gesp", "Probe ESP32 chip"],
+                ["Show-EspChip", "sgesp", "Display probe esp32 chip"],
+                ["Inspect-EspChip", "igesp", "Inspect probe esp32 chip"],
+                ["Get-PicoDrive", "gpico", "Pico BOOTSEL drive"],
+                ["Show-PicoDrive", "sgpico", "Display pico bootsel drive"],
+                ["Inspect-PicoDrive", "igpico", "Inspect pico bootsel drive"],
+                ["Get-ArduinoBoard", "garduino", "Arduino CLI scan"],
+                ["Show-ArduinoBoard", "sgarduino", "Display arduino cli scan"],
+                ["Inspect-ArduinoBoard", "igarduino", "Inspect arduino cli scan"],
+                ["Get-DiskUsage", "gdf", "Disk space usage"],
+                ["Show-DiskUsage", "sgdf", "Display disk space usage"],
+                ["Inspect-DiskUsage", "igdf", "Inspect disk space usage"],
+                ["Get-MountPoint", "gmount", "Active mounts"],
+                ["Show-MountPoint", "sgmount", "Display active mounts"],
+                ["Inspect-MountPoint", "igmount", "Inspect active mounts"],
+                ["Get-DesktopEntry", "gapps", "Desktop launchers"],
+                ["Show-DesktopEntry", "sgapps", "Display desktop launchers"],
+                ["Inspect-DesktopEntry", "igapps", "Inspect desktop launchers"],
+                ["Get-ApkPackage", "gapk", "Installed APKs"],
+                ["Show-ApkPackage", "sgapk", "Display installed apks"],
+                ["Inspect-ApkPackage", "igapk", "Inspect installed apks"],
+                ["Get-FlatpakApp", "gflat", "Flatpak apps"],
+                ["Show-FlatpakApp", "sgflat", "Display flatpak apps"],
+                ["Inspect-FlatpakApp", "igflat", "Inspect flatpak apps"],
+                ["Get-PodmanContainer", "gpod", "Podman containers"],
+                ["Show-PodmanContainer", "sgpod", "Display podman containers"],
+                ["Inspect-PodmanContainer", "igpod", "Inspect podman containers"],
+                ["Get-DistroboxContainer", "gdbox", "Distrobox list"],
+                ["Show-DistroboxContainer", "sgdbox", "Display distrobox list"],
+                ["Inspect-DistroboxContainer", "igdbox", "Inspect distrobox list"],
+                ["Get-Calendar", "gcal", "Monthly calendar"],
+                ["Show-Calendar", "sgcal", "Display monthly calendar"],
+                ["Inspect-Calendar", "igcal", "Inspect monthly calendar"],
+                ["Get-EpochTime", "gepoch", "Unix timestamp"],
+                ["Show-EpochTime", "sgepoch", "Display unix timestamp"],
+                ["Inspect-EpochTime", "igepoch", "Inspect unix timestamp"],
                 ]
             )
         elif cmd in ("get-childitem", "gci", "dir", "ls"):
@@ -3737,6 +3924,380 @@ def main():
             os.system("clear")
         elif cmd == "invoke-package" and arg:
             os.system(f"sudo mur install {arg}")
+        elif cmd in ("get-creators", "creators"):
+            os.system("printf '\n=== MacroMag OS — Created by Adrian Morawski ===\n\n'")
+        elif cmd in ("get-adminsummary", "admincheck"):
+            os.system("uptime && free -m && df -h /")
+        elif cmd in ("get-esp32s3profile", "gesps3"):
+            os.system("echo 'ESP32-S3 N16R8 | 16MB QIO | 8MB OPI PSRAM'")
+        elif cmd in ("get-openport", "gport"):
+            os.system("ss -tulnp 2>/dev/null || netstat -tulnp")
+        elif cmd in ("get-service", "gsvc"):
+            os.system("rc-status -a")
+        elif cmd in ("get-deviceserial", "gserial"):
+            os.system("cat /proc/device-tree/serial-number 2>/dev/null || sudo -n dmidecode -s system-serial-number")
+        elif cmd in ("get-boardmodel", "gboard"):
+            os.system("cat /proc/device-tree/model 2>/dev/null || cat /sys/class/dmi/id/product_name")
+        elif cmd in ("get-thermalzone", "gtemp"):
+            os.system("paste /sys/class/thermal/thermal_zone*/type /sys/class/thermal/thermal_zone*/temp 2>/dev/null")
+        elif cmd in ("get-blockdevice", "gdisk"):
+            os.system("lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL")
+        elif cmd in ("get-vosstats", "vosinfo"):
+            os.system("echo 'MacroMag VOS 1.0 Extended Edition Ready!'")
+        elif cmd in ("get-localuser", "guser"):
+            os.system("cut -d: -f1,3,6,7 /etc/passwd")
+        elif cmd in ("show-localuser", "sguser"):
+            os.system("cut -d: -f1,3,6,7 /etc/passwd")
+        elif cmd in ("inspect-localuser", "iguser"):
+            os.system("cut -d: -f1,3,6,7 /etc/passwd")
+        elif cmd in ("get-localgroup", "ggroup"):
+            os.system("cat /etc/group")
+        elif cmd in ("show-localgroup", "sggroup"):
+            os.system("cat /etc/group")
+        elif cmd in ("inspect-localgroup", "iggroup"):
+            os.system("cat /etc/group")
+        elif cmd in ("get-sudopolicy", "gsudo"):
+            os.system("cat /etc/sudoers /etc/sudoers.d/* 2>/dev/null")
+        elif cmd in ("show-sudopolicy", "sgsudo"):
+            os.system("cat /etc/sudoers /etc/sudoers.d/* 2>/dev/null")
+        elif cmd in ("inspect-sudopolicy", "igsudo"):
+            os.system("cat /etc/sudoers /etc/sudoers.d/* 2>/dev/null")
+        elif cmd in ("get-loginhistory", "glast"):
+            os.system("last -n 15 2>/dev/null || who")
+        elif cmd in ("show-loginhistory", "sglast"):
+            os.system("last -n 15 2>/dev/null || who")
+        elif cmd in ("inspect-loginhistory", "iglast"):
+            os.system("last -n 15 2>/dev/null || who")
+        elif cmd in ("get-activesession", "gwho"):
+            os.system("who -a")
+        elif cmd in ("show-activesession", "sgwho"):
+            os.system("who -a")
+        elif cmd in ("inspect-activesession", "igwho"):
+            os.system("who -a")
+        elif cmd in ("get-hostname", "ghost"):
+            os.system("hostname")
+        elif cmd in ("show-hostname", "sghost"):
+            os.system("hostname")
+        elif cmd in ("inspect-hostname", "ighost"):
+            os.system("hostname")
+        elif cmd in ("get-timezone", "gtz"):
+            os.system("date")
+        elif cmd in ("show-timezone", "sgtz"):
+            os.system("date")
+        elif cmd in ("inspect-timezone", "igtz"):
+            os.system("date")
+        elif cmd in ("get-auditlog", "gaudit"):
+            os.system("dmesg | tail -n 30")
+        elif cmd in ("show-auditlog", "sgaudit"):
+            os.system("dmesg | tail -n 30")
+        elif cmd in ("inspect-auditlog", "igaudit"):
+            os.system("dmesg | tail -n 30")
+        elif cmd in ("get-rootprocess", "grootp"):
+            os.system("ps -ef | grep '^root' | head -n 25")
+        elif cmd in ("show-rootprocess", "sgrootp"):
+            os.system("ps -ef | grep '^root' | head -n 25")
+        elif cmd in ("inspect-rootprocess", "igrootp"):
+            os.system("ps -ef | grep '^root' | head -n 25")
+        elif cmd in ("get-environment", "genv"):
+            os.system("env | sort")
+        elif cmd in ("show-environment", "sgenv"):
+            os.system("env | sort")
+        elif cmd in ("inspect-environment", "igenv"):
+            os.system("env | sort")
+        elif cmd in ("get-osrelease", "gos"):
+            os.system("cat /etc/os-release")
+        elif cmd in ("show-osrelease", "sgos"):
+            os.system("cat /etc/os-release")
+        elif cmd in ("inspect-osrelease", "igos"):
+            os.system("cat /etc/os-release")
+        elif cmd in ("get-kernelversion", "gkern"):
+            os.system("uname -a")
+        elif cmd in ("show-kernelversion", "sgkern"):
+            os.system("uname -a")
+        elif cmd in ("inspect-kernelversion", "igkern"):
+            os.system("uname -a")
+        elif cmd in ("get-kernelcmdline", "gcmd"):
+            os.system("cat /proc/cmdline")
+        elif cmd in ("show-kernelcmdline", "sgcmd"):
+            os.system("cat /proc/cmdline")
+        elif cmd in ("inspect-kernelcmdline", "igcmd"):
+            os.system("cat /proc/cmdline")
+        elif cmd in ("get-loadaverage", "gload"):
+            os.system("cat /proc/loadavg")
+        elif cmd in ("show-loadaverage", "sgload"):
+            os.system("cat /proc/loadavg")
+        elif cmd in ("inspect-loadaverage", "igload"):
+            os.system("cat /proc/loadavg")
+        elif cmd in ("get-firewallrule", "gfw"):
+            os.system("sudo iptables -L -n 2>/dev/null || echo 'Clean'")
+        elif cmd in ("show-firewallrule", "sgfw"):
+            os.system("sudo iptables -L -n 2>/dev/null || echo 'Clean'")
+        elif cmd in ("inspect-firewallrule", "igfw"):
+            os.system("sudo iptables -L -n 2>/dev/null || echo 'Clean'")
+        elif cmd in ("get-sshkey", "gsshk"):
+            os.system("ls -la ~/.ssh /etc/ssh/*.pub 2>/dev/null")
+        elif cmd in ("show-sshkey", "sgsshk"):
+            os.system("ls -la ~/.ssh /etc/ssh/*.pub 2>/dev/null")
+        elif cmd in ("inspect-sshkey", "igsshk"):
+            os.system("ls -la ~/.ssh /etc/ssh/*.pub 2>/dev/null")
+        elif cmd in ("get-sshstatus", "gsshs"):
+            os.system("rc-service sshd status 2>/dev/null || echo 'Idle'")
+        elif cmd in ("show-sshstatus", "sgsshs"):
+            os.system("rc-service sshd status 2>/dev/null || echo 'Idle'")
+        elif cmd in ("inspect-sshstatus", "igsshs"):
+            os.system("rc-service sshd status 2>/dev/null || echo 'Idle'")
+        elif cmd in ("get-kernelentropy", "gent"):
+            os.system("cat /proc/sys/kernel/random/entropy_avail")
+        elif cmd in ("show-kernelentropy", "sgent"):
+            os.system("cat /proc/sys/kernel/random/entropy_avail")
+        elif cmd in ("inspect-kernelentropy", "igent"):
+            os.system("cat /proc/sys/kernel/random/entropy_avail")
+        elif cmd in ("get-subuidmap", "gsubuid"):
+            os.system("cat /etc/subuid /etc/subgid 2>/dev/null")
+        elif cmd in ("show-subuidmap", "sgsubuid"):
+            os.system("cat /etc/subuid /etc/subgid 2>/dev/null")
+        elif cmd in ("inspect-subuidmap", "igsubuid"):
+            os.system("cat /etc/subuid /etc/subgid 2>/dev/null")
+        elif cmd in ("get-udevrule", "gudev"):
+            os.system("ls -la /etc/udev/rules.d/")
+        elif cmd in ("show-udevrule", "sgudev"):
+            os.system("ls -la /etc/udev/rules.d/")
+        elif cmd in ("inspect-udevrule", "igudev"):
+            os.system("ls -la /etc/udev/rules.d/")
+        elif cmd in ("get-runningservice", "rsvc"):
+            os.system("rc-status -s | grep started")
+        elif cmd in ("show-runningservice", "srsvc"):
+            os.system("rc-status -s | grep started")
+        elif cmd in ("inspect-runningservice", "irsvc"):
+            os.system("rc-status -s | grep started")
+        elif cmd in ("get-dockerstatus", "gdock"):
+            os.system("rc-service docker status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("show-dockerstatus", "sgdock"):
+            os.system("rc-service docker status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("inspect-dockerstatus", "igdock"):
+            os.system("rc-service docker status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("get-bluetoothstatus", "gbt"):
+            os.system("rc-service bluetooth status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("show-bluetoothstatus", "sgbt"):
+            os.system("rc-service bluetooth status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("inspect-bluetoothstatus", "igbt"):
+            os.system("rc-service bluetooth status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("get-netroute", "groute"):
+            os.system("ip route show")
+        elif cmd in ("show-netroute", "sgroute"):
+            os.system("ip route show")
+        elif cmd in ("inspect-netroute", "igroute"):
+            os.system("ip route show")
+        elif cmd in ("get-dnsserver", "gdns"):
+            os.system("cat /etc/resolv.conf")
+        elif cmd in ("show-dnsserver", "sgdns"):
+            os.system("cat /etc/resolv.conf")
+        elif cmd in ("inspect-dnsserver", "igdns"):
+            os.system("cat /etc/resolv.conf")
+        elif cmd in ("get-arptable", "garp"):
+            os.system("ip neigh show")
+        elif cmd in ("show-arptable", "sgarp"):
+            os.system("ip neigh show")
+        elif cmd in ("inspect-arptable", "igarp"):
+            os.system("ip neigh show")
+        elif cmd in ("get-socketstats", "gsock"):
+            os.system("ss -s 2>/dev/null")
+        elif cmd in ("show-socketstats", "sgsock"):
+            os.system("ss -s 2>/dev/null")
+        elif cmd in ("inspect-socketstats", "igsock"):
+            os.system("ss -s 2>/dev/null")
+        elif cmd in ("get-publicip", "gpubip"):
+            os.system("curl -fsSL --max-time 3 https://ifconfig.me 2>/dev/null || echo 'Offline'")
+        elif cmd in ("show-publicip", "sgpubip"):
+            os.system("curl -fsSL --max-time 3 https://ifconfig.me 2>/dev/null || echo 'Offline'")
+        elif cmd in ("inspect-publicip", "igpubip"):
+            os.system("curl -fsSL --max-time 3 https://ifconfig.me 2>/dev/null || echo 'Offline'")
+        elif cmd in ("get-wifinetwork", "gwifi"):
+            os.system("nmcli dev wifi list 2>/dev/null")
+        elif cmd in ("show-wifinetwork", "sgwifi"):
+            os.system("nmcli dev wifi list 2>/dev/null")
+        elif cmd in ("inspect-wifinetwork", "igwifi"):
+            os.system("nmcli dev wifi list 2>/dev/null")
+        elif cmd in ("get-bluetoothdevice", "gbtdev"):
+            os.system("bluetoothctl devices 2>/dev/null")
+        elif cmd in ("show-bluetoothdevice", "sgbtdev"):
+            os.system("bluetoothctl devices 2>/dev/null")
+        elif cmd in ("inspect-bluetoothdevice", "igbtdev"):
+            os.system("bluetoothctl devices 2>/dev/null")
+        elif cmd in ("get-nettraffic", "gnetstat"):
+            os.system("cat /proc/net/dev")
+        elif cmd in ("show-nettraffic", "sgnetstat"):
+            os.system("cat /proc/net/dev")
+        elif cmd in ("inspect-nettraffic", "ignetstat"):
+            os.system("cat /proc/net/dev")
+        elif cmd in ("get-hostsfile", "ghosts"):
+            os.system("cat /etc/hosts")
+        elif cmd in ("show-hostsfile", "sghosts"):
+            os.system("cat /etc/hosts")
+        elif cmd in ("inspect-hostsfile", "ighosts"):
+            os.system("cat /etc/hosts")
+        elif cmd in ("get-ipaddress", "gip"):
+            os.system("ip -brief addr show")
+        elif cmd in ("show-ipaddress", "sgip"):
+            os.system("ip -brief addr show")
+        elif cmd in ("inspect-ipaddress", "igip"):
+            os.system("ip -brief addr show")
+        elif cmd in ("get-tcpconnection", "gtcp"):
+            os.system("ss -tan state established")
+        elif cmd in ("show-tcpconnection", "sgtcp"):
+            os.system("ss -tan state established")
+        elif cmd in ("inspect-tcpconnection", "igtcp"):
+            os.system("ss -tan state established")
+        elif cmd in ("get-pcidevice", "gpci"):
+            os.system("lspci -nn 2>/dev/null")
+        elif cmd in ("show-pcidevice", "sgpci"):
+            os.system("lspci -nn 2>/dev/null")
+        elif cmd in ("inspect-pcidevice", "igpci"):
+            os.system("lspci -nn 2>/dev/null")
+        elif cmd in ("get-usbdevice", "gusb"):
+            os.system("lsusb 2>/dev/null")
+        elif cmd in ("show-usbdevice", "sgusb"):
+            os.system("lsusb 2>/dev/null")
+        elif cmd in ("inspect-usbdevice", "igusb"):
+            os.system("lsusb 2>/dev/null")
+        elif cmd in ("get-motherboardinfo", "gmobo"):
+            os.system("sudo -n dmidecode -t baseboard 2>/dev/null")
+        elif cmd in ("show-motherboardinfo", "sgmobo"):
+            os.system("sudo -n dmidecode -t baseboard 2>/dev/null")
+        elif cmd in ("inspect-motherboardinfo", "igmobo"):
+            os.system("sudo -n dmidecode -t baseboard 2>/dev/null")
+        elif cmd in ("get-biosinfo", "gbios"):
+            os.system("sudo -n dmidecode -t bios 2>/dev/null")
+        elif cmd in ("show-biosinfo", "sgbios"):
+            os.system("sudo -n dmidecode -t bios 2>/dev/null")
+        elif cmd in ("inspect-biosinfo", "igbios"):
+            os.system("sudo -n dmidecode -t bios 2>/dev/null")
+        elif cmd in ("get-batterystatus", "gbat"):
+            os.system("upower -i $(upower -e | grep BAT | head -n 1) 2>/dev/null || echo 'AC'")
+        elif cmd in ("show-batterystatus", "sgbat"):
+            os.system("upower -i $(upower -e | grep BAT | head -n 1) 2>/dev/null || echo 'AC'")
+        elif cmd in ("inspect-batterystatus", "igbat"):
+            os.system("upower -i $(upower -e | grep BAT | head -n 1) 2>/dev/null || echo 'AC'")
+        elif cmd in ("get-gpuinfo", "ggpu"):
+            os.system("lspci -k | grep -A 2 -iE 'vga|3d|display'")
+        elif cmd in ("show-gpuinfo", "sggpu"):
+            os.system("lspci -k | grep -A 2 -iE 'vga|3d|display'")
+        elif cmd in ("inspect-gpuinfo", "iggpu"):
+            os.system("lspci -k | grep -A 2 -iE 'vga|3d|display'")
+        elif cmd in ("get-audiodevice", "gaudio"):
+            os.system("aplay -l 2>/dev/null || cat /proc/asound/cards")
+        elif cmd in ("show-audiodevice", "sgaudio"):
+            os.system("aplay -l 2>/dev/null || cat /proc/asound/cards")
+        elif cmd in ("inspect-audiodevice", "igaudio"):
+            os.system("aplay -l 2>/dev/null || cat /proc/asound/cards")
+        elif cmd in ("get-kernelmodule", "glsmod"):
+            os.system("lsmod | head -n 35")
+        elif cmd in ("show-kernelmodule", "sglsmod"):
+            os.system("lsmod | head -n 35")
+        elif cmd in ("inspect-kernelmodule", "iglsmod"):
+            os.system("lsmod | head -n 35")
+        elif cmd in ("get-cpuinfo", "gcpu"):
+            os.system("lscpu 2>/dev/null || head -n 20 /proc/cpuinfo")
+        elif cmd in ("show-cpuinfo", "sgcpu"):
+            os.system("lscpu 2>/dev/null || head -n 20 /proc/cpuinfo")
+        elif cmd in ("inspect-cpuinfo", "igcpu"):
+            os.system("lscpu 2>/dev/null || head -n 20 /proc/cpuinfo")
+        elif cmd in ("get-memorydetail", "gmem"):
+            os.system("free -h")
+        elif cmd in ("show-memorydetail", "sgmem"):
+            os.system("free -h")
+        elif cmd in ("inspect-memorydetail", "igmem"):
+            os.system("free -h")
+        elif cmd in ("get-inputdevice", "ginput"):
+            os.system("grep -E 'Name=|Handlers=' /proc/bus/input/devices")
+        elif cmd in ("show-inputdevice", "sginput"):
+            os.system("grep -E 'Name=|Handlers=' /proc/bus/input/devices")
+        elif cmd in ("inspect-inputdevice", "iginput"):
+            os.system("grep -E 'Name=|Handlers=' /proc/bus/input/devices")
+        elif cmd in ("get-wheelstatus", "gwheel"):
+            os.system("ls -la /dev/input/js* /dev/hidraw* 2>/dev/null")
+        elif cmd in ("show-wheelstatus", "sgwheel"):
+            os.system("ls -la /dev/input/js* /dev/hidraw* 2>/dev/null")
+        elif cmd in ("inspect-wheelstatus", "igwheel"):
+            os.system("ls -la /dev/input/js* /dev/hidraw* 2>/dev/null")
+        elif cmd in ("get-serialport", "gcom"):
+            os.system("ls -la /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || echo 'None'")
+        elif cmd in ("show-serialport", "sgcom"):
+            os.system("ls -la /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || echo 'None'")
+        elif cmd in ("inspect-serialport", "igcom"):
+            os.system("ls -la /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || echo 'None'")
+        elif cmd in ("get-espchip", "gesp"):
+            os.system("esptool.py flash_id 2>&1 || esptool flash_id 2>&1")
+        elif cmd in ("show-espchip", "sgesp"):
+            os.system("esptool.py flash_id 2>&1 || esptool flash_id 2>&1")
+        elif cmd in ("inspect-espchip", "igesp"):
+            os.system("esptool.py flash_id 2>&1 || esptool flash_id 2>&1")
+        elif cmd in ("get-picodrive", "gpico"):
+            os.system("ls -ld /media/*/RPI-RP2 /media/*/RP2350 2>/dev/null || echo 'None'")
+        elif cmd in ("show-picodrive", "sgpico"):
+            os.system("ls -ld /media/*/RPI-RP2 /media/*/RP2350 2>/dev/null || echo 'None'")
+        elif cmd in ("inspect-picodrive", "igpico"):
+            os.system("ls -ld /media/*/RPI-RP2 /media/*/RP2350 2>/dev/null || echo 'None'")
+        elif cmd in ("get-arduinoboard", "garduino"):
+            os.system("arduino-cli board list 2>/dev/null")
+        elif cmd in ("show-arduinoboard", "sgarduino"):
+            os.system("arduino-cli board list 2>/dev/null")
+        elif cmd in ("inspect-arduinoboard", "igarduino"):
+            os.system("arduino-cli board list 2>/dev/null")
+        elif cmd in ("get-diskusage", "gdf"):
+            os.system("df -hT")
+        elif cmd in ("show-diskusage", "sgdf"):
+            os.system("df -hT")
+        elif cmd in ("inspect-diskusage", "igdf"):
+            os.system("df -hT")
+        elif cmd in ("get-mountpoint", "gmount"):
+            os.system("mount | grep -vE '^(proc|sysfs|devpts)'")
+        elif cmd in ("show-mountpoint", "sgmount"):
+            os.system("mount | grep -vE '^(proc|sysfs|devpts)'")
+        elif cmd in ("inspect-mountpoint", "igmount"):
+            os.system("mount | grep -vE '^(proc|sysfs|devpts)'")
+        elif cmd in ("get-desktopentry", "gapps"):
+            os.system("ls -1 /usr/share/applications")
+        elif cmd in ("show-desktopentry", "sgapps"):
+            os.system("ls -1 /usr/share/applications")
+        elif cmd in ("inspect-desktopentry", "igapps"):
+            os.system("ls -1 /usr/share/applications")
+        elif cmd in ("get-apkpackage", "gapk"):
+            os.system("apk info | sort | head -n 40")
+        elif cmd in ("show-apkpackage", "sgapk"):
+            os.system("apk info | sort | head -n 40")
+        elif cmd in ("inspect-apkpackage", "igapk"):
+            os.system("apk info | sort | head -n 40")
+        elif cmd in ("get-flatpakapp", "gflat"):
+            os.system("flatpak list 2>/dev/null")
+        elif cmd in ("show-flatpakapp", "sgflat"):
+            os.system("flatpak list 2>/dev/null")
+        elif cmd in ("inspect-flatpakapp", "igflat"):
+            os.system("flatpak list 2>/dev/null")
+        elif cmd in ("get-podmancontainer", "gpod"):
+            os.system("podman ps -a 2>/dev/null")
+        elif cmd in ("show-podmancontainer", "sgpod"):
+            os.system("podman ps -a 2>/dev/null")
+        elif cmd in ("inspect-podmancontainer", "igpod"):
+            os.system("podman ps -a 2>/dev/null")
+        elif cmd in ("get-distroboxcontainer", "gdbox"):
+            os.system("distrobox list 2>/dev/null")
+        elif cmd in ("show-distroboxcontainer", "sgdbox"):
+            os.system("distrobox list 2>/dev/null")
+        elif cmd in ("inspect-distroboxcontainer", "igdbox"):
+            os.system("distrobox list 2>/dev/null")
+        elif cmd in ("get-calendar", "gcal"):
+            os.system("cal")
+        elif cmd in ("show-calendar", "sgcal"):
+            os.system("cal")
+        elif cmd in ("inspect-calendar", "igcal"):
+            os.system("cal")
+        elif cmd in ("get-epochtime", "gepoch"):
+            os.system("date +%s")
+        elif cmd in ("show-epochtime", "sgepoch"):
+            os.system("date +%s")
+        elif cmd in ("inspect-epochtime", "igepoch"):
+            os.system("date +%s")
         else:
             os.system(line)
 
@@ -4749,6 +5310,193 @@ def main():
                     ["Set-Location <path>", "cd, sl", "Change current working directory"],
                     ["Clear-Host", "cls, clear", "Clear the VOS terminal screen"],
                     ["Invoke-Package <pkg>", "mur install", "Install software via MacroMag User Repository"],
+                ["Get-Creators", "creators", "MacroMag OS Creator"],
+                ["Get-AdminSummary", "admincheck", "System health check"],
+                ["Get-Esp32S3Profile", "gesps3", "ESP32-S3 N16R8 profile"],
+                ["Get-OpenPort", "gport", "Listening network ports"],
+                ["Get-Service", "gsvc", "OpenRC services"],
+                ["Get-DeviceSerial", "gserial", "Hardware serial number"],
+                ["Get-BoardModel", "gboard", "Board or PC model"],
+                ["Get-ThermalZone", "gtemp", "CPU/Board temperatures"],
+                ["Get-BlockDevice", "gdisk", "Disks and partitions"],
+                ["Get-VosStats", "vosinfo", "VOS cmdlet count"],
+                ["Get-LocalUser", "guser", "List local users"],
+                ["Show-LocalUser", "sguser", "Display list local users"],
+                ["Inspect-LocalUser", "iguser", "Inspect list local users"],
+                ["Get-LocalGroup", "ggroup", "List system groups"],
+                ["Show-LocalGroup", "sggroup", "Display list system groups"],
+                ["Inspect-LocalGroup", "iggroup", "Inspect list system groups"],
+                ["Get-SudoPolicy", "gsudo", "Sudoers config"],
+                ["Show-SudoPolicy", "sgsudo", "Display sudoers config"],
+                ["Inspect-SudoPolicy", "igsudo", "Inspect sudoers config"],
+                ["Get-LoginHistory", "glast", "Recent logins"],
+                ["Show-LoginHistory", "sglast", "Display recent logins"],
+                ["Inspect-LoginHistory", "iglast", "Inspect recent logins"],
+                ["Get-ActiveSession", "gwho", "Logged-in users"],
+                ["Show-ActiveSession", "sgwho", "Display logged-in users"],
+                ["Inspect-ActiveSession", "igwho", "Inspect logged-in users"],
+                ["Get-HostName", "ghost", "System hostname"],
+                ["Show-HostName", "sghost", "Display system hostname"],
+                ["Inspect-HostName", "ighost", "Inspect system hostname"],
+                ["Get-TimeZone", "gtz", "System date & TZ"],
+                ["Show-TimeZone", "sgtz", "Display system date & tz"],
+                ["Inspect-TimeZone", "igtz", "Inspect system date & tz"],
+                ["Get-AuditLog", "gaudit", "Kernel audit log"],
+                ["Show-AuditLog", "sgaudit", "Display kernel audit log"],
+                ["Inspect-AuditLog", "igaudit", "Inspect kernel audit log"],
+                ["Get-RootProcess", "grootp", "Root processes"],
+                ["Show-RootProcess", "sgrootp", "Display root processes"],
+                ["Inspect-RootProcess", "igrootp", "Inspect root processes"],
+                ["Get-Environment", "genv", "Env variables"],
+                ["Show-Environment", "sgenv", "Display env variables"],
+                ["Inspect-Environment", "igenv", "Inspect env variables"],
+                ["Get-OsRelease", "gos", "OS release info"],
+                ["Show-OsRelease", "sgos", "Display os release info"],
+                ["Inspect-OsRelease", "igos", "Inspect os release info"],
+                ["Get-KernelVersion", "gkern", "Kernel version"],
+                ["Show-KernelVersion", "sgkern", "Display kernel version"],
+                ["Inspect-KernelVersion", "igkern", "Inspect kernel version"],
+                ["Get-KernelCmdline", "gcmd", "Boot parameters"],
+                ["Show-KernelCmdline", "sgcmd", "Display boot parameters"],
+                ["Inspect-KernelCmdline", "igcmd", "Inspect boot parameters"],
+                ["Get-LoadAverage", "gload", "CPU load average"],
+                ["Show-LoadAverage", "sgload", "Display cpu load average"],
+                ["Inspect-LoadAverage", "igload", "Inspect cpu load average"],
+                ["Get-FirewallRule", "gfw", "Iptables rules"],
+                ["Show-FirewallRule", "sgfw", "Display iptables rules"],
+                ["Inspect-FirewallRule", "igfw", "Inspect iptables rules"],
+                ["Get-SshKey", "gsshk", "Public SSH keys"],
+                ["Show-SshKey", "sgsshk", "Display public ssh keys"],
+                ["Inspect-SshKey", "igsshk", "Inspect public ssh keys"],
+                ["Get-SshStatus", "gsshs", "SSH daemon status"],
+                ["Show-SshStatus", "sgsshs", "Display ssh daemon status"],
+                ["Inspect-SshStatus", "igsshs", "Inspect ssh daemon status"],
+                ["Get-KernelEntropy", "gent", "Crypto entropy"],
+                ["Show-KernelEntropy", "sgent", "Display crypto entropy"],
+                ["Inspect-KernelEntropy", "igent", "Inspect crypto entropy"],
+                ["Get-SubUidMap", "gsubuid", "Container subuids"],
+                ["Show-SubUidMap", "sgsubuid", "Display container subuids"],
+                ["Inspect-SubUidMap", "igsubuid", "Inspect container subuids"],
+                ["Get-UdevRule", "gudev", "Custom udev rules"],
+                ["Show-UdevRule", "sgudev", "Display custom udev rules"],
+                ["Inspect-UdevRule", "igudev", "Inspect custom udev rules"],
+                ["Get-RunningService", "rsvc", "Active services"],
+                ["Show-RunningService", "srsvc", "Display active services"],
+                ["Inspect-RunningService", "irsvc", "Inspect active services"],
+                ["Get-DockerStatus", "gdock", "Docker status"],
+                ["Show-DockerStatus", "sgdock", "Display docker status"],
+                ["Inspect-DockerStatus", "igdock", "Inspect docker status"],
+                ["Get-BluetoothStatus", "gbt", "Bluetooth status"],
+                ["Show-BluetoothStatus", "sgbt", "Display bluetooth status"],
+                ["Inspect-BluetoothStatus", "igbt", "Inspect bluetooth status"],
+                ["Get-NetRoute", "groute", "Routing table"],
+                ["Show-NetRoute", "sgroute", "Display routing table"],
+                ["Inspect-NetRoute", "igroute", "Inspect routing table"],
+                ["Get-DnsServer", "gdns", "DNS resolvers"],
+                ["Show-DnsServer", "sgdns", "Display dns resolvers"],
+                ["Inspect-DnsServer", "igdns", "Inspect dns resolvers"],
+                ["Get-ArpTable", "garp", "ARP neighbor cache"],
+                ["Show-ArpTable", "sgarp", "Display arp neighbor cache"],
+                ["Inspect-ArpTable", "igarp", "Inspect arp neighbor cache"],
+                ["Get-SocketStats", "gsock", "Socket summary"],
+                ["Show-SocketStats", "sgsock", "Display socket summary"],
+                ["Inspect-SocketStats", "igsock", "Inspect socket summary"],
+                ["Get-PublicIp", "gpubip", "External IPv4"],
+                ["Show-PublicIp", "sgpubip", "Display external ipv4"],
+                ["Inspect-PublicIp", "igpubip", "Inspect external ipv4"],
+                ["Get-WifiNetwork", "gwifi", "Scan Wi-Fi"],
+                ["Show-WifiNetwork", "sgwifi", "Display scan wi-fi"],
+                ["Inspect-WifiNetwork", "igwifi", "Inspect scan wi-fi"],
+                ["Get-BluetoothDevice", "gbtdev", "BT devices"],
+                ["Show-BluetoothDevice", "sgbtdev", "Display bt devices"],
+                ["Inspect-BluetoothDevice", "igbtdev", "Inspect bt devices"],
+                ["Get-NetTraffic", "gnetstat", "NIC counters"],
+                ["Show-NetTraffic", "sgnetstat", "Display nic counters"],
+                ["Inspect-NetTraffic", "ignetstat", "Inspect nic counters"],
+                ["Get-HostsFile", "ghosts", "Static hosts"],
+                ["Show-HostsFile", "sghosts", "Display static hosts"],
+                ["Inspect-HostsFile", "ighosts", "Inspect static hosts"],
+                ["Get-IpAddress", "gip", "IP addresses"],
+                ["Show-IpAddress", "sgip", "Display ip addresses"],
+                ["Inspect-IpAddress", "igip", "Inspect ip addresses"],
+                ["Get-TcpConnection", "gtcp", "Active TCP"],
+                ["Show-TcpConnection", "sgtcp", "Display active tcp"],
+                ["Inspect-TcpConnection", "igtcp", "Inspect active tcp"],
+                ["Get-PciDevice", "gpci", "PCI/PCIe devices"],
+                ["Show-PciDevice", "sgpci", "Display pci/pcie devices"],
+                ["Inspect-PciDevice", "igpci", "Inspect pci/pcie devices"],
+                ["Get-UsbDevice", "gusb", "USB devices"],
+                ["Show-UsbDevice", "sgusb", "Display usb devices"],
+                ["Inspect-UsbDevice", "igusb", "Inspect usb devices"],
+                ["Get-MotherboardInfo", "gmobo", "Motherboard DMI"],
+                ["Show-MotherboardInfo", "sgmobo", "Display motherboard dmi"],
+                ["Inspect-MotherboardInfo", "igmobo", "Inspect motherboard dmi"],
+                ["Get-BiosInfo", "gbios", "BIOS/UEFI info"],
+                ["Show-BiosInfo", "sgbios", "Display bios/uefi info"],
+                ["Inspect-BiosInfo", "igbios", "Inspect bios/uefi info"],
+                ["Get-BatteryStatus", "gbat", "Battery health"],
+                ["Show-BatteryStatus", "sgbat", "Display battery health"],
+                ["Inspect-BatteryStatus", "igbat", "Inspect battery health"],
+                ["Get-GpuInfo", "ggpu", "Graphics adapter"],
+                ["Show-GpuInfo", "sggpu", "Display graphics adapter"],
+                ["Inspect-GpuInfo", "iggpu", "Inspect graphics adapter"],
+                ["Get-AudioDevice", "gaudio", "Sound cards"],
+                ["Show-AudioDevice", "sgaudio", "Display sound cards"],
+                ["Inspect-AudioDevice", "igaudio", "Inspect sound cards"],
+                ["Get-KernelModule", "glsmod", "Loaded modules"],
+                ["Show-KernelModule", "sglsmod", "Display loaded modules"],
+                ["Inspect-KernelModule", "iglsmod", "Inspect loaded modules"],
+                ["Get-CpuInfo", "gcpu", "CPU architecture"],
+                ["Show-CpuInfo", "sgcpu", "Display cpu architecture"],
+                ["Inspect-CpuInfo", "igcpu", "Inspect cpu architecture"],
+                ["Get-MemoryDetail", "gmem", "RAM & Swap detail"],
+                ["Show-MemoryDetail", "sgmem", "Display ram & swap detail"],
+                ["Inspect-MemoryDetail", "igmem", "Inspect ram & swap detail"],
+                ["Get-InputDevice", "ginput", "HID devices"],
+                ["Show-InputDevice", "sginput", "Display hid devices"],
+                ["Inspect-InputDevice", "iginput", "Inspect hid devices"],
+                ["Get-WheelStatus", "gwheel", "G923 wheel nodes"],
+                ["Show-WheelStatus", "sgwheel", "Display g923 wheel nodes"],
+                ["Inspect-WheelStatus", "igwheel", "Inspect g923 wheel nodes"],
+                ["Get-SerialPort", "gcom", "UART/OTG ports"],
+                ["Show-SerialPort", "sgcom", "Display uart/otg ports"],
+                ["Inspect-SerialPort", "igcom", "Inspect uart/otg ports"],
+                ["Get-EspChip", "gesp", "Probe ESP32 chip"],
+                ["Show-EspChip", "sgesp", "Display probe esp32 chip"],
+                ["Inspect-EspChip", "igesp", "Inspect probe esp32 chip"],
+                ["Get-PicoDrive", "gpico", "Pico BOOTSEL drive"],
+                ["Show-PicoDrive", "sgpico", "Display pico bootsel drive"],
+                ["Inspect-PicoDrive", "igpico", "Inspect pico bootsel drive"],
+                ["Get-ArduinoBoard", "garduino", "Arduino CLI scan"],
+                ["Show-ArduinoBoard", "sgarduino", "Display arduino cli scan"],
+                ["Inspect-ArduinoBoard", "igarduino", "Inspect arduino cli scan"],
+                ["Get-DiskUsage", "gdf", "Disk space usage"],
+                ["Show-DiskUsage", "sgdf", "Display disk space usage"],
+                ["Inspect-DiskUsage", "igdf", "Inspect disk space usage"],
+                ["Get-MountPoint", "gmount", "Active mounts"],
+                ["Show-MountPoint", "sgmount", "Display active mounts"],
+                ["Inspect-MountPoint", "igmount", "Inspect active mounts"],
+                ["Get-DesktopEntry", "gapps", "Desktop launchers"],
+                ["Show-DesktopEntry", "sgapps", "Display desktop launchers"],
+                ["Inspect-DesktopEntry", "igapps", "Inspect desktop launchers"],
+                ["Get-ApkPackage", "gapk", "Installed APKs"],
+                ["Show-ApkPackage", "sgapk", "Display installed apks"],
+                ["Inspect-ApkPackage", "igapk", "Inspect installed apks"],
+                ["Get-FlatpakApp", "gflat", "Flatpak apps"],
+                ["Show-FlatpakApp", "sgflat", "Display flatpak apps"],
+                ["Inspect-FlatpakApp", "igflat", "Inspect flatpak apps"],
+                ["Get-PodmanContainer", "gpod", "Podman containers"],
+                ["Show-PodmanContainer", "sgpod", "Display podman containers"],
+                ["Inspect-PodmanContainer", "igpod", "Inspect podman containers"],
+                ["Get-DistroboxContainer", "gdbox", "Distrobox list"],
+                ["Show-DistroboxContainer", "sgdbox", "Display distrobox list"],
+                ["Inspect-DistroboxContainer", "igdbox", "Inspect distrobox list"],
+                ["Get-Calendar", "gcal", "Monthly calendar"],
+                ["Show-Calendar", "sgcal", "Display monthly calendar"],
+                ["Inspect-Calendar", "igcal", "Inspect monthly calendar"],
+                ["Get-EpochTime", "gepoch", "Unix timestamp"],
+                ["Show-EpochTime", "sgepoch", "Display unix timestamp"],
+                ["Inspect-EpochTime", "igepoch", "Inspect unix timestamp"],
                 ]
             )
         elif cmd in ("get-childitem", "gci", "dir", "ls"):
@@ -4769,6 +5517,380 @@ def main():
             os.system("clear")
         elif cmd == "invoke-package" and arg:
             os.system(f"sudo mur install {arg}")
+        elif cmd in ("get-creators", "creators"):
+            os.system("printf '\n=== MacroMag OS — Created by Adrian Morawski ===\n\n'")
+        elif cmd in ("get-adminsummary", "admincheck"):
+            os.system("uptime && free -m && df -h /")
+        elif cmd in ("get-esp32s3profile", "gesps3"):
+            os.system("echo 'ESP32-S3 N16R8 | 16MB QIO | 8MB OPI PSRAM'")
+        elif cmd in ("get-openport", "gport"):
+            os.system("ss -tulnp 2>/dev/null || netstat -tulnp")
+        elif cmd in ("get-service", "gsvc"):
+            os.system("rc-status -a")
+        elif cmd in ("get-deviceserial", "gserial"):
+            os.system("cat /proc/device-tree/serial-number 2>/dev/null || sudo -n dmidecode -s system-serial-number")
+        elif cmd in ("get-boardmodel", "gboard"):
+            os.system("cat /proc/device-tree/model 2>/dev/null || cat /sys/class/dmi/id/product_name")
+        elif cmd in ("get-thermalzone", "gtemp"):
+            os.system("paste /sys/class/thermal/thermal_zone*/type /sys/class/thermal/thermal_zone*/temp 2>/dev/null")
+        elif cmd in ("get-blockdevice", "gdisk"):
+            os.system("lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL")
+        elif cmd in ("get-vosstats", "vosinfo"):
+            os.system("echo 'MacroMag VOS 1.0 Extended Edition Ready!'")
+        elif cmd in ("get-localuser", "guser"):
+            os.system("cut -d: -f1,3,6,7 /etc/passwd")
+        elif cmd in ("show-localuser", "sguser"):
+            os.system("cut -d: -f1,3,6,7 /etc/passwd")
+        elif cmd in ("inspect-localuser", "iguser"):
+            os.system("cut -d: -f1,3,6,7 /etc/passwd")
+        elif cmd in ("get-localgroup", "ggroup"):
+            os.system("cat /etc/group")
+        elif cmd in ("show-localgroup", "sggroup"):
+            os.system("cat /etc/group")
+        elif cmd in ("inspect-localgroup", "iggroup"):
+            os.system("cat /etc/group")
+        elif cmd in ("get-sudopolicy", "gsudo"):
+            os.system("cat /etc/sudoers /etc/sudoers.d/* 2>/dev/null")
+        elif cmd in ("show-sudopolicy", "sgsudo"):
+            os.system("cat /etc/sudoers /etc/sudoers.d/* 2>/dev/null")
+        elif cmd in ("inspect-sudopolicy", "igsudo"):
+            os.system("cat /etc/sudoers /etc/sudoers.d/* 2>/dev/null")
+        elif cmd in ("get-loginhistory", "glast"):
+            os.system("last -n 15 2>/dev/null || who")
+        elif cmd in ("show-loginhistory", "sglast"):
+            os.system("last -n 15 2>/dev/null || who")
+        elif cmd in ("inspect-loginhistory", "iglast"):
+            os.system("last -n 15 2>/dev/null || who")
+        elif cmd in ("get-activesession", "gwho"):
+            os.system("who -a")
+        elif cmd in ("show-activesession", "sgwho"):
+            os.system("who -a")
+        elif cmd in ("inspect-activesession", "igwho"):
+            os.system("who -a")
+        elif cmd in ("get-hostname", "ghost"):
+            os.system("hostname")
+        elif cmd in ("show-hostname", "sghost"):
+            os.system("hostname")
+        elif cmd in ("inspect-hostname", "ighost"):
+            os.system("hostname")
+        elif cmd in ("get-timezone", "gtz"):
+            os.system("date")
+        elif cmd in ("show-timezone", "sgtz"):
+            os.system("date")
+        elif cmd in ("inspect-timezone", "igtz"):
+            os.system("date")
+        elif cmd in ("get-auditlog", "gaudit"):
+            os.system("dmesg | tail -n 30")
+        elif cmd in ("show-auditlog", "sgaudit"):
+            os.system("dmesg | tail -n 30")
+        elif cmd in ("inspect-auditlog", "igaudit"):
+            os.system("dmesg | tail -n 30")
+        elif cmd in ("get-rootprocess", "grootp"):
+            os.system("ps -ef | grep '^root' | head -n 25")
+        elif cmd in ("show-rootprocess", "sgrootp"):
+            os.system("ps -ef | grep '^root' | head -n 25")
+        elif cmd in ("inspect-rootprocess", "igrootp"):
+            os.system("ps -ef | grep '^root' | head -n 25")
+        elif cmd in ("get-environment", "genv"):
+            os.system("env | sort")
+        elif cmd in ("show-environment", "sgenv"):
+            os.system("env | sort")
+        elif cmd in ("inspect-environment", "igenv"):
+            os.system("env | sort")
+        elif cmd in ("get-osrelease", "gos"):
+            os.system("cat /etc/os-release")
+        elif cmd in ("show-osrelease", "sgos"):
+            os.system("cat /etc/os-release")
+        elif cmd in ("inspect-osrelease", "igos"):
+            os.system("cat /etc/os-release")
+        elif cmd in ("get-kernelversion", "gkern"):
+            os.system("uname -a")
+        elif cmd in ("show-kernelversion", "sgkern"):
+            os.system("uname -a")
+        elif cmd in ("inspect-kernelversion", "igkern"):
+            os.system("uname -a")
+        elif cmd in ("get-kernelcmdline", "gcmd"):
+            os.system("cat /proc/cmdline")
+        elif cmd in ("show-kernelcmdline", "sgcmd"):
+            os.system("cat /proc/cmdline")
+        elif cmd in ("inspect-kernelcmdline", "igcmd"):
+            os.system("cat /proc/cmdline")
+        elif cmd in ("get-loadaverage", "gload"):
+            os.system("cat /proc/loadavg")
+        elif cmd in ("show-loadaverage", "sgload"):
+            os.system("cat /proc/loadavg")
+        elif cmd in ("inspect-loadaverage", "igload"):
+            os.system("cat /proc/loadavg")
+        elif cmd in ("get-firewallrule", "gfw"):
+            os.system("sudo iptables -L -n 2>/dev/null || echo 'Clean'")
+        elif cmd in ("show-firewallrule", "sgfw"):
+            os.system("sudo iptables -L -n 2>/dev/null || echo 'Clean'")
+        elif cmd in ("inspect-firewallrule", "igfw"):
+            os.system("sudo iptables -L -n 2>/dev/null || echo 'Clean'")
+        elif cmd in ("get-sshkey", "gsshk"):
+            os.system("ls -la ~/.ssh /etc/ssh/*.pub 2>/dev/null")
+        elif cmd in ("show-sshkey", "sgsshk"):
+            os.system("ls -la ~/.ssh /etc/ssh/*.pub 2>/dev/null")
+        elif cmd in ("inspect-sshkey", "igsshk"):
+            os.system("ls -la ~/.ssh /etc/ssh/*.pub 2>/dev/null")
+        elif cmd in ("get-sshstatus", "gsshs"):
+            os.system("rc-service sshd status 2>/dev/null || echo 'Idle'")
+        elif cmd in ("show-sshstatus", "sgsshs"):
+            os.system("rc-service sshd status 2>/dev/null || echo 'Idle'")
+        elif cmd in ("inspect-sshstatus", "igsshs"):
+            os.system("rc-service sshd status 2>/dev/null || echo 'Idle'")
+        elif cmd in ("get-kernelentropy", "gent"):
+            os.system("cat /proc/sys/kernel/random/entropy_avail")
+        elif cmd in ("show-kernelentropy", "sgent"):
+            os.system("cat /proc/sys/kernel/random/entropy_avail")
+        elif cmd in ("inspect-kernelentropy", "igent"):
+            os.system("cat /proc/sys/kernel/random/entropy_avail")
+        elif cmd in ("get-subuidmap", "gsubuid"):
+            os.system("cat /etc/subuid /etc/subgid 2>/dev/null")
+        elif cmd in ("show-subuidmap", "sgsubuid"):
+            os.system("cat /etc/subuid /etc/subgid 2>/dev/null")
+        elif cmd in ("inspect-subuidmap", "igsubuid"):
+            os.system("cat /etc/subuid /etc/subgid 2>/dev/null")
+        elif cmd in ("get-udevrule", "gudev"):
+            os.system("ls -la /etc/udev/rules.d/")
+        elif cmd in ("show-udevrule", "sgudev"):
+            os.system("ls -la /etc/udev/rules.d/")
+        elif cmd in ("inspect-udevrule", "igudev"):
+            os.system("ls -la /etc/udev/rules.d/")
+        elif cmd in ("get-runningservice", "rsvc"):
+            os.system("rc-status -s | grep started")
+        elif cmd in ("show-runningservice", "srsvc"):
+            os.system("rc-status -s | grep started")
+        elif cmd in ("inspect-runningservice", "irsvc"):
+            os.system("rc-status -s | grep started")
+        elif cmd in ("get-dockerstatus", "gdock"):
+            os.system("rc-service docker status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("show-dockerstatus", "sgdock"):
+            os.system("rc-service docker status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("inspect-dockerstatus", "igdock"):
+            os.system("rc-service docker status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("get-bluetoothstatus", "gbt"):
+            os.system("rc-service bluetooth status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("show-bluetoothstatus", "sgbt"):
+            os.system("rc-service bluetooth status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("inspect-bluetoothstatus", "igbt"):
+            os.system("rc-service bluetooth status 2>/dev/null || echo 'Stopped'")
+        elif cmd in ("get-netroute", "groute"):
+            os.system("ip route show")
+        elif cmd in ("show-netroute", "sgroute"):
+            os.system("ip route show")
+        elif cmd in ("inspect-netroute", "igroute"):
+            os.system("ip route show")
+        elif cmd in ("get-dnsserver", "gdns"):
+            os.system("cat /etc/resolv.conf")
+        elif cmd in ("show-dnsserver", "sgdns"):
+            os.system("cat /etc/resolv.conf")
+        elif cmd in ("inspect-dnsserver", "igdns"):
+            os.system("cat /etc/resolv.conf")
+        elif cmd in ("get-arptable", "garp"):
+            os.system("ip neigh show")
+        elif cmd in ("show-arptable", "sgarp"):
+            os.system("ip neigh show")
+        elif cmd in ("inspect-arptable", "igarp"):
+            os.system("ip neigh show")
+        elif cmd in ("get-socketstats", "gsock"):
+            os.system("ss -s 2>/dev/null")
+        elif cmd in ("show-socketstats", "sgsock"):
+            os.system("ss -s 2>/dev/null")
+        elif cmd in ("inspect-socketstats", "igsock"):
+            os.system("ss -s 2>/dev/null")
+        elif cmd in ("get-publicip", "gpubip"):
+            os.system("curl -fsSL --max-time 3 https://ifconfig.me 2>/dev/null || echo 'Offline'")
+        elif cmd in ("show-publicip", "sgpubip"):
+            os.system("curl -fsSL --max-time 3 https://ifconfig.me 2>/dev/null || echo 'Offline'")
+        elif cmd in ("inspect-publicip", "igpubip"):
+            os.system("curl -fsSL --max-time 3 https://ifconfig.me 2>/dev/null || echo 'Offline'")
+        elif cmd in ("get-wifinetwork", "gwifi"):
+            os.system("nmcli dev wifi list 2>/dev/null")
+        elif cmd in ("show-wifinetwork", "sgwifi"):
+            os.system("nmcli dev wifi list 2>/dev/null")
+        elif cmd in ("inspect-wifinetwork", "igwifi"):
+            os.system("nmcli dev wifi list 2>/dev/null")
+        elif cmd in ("get-bluetoothdevice", "gbtdev"):
+            os.system("bluetoothctl devices 2>/dev/null")
+        elif cmd in ("show-bluetoothdevice", "sgbtdev"):
+            os.system("bluetoothctl devices 2>/dev/null")
+        elif cmd in ("inspect-bluetoothdevice", "igbtdev"):
+            os.system("bluetoothctl devices 2>/dev/null")
+        elif cmd in ("get-nettraffic", "gnetstat"):
+            os.system("cat /proc/net/dev")
+        elif cmd in ("show-nettraffic", "sgnetstat"):
+            os.system("cat /proc/net/dev")
+        elif cmd in ("inspect-nettraffic", "ignetstat"):
+            os.system("cat /proc/net/dev")
+        elif cmd in ("get-hostsfile", "ghosts"):
+            os.system("cat /etc/hosts")
+        elif cmd in ("show-hostsfile", "sghosts"):
+            os.system("cat /etc/hosts")
+        elif cmd in ("inspect-hostsfile", "ighosts"):
+            os.system("cat /etc/hosts")
+        elif cmd in ("get-ipaddress", "gip"):
+            os.system("ip -brief addr show")
+        elif cmd in ("show-ipaddress", "sgip"):
+            os.system("ip -brief addr show")
+        elif cmd in ("inspect-ipaddress", "igip"):
+            os.system("ip -brief addr show")
+        elif cmd in ("get-tcpconnection", "gtcp"):
+            os.system("ss -tan state established")
+        elif cmd in ("show-tcpconnection", "sgtcp"):
+            os.system("ss -tan state established")
+        elif cmd in ("inspect-tcpconnection", "igtcp"):
+            os.system("ss -tan state established")
+        elif cmd in ("get-pcidevice", "gpci"):
+            os.system("lspci -nn 2>/dev/null")
+        elif cmd in ("show-pcidevice", "sgpci"):
+            os.system("lspci -nn 2>/dev/null")
+        elif cmd in ("inspect-pcidevice", "igpci"):
+            os.system("lspci -nn 2>/dev/null")
+        elif cmd in ("get-usbdevice", "gusb"):
+            os.system("lsusb 2>/dev/null")
+        elif cmd in ("show-usbdevice", "sgusb"):
+            os.system("lsusb 2>/dev/null")
+        elif cmd in ("inspect-usbdevice", "igusb"):
+            os.system("lsusb 2>/dev/null")
+        elif cmd in ("get-motherboardinfo", "gmobo"):
+            os.system("sudo -n dmidecode -t baseboard 2>/dev/null")
+        elif cmd in ("show-motherboardinfo", "sgmobo"):
+            os.system("sudo -n dmidecode -t baseboard 2>/dev/null")
+        elif cmd in ("inspect-motherboardinfo", "igmobo"):
+            os.system("sudo -n dmidecode -t baseboard 2>/dev/null")
+        elif cmd in ("get-biosinfo", "gbios"):
+            os.system("sudo -n dmidecode -t bios 2>/dev/null")
+        elif cmd in ("show-biosinfo", "sgbios"):
+            os.system("sudo -n dmidecode -t bios 2>/dev/null")
+        elif cmd in ("inspect-biosinfo", "igbios"):
+            os.system("sudo -n dmidecode -t bios 2>/dev/null")
+        elif cmd in ("get-batterystatus", "gbat"):
+            os.system("upower -i $(upower -e | grep BAT | head -n 1) 2>/dev/null || echo 'AC'")
+        elif cmd in ("show-batterystatus", "sgbat"):
+            os.system("upower -i $(upower -e | grep BAT | head -n 1) 2>/dev/null || echo 'AC'")
+        elif cmd in ("inspect-batterystatus", "igbat"):
+            os.system("upower -i $(upower -e | grep BAT | head -n 1) 2>/dev/null || echo 'AC'")
+        elif cmd in ("get-gpuinfo", "ggpu"):
+            os.system("lspci -k | grep -A 2 -iE 'vga|3d|display'")
+        elif cmd in ("show-gpuinfo", "sggpu"):
+            os.system("lspci -k | grep -A 2 -iE 'vga|3d|display'")
+        elif cmd in ("inspect-gpuinfo", "iggpu"):
+            os.system("lspci -k | grep -A 2 -iE 'vga|3d|display'")
+        elif cmd in ("get-audiodevice", "gaudio"):
+            os.system("aplay -l 2>/dev/null || cat /proc/asound/cards")
+        elif cmd in ("show-audiodevice", "sgaudio"):
+            os.system("aplay -l 2>/dev/null || cat /proc/asound/cards")
+        elif cmd in ("inspect-audiodevice", "igaudio"):
+            os.system("aplay -l 2>/dev/null || cat /proc/asound/cards")
+        elif cmd in ("get-kernelmodule", "glsmod"):
+            os.system("lsmod | head -n 35")
+        elif cmd in ("show-kernelmodule", "sglsmod"):
+            os.system("lsmod | head -n 35")
+        elif cmd in ("inspect-kernelmodule", "iglsmod"):
+            os.system("lsmod | head -n 35")
+        elif cmd in ("get-cpuinfo", "gcpu"):
+            os.system("lscpu 2>/dev/null || head -n 20 /proc/cpuinfo")
+        elif cmd in ("show-cpuinfo", "sgcpu"):
+            os.system("lscpu 2>/dev/null || head -n 20 /proc/cpuinfo")
+        elif cmd in ("inspect-cpuinfo", "igcpu"):
+            os.system("lscpu 2>/dev/null || head -n 20 /proc/cpuinfo")
+        elif cmd in ("get-memorydetail", "gmem"):
+            os.system("free -h")
+        elif cmd in ("show-memorydetail", "sgmem"):
+            os.system("free -h")
+        elif cmd in ("inspect-memorydetail", "igmem"):
+            os.system("free -h")
+        elif cmd in ("get-inputdevice", "ginput"):
+            os.system("grep -E 'Name=|Handlers=' /proc/bus/input/devices")
+        elif cmd in ("show-inputdevice", "sginput"):
+            os.system("grep -E 'Name=|Handlers=' /proc/bus/input/devices")
+        elif cmd in ("inspect-inputdevice", "iginput"):
+            os.system("grep -E 'Name=|Handlers=' /proc/bus/input/devices")
+        elif cmd in ("get-wheelstatus", "gwheel"):
+            os.system("ls -la /dev/input/js* /dev/hidraw* 2>/dev/null")
+        elif cmd in ("show-wheelstatus", "sgwheel"):
+            os.system("ls -la /dev/input/js* /dev/hidraw* 2>/dev/null")
+        elif cmd in ("inspect-wheelstatus", "igwheel"):
+            os.system("ls -la /dev/input/js* /dev/hidraw* 2>/dev/null")
+        elif cmd in ("get-serialport", "gcom"):
+            os.system("ls -la /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || echo 'None'")
+        elif cmd in ("show-serialport", "sgcom"):
+            os.system("ls -la /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || echo 'None'")
+        elif cmd in ("inspect-serialport", "igcom"):
+            os.system("ls -la /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || echo 'None'")
+        elif cmd in ("get-espchip", "gesp"):
+            os.system("esptool.py flash_id 2>&1 || esptool flash_id 2>&1")
+        elif cmd in ("show-espchip", "sgesp"):
+            os.system("esptool.py flash_id 2>&1 || esptool flash_id 2>&1")
+        elif cmd in ("inspect-espchip", "igesp"):
+            os.system("esptool.py flash_id 2>&1 || esptool flash_id 2>&1")
+        elif cmd in ("get-picodrive", "gpico"):
+            os.system("ls -ld /media/*/RPI-RP2 /media/*/RP2350 2>/dev/null || echo 'None'")
+        elif cmd in ("show-picodrive", "sgpico"):
+            os.system("ls -ld /media/*/RPI-RP2 /media/*/RP2350 2>/dev/null || echo 'None'")
+        elif cmd in ("inspect-picodrive", "igpico"):
+            os.system("ls -ld /media/*/RPI-RP2 /media/*/RP2350 2>/dev/null || echo 'None'")
+        elif cmd in ("get-arduinoboard", "garduino"):
+            os.system("arduino-cli board list 2>/dev/null")
+        elif cmd in ("show-arduinoboard", "sgarduino"):
+            os.system("arduino-cli board list 2>/dev/null")
+        elif cmd in ("inspect-arduinoboard", "igarduino"):
+            os.system("arduino-cli board list 2>/dev/null")
+        elif cmd in ("get-diskusage", "gdf"):
+            os.system("df -hT")
+        elif cmd in ("show-diskusage", "sgdf"):
+            os.system("df -hT")
+        elif cmd in ("inspect-diskusage", "igdf"):
+            os.system("df -hT")
+        elif cmd in ("get-mountpoint", "gmount"):
+            os.system("mount | grep -vE '^(proc|sysfs|devpts)'")
+        elif cmd in ("show-mountpoint", "sgmount"):
+            os.system("mount | grep -vE '^(proc|sysfs|devpts)'")
+        elif cmd in ("inspect-mountpoint", "igmount"):
+            os.system("mount | grep -vE '^(proc|sysfs|devpts)'")
+        elif cmd in ("get-desktopentry", "gapps"):
+            os.system("ls -1 /usr/share/applications")
+        elif cmd in ("show-desktopentry", "sgapps"):
+            os.system("ls -1 /usr/share/applications")
+        elif cmd in ("inspect-desktopentry", "igapps"):
+            os.system("ls -1 /usr/share/applications")
+        elif cmd in ("get-apkpackage", "gapk"):
+            os.system("apk info | sort | head -n 40")
+        elif cmd in ("show-apkpackage", "sgapk"):
+            os.system("apk info | sort | head -n 40")
+        elif cmd in ("inspect-apkpackage", "igapk"):
+            os.system("apk info | sort | head -n 40")
+        elif cmd in ("get-flatpakapp", "gflat"):
+            os.system("flatpak list 2>/dev/null")
+        elif cmd in ("show-flatpakapp", "sgflat"):
+            os.system("flatpak list 2>/dev/null")
+        elif cmd in ("inspect-flatpakapp", "igflat"):
+            os.system("flatpak list 2>/dev/null")
+        elif cmd in ("get-podmancontainer", "gpod"):
+            os.system("podman ps -a 2>/dev/null")
+        elif cmd in ("show-podmancontainer", "sgpod"):
+            os.system("podman ps -a 2>/dev/null")
+        elif cmd in ("inspect-podmancontainer", "igpod"):
+            os.system("podman ps -a 2>/dev/null")
+        elif cmd in ("get-distroboxcontainer", "gdbox"):
+            os.system("distrobox list 2>/dev/null")
+        elif cmd in ("show-distroboxcontainer", "sgdbox"):
+            os.system("distrobox list 2>/dev/null")
+        elif cmd in ("inspect-distroboxcontainer", "igdbox"):
+            os.system("distrobox list 2>/dev/null")
+        elif cmd in ("get-calendar", "gcal"):
+            os.system("cal")
+        elif cmd in ("show-calendar", "sgcal"):
+            os.system("cal")
+        elif cmd in ("inspect-calendar", "igcal"):
+            os.system("cal")
+        elif cmd in ("get-epochtime", "gepoch"):
+            os.system("date +%s")
+        elif cmd in ("show-epochtime", "sgepoch"):
+            os.system("date +%s")
+        elif cmd in ("inspect-epochtime", "igepoch"):
+            os.system("date +%s")
         else:
             os.system(line)
 
