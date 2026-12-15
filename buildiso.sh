@@ -2953,8 +2953,6 @@ Type=Application
 EOOBEX
 
 
-cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
-chmod +x "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop" 2>/dev/null || true
 
 
 chroot "$ROOTFS" apk add --no-cache pciutils usbutils util-linux lsblk iproute2 py3-gobject3 gtk+3.0 kmod edid-decode 2>/dev/null || true
@@ -3058,9 +3056,6 @@ w = App(); w.connect("destroy", Gtk.main_quit); w.show_all(); Gtk.main()
 EOSYS
 chmod +x "$ROOTFS/usr/local/bin/macromag-sysinfo"
 mkdir -p "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/Desktop"
-printf "[Desktop Entry]\nName=System Info Manager\nComment=Hardware Summary & Driver Manager\nExec=/usr/local/bin/macromag-sysinfo\nIcon=utilities-system-monitor\nTerminal=false\nType=Application\nCategories=System;Monitor;\n" > "$ROOTFS/usr/share/applications/system-info-manager.desktop"
-cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
-chmod +x "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop" 2>/dev/null || true
 
 
 chroot "$ROOTFS" apk add --no-cache libnotify udisks2 xfce4-notifyd 2>/dev/null || true
@@ -3088,6 +3083,15 @@ EOUSB
 chmod +x "$ROOTFS/usr/local/bin/macromag-usb-notify"
 mkdir -p "$ROOTFS/etc/udev/rules.d"
 echo 'ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", RUN+="/usr/local/bin/macromag-usb-notify %k"' > "$ROOTFS/etc/udev/rules.d/99-macromag-storage.rules"
+
+
+chroot "$ROOTFS" apk add --no-cache dmidecode 2>/dev/null || true
+echo "%wheel ALL=(ALL) NOPASSWD: /usr/sbin/dmidecode" > "$ROOTFS/etc/sudoers.d/macromag-dmi"
+chmod 0440 "$ROOTFS/etc/sudoers.d/macromag-dmi"
+mkdir -p "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/Desktop"
+printf "[Desktop Entry]\nName=System Info Manager\nExec=/usr/local/bin/macromag-sysinfo\nIcon=utilities-system-monitor\nType=Application\nCategories=System;Monitor;\n" > "$ROOTFS/usr/share/applications/system-info-manager.desktop"
+cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/"
+chmod +x "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
 
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
