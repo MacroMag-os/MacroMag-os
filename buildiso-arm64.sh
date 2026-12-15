@@ -1416,7 +1416,7 @@ for U in $(awk -F: '$3>=1000 && $1!="nobody" {print $1}' "$ROOTFS/etc/passwd"); 
     chroot "$ROOTFS" addgroup "$U" dialout 2>/dev/null || true
 done
 
-chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center" 2>/dev/null || true
 
 mkdir -p "$ROOTFS/usr/share/applications"
 cat << 'EODESK' > "$ROOTFS/usr/share/applications/macromag-mcu.desktop"
@@ -2886,7 +2886,7 @@ win.connect("destroy", Gtk.main_quit)
 win.show_all()
 Gtk.main()
 EOMCU
-chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center" 2>/dev/null || true
 
 # Enable Bluetooth auto-power on boot and configure OBEX file transfers
 mkdir -p "$ROOTFS/etc/bluetooth" "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads"
@@ -6483,7 +6483,7 @@ for U in $(awk -F: '$3>=1000 && $1!="nobody" {print $1}' "$ROOTFS/etc/passwd"); 
     chroot "$ROOTFS" addgroup "$U" dialout 2>/dev/null || true
 done
 
-chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center" 2>/dev/null || true
 
 mkdir -p "$ROOTFS/usr/share/applications"
 cat << 'EODESK' > "$ROOTFS/usr/share/applications/macromag-mcu.desktop"
@@ -6547,7 +6547,7 @@ for U in $(awk -F: '$3>=1000 && $1!="nobody" {print $1}' "$ROOTFS/etc/passwd"); 
     chroot "$ROOTFS" addgroup "$U" dialout 2>/dev/null || true
 done
 
-chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center" 2>/dev/null || true
 
 mkdir -p "$ROOTFS/usr/share/applications"
 cat << 'EODESK' > "$ROOTFS/usr/share/applications/macromag-mcu.desktop"
