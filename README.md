@@ -1,4 +1,4 @@
- # MacroMag OS: Modular Linux Distribution with Xfce by Adrian Morawski
+ # MacroMag OS: Stable Linux Distribution with Xfce by Adrian Morawski
 
 <p align="center">
   <img src="hero.jpg" alt="MacroMag OS Demo" width="100%">
@@ -21,7 +21,11 @@
 [![Last Commit](https://img.shields.io/github/last-commit/MacroMag-os/MacroMag-32)](https://github.com/MacroMag-os/MacroMag-32/commits/main)
 [![Open Collective](https://img.shields.io/opencollective/all/macromag?label=Open%20Collective)](https://opencollective.com/macromag)
 
-## MacroMag OS 3.0 – Xfce Graphical Interface (GUI)
+## MacroMag OS 3.0
+
+**A powerful lightweight linux distribution based on Alpine Linux, with (~400 mb ram usage) for x86-64, arm64, raspberry pi versions, with Xfce interface, GIMP, Web browser and Libre office packages, Virtual Object Shell and MacroMag User Repo, Free and Open Source It is completely free of cost and almost all of its components are Open Source. Home rule It's your computer, your rules. This is a key principle at MacroMag. We don't collect data, we don't work against you. You're the boss. Your operating system is designed to do what you want without getting in your way. Graphical Interface (Xfce) Added to system. We added Chromium Browser, Text editor, Libre office package, MUR & VOS terminal, GIMP, Validrive, Dock, instalator, and more Wi-Fi, Bluetooth, UEFI mode, settings panel, file manager, first-time configuration step-up and task manager. Full support for Raspberry pi 3,4,5 img file Full docker cloud app, MCU to control microcontrollers like ESP32, Full Proton Steam App, Full Logitech wheel support G923 and more. Simple SSH server app Spotify And Discord apps, Flathub with many apps (flatpack) shop, VOS cli app, added raspberry pi zero version img The MacroMag OS is no longer an experimental project , it's an official distro right now! We have a Flatpack shop, Steam, Discord, Logitech wheel support like G923. , GPU in games drivers support in Intel,AMD,Nvidia, Docker Cloud app, SSH simple app. Our symbol is light system without heavy tools like GNU / Systemd.**
+
+**[Download Here System](https://github.com/MacroMag-os/MacroMag-os/releases/tag/v0.3.0/)**
 
 MacroMag OS is now an official, lightweight Linux distribution featuring the Xfce desktop environment alongside the Virtual Object Shell (VOS).
 
