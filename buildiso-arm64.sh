@@ -3639,7 +3639,7 @@ def cmd_get_net():
     print_table(["InterfaceAlias", "Status", "MacAddress"], rows)
 
 def main():
-    print(CYAN + BOLD + "MacroMag Virtual Object Shell (VOS 1.0)" + RESET)
+    print(CYAN + BOLD + "Virtual Object Shell 1.2v (C) 2026 MacroMag OS Project" + RESET)
     print(GRAY + "MacroMag Object-Oriented System Shell. Type 'Get-Help' to view available commands." + RESET + "\n")
     while True:
         try:
@@ -5234,7 +5234,7 @@ def cmd_get_net():
     print_table(["InterfaceAlias", "Status", "MacAddress"], rows)
 
 def main():
-    print(CYAN + BOLD + "MacroMag Virtual Object Shell (VOS 1.0)" + RESET)
+    print(CYAN + BOLD + "Virtual Object Shell 1.2v (C) 2026 MacroMag OS Project" + RESET)
     print(GRAY + "MacroMag Object-Oriented System Shell. Type 'Get-Help' to view available commands." + RESET + "\n")
     while True:
         try:
