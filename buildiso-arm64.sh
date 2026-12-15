@@ -2908,7 +2908,10 @@ Type=Application
 EOOBEX
 
 
-chroot "$ROOTFS" apk add --no-cache pciutils usbutils util-linux lsblk iproute2 py3-gobject3 gtk+3.0 2>/dev/null || true
+cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
+
+
+chroot "$ROOTFS" apk add --no-cache pciutils usbutils util-linux lsblk iproute2 py3-gobject3 gtk+3.0 kmod edid-decode 2>/dev/null || true
 cat << 'EOSYS' > "$ROOTFS/usr/local/bin/macromag-sysinfo"
 #!/usr/bin/env python3
 import gi, os, subprocess, platform, glob, datetime
@@ -2919,36 +2922,37 @@ rc = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).std
 class App(Gtk.Window):
     def __init__(self):
         super().__init__(title="System Info Manager")
-        self.set_default_size(780, 520); self.set_icon_name("utilities-system-monitor")
+        self.set_default_size(840, 560); self.set_icon_name("utilities-system-monitor")
         vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); vb.set_margin_top(8); vb.set_margin_bottom(8); vb.set_margin_start(8); vb.set_margin_end(8); self.add(vb)
-        hb = Gtk.Box(spacing=6); hb.pack_start(Gtk.Label(label="System Info Manager (Live Hardware & Device Tree)"), False, False, 4)
-        b1 = Gtk.Button(label="Refresh"); b1.connect("clicked", lambda w: self.load()); hb.pack_end(b1, False, False, 0)
-        b2 = Gtk.Button(label="Export .TXT"); b2.connect("clicked", self.exp); hb.pack_end(b2, False, False, 0)
-        vb.pack_start(hb, False, False, 0)
-        nb = Gtk.Notebook(); vb.pack_start(nb, True, True, 0)
+        hb = Gtk.Box(spacing=6); hb.pack_start(Gtk.Label(label="System Info Manager (Live Hardware & Drivers)"), False, False, 4)
+        for l, f in [("Export .TXT", self.exp), ("Refresh", lambda w: self.load())]:
+            b = Gtk.Button(label=l); b.connect("clicked", f); hb.pack_end(b, False, False, 0)
+        vb.pack_start(hb, False, False, 0); nb = Gtk.Notebook(); vb.pack_start(nb, True, True, 0)
         self.s1 = Gtk.ListStore(str, str, str); t1 = Gtk.TreeView(model=self.s1)
         for i, h in enumerate(["Category", "Property", "Value"]):
             c = Gtk.TreeViewColumn(h, Gtk.CellRendererText(), text=i); c.set_resizable(True); t1.append_column(c)
         sw1 = Gtk.ScrolledWindow(); sw1.add(t1); nb.append_page(sw1, Gtk.Label(label="System Summary"))
-        self.s2 = Gtk.TreeStore(str, str); t2 = Gtk.TreeView(model=self.s2); self.t2 = t2
-        for i, h in enumerate(["Hardware Device / Bus", "Driver / Details"]):
+        bx = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.s2 = Gtk.TreeStore(str, str, str); t2 = Gtk.TreeView(model=self.s2); self.t2 = t2
+        for i, h in enumerate(["Device (Original Name)", "Driver / Module", "Bus / ID"]):
             c = Gtk.TreeViewColumn(h, Gtk.CellRendererText(), text=i); c.set_resizable(True); t2.append_column(c)
-        sw2 = Gtk.ScrolledWindow(); sw2.add(t2); nb.append_page(sw2, Gtk.Label(label="Device Manager"))
-        self.load()
+        sw2 = Gtk.ScrolledWindow(); sw2.add(t2); bx.pack_start(sw2, True, True, 0); db = Gtk.Box(spacing=6)
+        for l, f in [("Install / Update Driver", self.inst), ("Unload / Remove Driver", self.rem), ("Properties", self.prop)]:
+            b = Gtk.Button(label=l); b.connect("clicked", f); db.pack_start(b, False, False, 0)
+        bx.pack_start(db, False, False, 0); nb.append_page(bx, Gtk.Label(label="Device Manager")); self.load()
     def rows(self):
         r = [("OS", "System", next((l.split("=",1)[1].strip('"') for l in rf("/etc/os-release").splitlines() if l.startswith("PRETTY_NAME=")), "MacroMag OS")),
-             ("OS", "Kernel & Arch", f"{platform.system()} {platform.release()} ({platform.machine()})"),
-             ("OS", "Hostname & Uptime", f"{platform.node()} | {datetime.timedelta(seconds=int(float((rf('/proc/uptime') or '0').split()[0])))}")]
+             ("OS", "Kernel", f"{platform.system()} {platform.release()} ({platform.machine()})"),
+             ("OS", "Host & Uptime", f"{platform.node()} | {datetime.timedelta(seconds=int(float((rf('/proc/uptime') or '0').split()[0])))}")]
         dt = rf("/proc/device-tree/model")
         if dt: r.append(("Board", "SBC Model", dt))
         else:
-            r.append(("Motherboard", "System", f"{rf('/sys/class/dmi/id/sys_vendor')} {rf('/sys/class/dmi/id/product_name')}".strip() or "Generic PC"))
-            r.append(("Motherboard", "BaseBoard", f"{rf('/sys/class/dmi/id/board_vendor')} {rf('/sys/class/dmi/id/board_name')} {rf('/sys/class/dmi/id/board_version')}".strip()))
-            r.append(("Motherboard", "BIOS / UEFI", f"{rf('/sys/class/dmi/id/bios_vendor')} {rf('/sys/class/dmi/id/bios_version')} ({rf('/sys/class/dmi/id/bios_date')})".strip()))
+            r += [("Motherboard", "System", f"{rf('/sys/class/dmi/id/sys_vendor')} {rf('/sys/class/dmi/id/product_name')}".strip() or "PC"),
+                  ("Motherboard", "BaseBoard", f"{rf('/sys/class/dmi/id/board_vendor')} {rf('/sys/class/dmi/id/board_name')} {rf('/sys/class/dmi/id/board_version')}".strip()),
+                  ("Motherboard", "BIOS / UEFI", f"{rf('/sys/class/dmi/id/bios_vendor')} {rf('/sys/class/dmi/id/bios_version')} ({rf('/sys/class/dmi/id/bios_date')})".strip())]
         cpu = next((l.split(":",1)[1].strip() for l in rf("/proc/cpuinfo").splitlines() if l.lower().startswith(("model name","hardware"))), platform.machine())
-        r.append(("CPU & RAM", "Processor", f"{cpu} ({os.cpu_count()} cores)"))
         mi = {l.split(":")[0]: int(l.split()[1])//1024 for l in rf("/proc/meminfo").splitlines() if ":" in l}
-        r.append(("CPU & RAM", "Memory & Swap", f"RAM: {mi.get('MemTotal',0)} MB (Free: {mi.get('MemAvailable',0)} MB) | Swap: {mi.get('SwapTotal',0)} MB"))
+        r += [("CPU & RAM", "Processor", f"{cpu} ({os.cpu_count()} threads)"), ("CPU & RAM", "Memory", f"RAM: {mi.get('MemTotal',0)} MB (Free: {mi.get('MemAvailable',0)} MB) | Swap: {mi.get('SwapTotal',0)} MB")]
         for b in glob.glob("/sys/class/power_supply/BAT*"): r.append(("Battery", os.path.basename(b), f"{rf(b+'/capacity')}% ({rf(b+'/status')})"))
         for l in rc("lsblk -d -o NAME,SIZE,MODEL -n 2>/dev/null").splitlines():
             if l.strip() and not l.startswith(("loop","ram")): r.append(("Storage", "Drive", " ".join(l.split())))
@@ -2956,33 +2960,59 @@ class App(Gtk.Window):
     def load(self):
         self.s1.clear(); self.s2.clear()
         for x in self.rows(): self.s1.append(list(x))
-        cats = {k: self.s2.append(None, [k, ""]) for k in ["Display (GPU)", "Network & Wi-Fi", "Bluetooth", "USB Devices", "Audio & Input", "Serial / MCU Ports", "Storage & PCI"]}
-        cur, drv = "", "No driver"
+        ks = ["Computer & ACPI", "Processors", "Display (GPU)", "Monitors", "Network & Wi-Fi", "Bluetooth", "Keyboards & Mice (HID)", "Sound & Media", "USB Controllers & Hubs", "Ports (COM / MCU)", "Storage & Disks", "System Devices"]
+        c = {k: self.s2.append(None, [k, "", ""]) for k in ks}
+        self.s2.append(c["Computer & ACPI"], [rf("/proc/device-tree/model") or f"{rf('/sys/class/dmi/id/sys_vendor')} {rf('/sys/class/dmi/id/product_name')}".strip() or "ACPI System", "acpi", "Platform"])
+        cpu = next((l.split(":",1)[1].strip() for l in rf("/proc/cpuinfo").splitlines() if l.lower().startswith(("model name","hardware"))), platform.machine())
+        for i in range(os.cpu_count() or 1): self.s2.append(c["Processors"], [f"CPU {i}: {cpu}", "cpufreq", "Core"])
+        for m in glob.glob("/sys/class/drm/card*-*"):
+            if rf(m+"/status") == "connected":
+                ed = rc(f"edid-decode {m}/edid 2>/dev/null | grep -E 'Product Name|Manufacturer' | head -n 2").replace("\n", " ")
+                self.s2.append(c["Monitors"], [ed or os.path.basename(m), "drm", "Display"])
+        cur, drv, sl = "", "none", ""
         for l in rc("lspci -k 2>/dev/null").splitlines():
             if not l.startswith(("\t"," ")):
-                if cur: self.route(cur, drv, cats)
-                cur, drv = (l.split(" ",1)[1] if " " in l else l), "No kernel driver"
-            elif "Kernel driver in use:" in l: drv = "Driver: " + l.split(":",1)[1].strip()
-        if cur: self.route(cur, drv, cats)
+                if cur: self.rt(cur, drv, sl, c)
+                sl = l.split(" ",1)[0]; cur = l.split(" ",1)[1] if " " in l else l; drv = "none"
+            elif "Kernel driver in use:" in l: drv = l.split(":",1)[1].strip()
+        if cur: self.rt(cur, drv, sl, c)
         for l in rc("lsusb 2>/dev/null").splitlines():
-            if l.strip(): self.s2.append(cats["USB Devices"], [l.split("ID ",1)[-1], "USB Bus"])
-        for h in glob.glob("/sys/class/bluetooth/hci*"): self.s2.append(cats["Bluetooth"], [os.path.basename(h), rf(h+"/address") or "Active"])
-        for p in sorted(glob.glob("/dev/ttyUSB*")+glob.glob("/dev/ttyACM*")+glob.glob("/dev/ttyAMA*")): self.s2.append(cats["Serial / MCU Ports"], [p, "UART / USB-OTG"])
+            if l.strip():
+                p = l.split("ID ",1)[-1].split(" ",1)
+                self.s2.append(c["USB Controllers & Hubs"], [p[1] if len(p)>1 else l, "usbcore", f"ID {p[0]}"])
+        for inp in sorted(glob.glob("/sys/class/input/input*")):
+            if rf(inp+"/name"): self.s2.append(c["Keyboards & Mice (HID)"], [rf(inp+"/name"), "evdev/hid", os.path.basename(inp)])
+        for h in glob.glob("/sys/class/bluetooth/hci*"): self.s2.append(c["Bluetooth"], [f"BT ({os.path.basename(h)})", "bluetooth", rf(h+"/address") or "Active"])
+        for p in sorted(glob.glob("/dev/ttyUSB*")+glob.glob("/dev/ttyACM*")+glob.glob("/dev/ttyAMA*")): self.s2.append(c["Ports (COM / MCU)"], [p, "usbserial/cdc", "Serial"])
         for l in rc("lsblk -d -o NAME,SIZE,TRAN,MODEL -n 2>/dev/null").splitlines():
-            if l.strip() and not l.startswith("loop"): self.s2.append(cats["Storage & PCI"], ["/dev/"+l.split()[0], " ".join(l.split()[1:])])
+            if l.strip() and not l.startswith("loop"): self.s2.append(c["Storage & Disks"], ["/dev/"+l.split()[0], "sd_mod/nvme", " ".join(l.split()[1:])])
         self.t2.expand_all()
-    def route(self, d, drv, c):
+    def rt(self, d, drv, sl, c):
         lo = d.lower()
-        k = "Display (GPU)" if any(w in lo for w in ("vga","3d","display")) else ("Network & Wi-Fi" if any(w in lo for w in ("net","ether","wire","802.11")) else ("Audio & Input" if any(w in lo for w in ("audio","sound")) else "Storage & PCI"))
-        self.s2.append(c[k], [d, drv])
+        k = "Display (GPU)" if any(w in lo for w in ("vga","3d","display")) else ("Network & Wi-Fi" if any(w in lo for w in ("net","ether","wire","802.11")) else ("Sound & Media" if any(w in lo for w in ("audio","sound")) else ("USB Controllers & Hubs" if "usb" in lo else ("Storage & Disks" if any(w in lo for w in ("sata","nvme","storage")) else "System Devices"))))
+        self.s2.append(c[k], [d, drv, f"PCI {sl}"])
+    def sel(self):
+        m, it = self.t2.get_selection().get_selected()
+        return (m[it][0], m[it][1], m[it][2]) if it and m.iter_parent(it) else None
+    def inst(self, w):
+        s = self.sel()
+        if s: subprocess.Popen(["xfce4-terminal", "-e", f"sh -c 'sudo modprobe {s[1]} 2>/dev/null; sudo apk update && sudo apk add --no-cache linux-firmware-other mesa-dri-gallium; read -p Done'"])
+    def rem(self, w):
+        s = self.sel()
+        if s and s[1] not in ("none",""):
+            subprocess.Popen(["xfce4-terminal", "-e", f"sh -c 'sudo modprobe -r {s[1]} && echo blacklist {s[1]} | sudo tee -a /etc/modprobe.d/blacklist-macromag.conf; read -p Removed'"]); self.load()
+    def prop(self, w):
+        s = self.sel()
+        if s:
+            d = Gtk.MessageDialog(transient_for=self, flags=0, message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK, text=s[0])
+            d.format_secondary_text(f"Driver: {s[1]}\nBus: {s[2]}"); d.run(); d.destroy()
     def exp(self, w):
-        p = os.path.expanduser("~/Desktop/System_Info_Report.txt")
-        open(p, "w").write("\n".join([f"[{a}] {b}: {c}" for a,b,c in self.rows()]) + "\n\n" + rc("lspci -k") + "\n" + rc("lsusb"))
+        open(os.path.expanduser("~/Desktop/System_Info_Report.txt"), "w").write("\n".join([f"[{a}] {b}: {c}" for a,b,c in self.rows()]) + "\n\n" + rc("lspci -k") + "\n" + rc("lsusb"))
 w = App(); w.connect("destroy", Gtk.main_quit); w.show_all(); Gtk.main()
 EOSYS
 chmod +x "$ROOTFS/usr/local/bin/macromag-sysinfo"
 mkdir -p "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/Desktop"
-printf "[Desktop Entry]\nName=System Info Manager\nComment=Hardware Summary & Device Manager\nExec=/usr/local/bin/macromag-sysinfo\nIcon=utilities-system-monitor\nTerminal=false\nType=Application\nCategories=System;Monitor;\n" > "$ROOTFS/usr/share/applications/system-info-manager.desktop"
+printf "[Desktop Entry]\nName=System Info Manager\nComment=Hardware Summary & Driver Manager\nExec=/usr/local/bin/macromag-sysinfo\nIcon=utilities-system-monitor\nTerminal=false\nType=Application\nCategories=System;Monitor;\n" > "$ROOTFS/usr/share/applications/system-info-manager.desktop"
 cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
 
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
