@@ -2887,6 +2887,26 @@ win.show_all()
 Gtk.main()
 EOMCU
 chmod +x "$ROOTFS/usr/local/bin/macromag-mcu-center"
+
+# Enable Bluetooth auto-power on boot and configure OBEX file transfers
+mkdir -p "$ROOTFS/etc/bluetooth" "$ROOTFS/etc/xdg/autostart" "$ROOTFS/etc/skel/Downloads"
+cat << 'EOBTCONF' > "$ROOTFS/etc/bluetooth/main.conf"
+[General]
+Name = MacroMag-OS
+FastConnectable = true
+
+[Policy]
+AutoEnable = true
+EOBTCONF
+
+cat << 'EOOBEX' > "$ROOTFS/etc/xdg/autostart/macromag-obexd.desktop"
+[Desktop Entry]
+Name=Bluetooth OBEX File Transfer Daemon
+Exec=sh -c "mkdir -p $HOME/Downloads && /usr/libexec/bluetooth/obexd -a -r $HOME/Downloads"
+Terminal=false
+Type=Application
+EOOBEX
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
