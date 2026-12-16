@@ -27,6 +27,8 @@
 
 **[Download Here System](https://github.com/MacroMag-os/MacroMag-os/releases/tag/v0.3.0/)**
 
+Constitution / Rules Of Collective: **[File](https://macromag.org/constitution.pdf)**
+
 MacroMag OS is now an official, lightweight Linux distribution featuring the Xfce desktop environment alongside the Virtual Object Shell (VOS).
 
 ### What's New in Version 3.0
