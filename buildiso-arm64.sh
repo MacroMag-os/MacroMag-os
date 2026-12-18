@@ -3049,6 +3049,29 @@ printf "[Desktop Entry]\nName=System Info Manager\nExec=/usr/local/bin/macromag-
 cp -f "$ROOTFS/usr/share/applications/system-info-manager.desktop" "$ROOTFS/etc/skel/Desktop/"
 chmod +x "$ROOTFS/etc/skel/Desktop/system-info-manager.desktop"
 
+
+# Install full Wi-Fi firmware (Bare Metal PC + Raspberry Pi), NetworkManager applet & D-Bus env fix
+chroot "$ROOTFS" apk add --no-cache networkmanager networkmanager-wifi networkmanager-applet wpa_supplicant wireless-tools linux-firmware-brcm linux-firmware-iwlwifi linux-firmware-rtw88 linux-firmware-rtw89 linux-firmware-ath10k linux-firmware-ath11k dbus-x11 2>/dev/null || true
+chroot "$ROOTFS" rc-update add networkmanager default 2>/dev/null || true
+chroot "$ROOTFS" rc-update del networking boot 2>/dev/null || true
+chroot "$ROOTFS" rc-update del wpa_supplicant default 2>/dev/null || true
+
+mkdir -p "$ROOTFS/etc/xdg/autostart"
+cat << 'EONMAPP' > "$ROOTFS/etc/xdg/autostart/nm-applet.desktop"
+[Desktop Entry]
+Name=Network Manager Applet
+Exec=nm-applet
+Icon=network-wireless
+Type=Application
+EONMAPP
+
+cat << 'EODBUSENV' > "$ROOTFS/etc/xdg/autostart/macromag-dbus-env.desktop"
+[Desktop Entry]
+Name=D-Bus X11 Environment Sync
+Exec=dbus-update-activation-environment DISPLAY XAUTHORITY
+Type=Application
+EODBUSENV
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
