@@ -1,0 +1,23 @@
+MacroMag OS – Legal Notice, Copyright & Brand Policy
+
+Copyright (C) 2026 Adrian Morawski & MacroMag OS Collective (Adrian Morawski, Marek Damian, Alan Morawski).
+All rights reserved except as expressly granted below.
+
+1. Software License (GNU GPL v3.0)
+
+The original source code, build scripts (including buildiso.sh), Virtual Object Shell (VOS), MacroMag User Repo (MUR) tools, and custom system configurations created by the MacroMag OS Team are free software: you can redistribute them and/or modify them under the terms of the GNU General Public License v3.0 (or, at your option, any later version) as published by the Free Software Foundation.
+This program is distributed in the hope that it will be useful, WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the LICENSE file for full details.
+
+2. Third-Party Components
+
+MacroMag OS bundles independent third-party open-source packages (such as the Linux kernel, Xfce, GIMP, LibreOffice, Flatpak, and others). Each third-party component remains the property of its respective copyright holders and is governed by its own open-source license.
+
+3. Name, Logo, and Visual Identity Protection
+
+While the source code is licensed under GNU GPL v3.0, the MacroMag OS name, the official MacroMag OS logo (logo.png), and original artwork/web assets on macromag.org are protected by copyright and moral rights of the project founders.
+• Permitted use: You may use the name "MacroMag OS" strictly to refer to the official, unmodified distribution released by the MacroMag OS Team.
+• Modified versions / Forks: If you fork, modify, or redistribute a custom build of this repository, you must remove the official MacroMag OS logo and rename your distribution so that users are not misled into believing your modified version is an official release of MacroMag OS. You may truthfully state that your project is "based on MacroMag OS".
+
+4. Project Governance & Continuity
+
+All original contributions by the MacroMag OS Team are jointly dedicated to the open-source release of MacroMag OS under GNU GPL v3.0. Should any team member step down from the project, the remaining active founders and maintainers retain full authority to continue developing, maintaining, and publishing official releases under the MacroMag OS name.
