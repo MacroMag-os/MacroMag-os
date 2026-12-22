@@ -1,0 +1,12 @@
+{
+  "version": "3.0.1",
+  "title": "MacroMag OS 3.0.1 — MacroSearch Desktop App",
+  "notes": "Adds the official MacroSearch web application with a Purple Globe icon directly to your Desktop and Applications menu (PC & Raspberry Pi).",
+  "commands": [
+    "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop",
+    "cat << 'EOSVG' > /usr/share/icons/hicolor/scalable/apps/macromag-search.svg\n<svg xmlns=\"http://w3.org\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#a855f7\"/><stop offset=\"100%\" stop-color=\"#581c87\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"url(#g)\" stroke=\"#e9d5ff\" stroke-width=\"2.5\"/><ellipse cx=\"32\" cy=\"32\" rx=\"13\" ry=\"28\" fill=\"none\" stroke=\"#f3e8ff\" stroke-width=\"2\"/><line x1=\"4\" y1=\"32\" x2=\"60\" y2=\"32\" stroke=\"#f3e8ff\" stroke-width=\"2\"/><line x1=\"8\" y1=\"19\" x2=\"56\" y2=\"19\" stroke=\"#f3e8ff\" stroke-width=\"1.6\"/><line x1=\"8\" y1=\"45\" x2=\"56\" y2=\"45\" stroke=\"#f3e8ff\" stroke-width=\"1.6\"/></svg>\nEOSVG",
+    "cat << 'EODESK' > /usr/share/applications/macromag-search.desktop\n[Desktop Entry]\nVersion=1.0\nName=MacroSearch\nComment=MacroSearch Web Browser & MacroAI\nExec=sh -c 'command -v chromium >/dev/null && exec chromium --app=https://macromag.org/web.html || exec chromium-browser --app=https://macromag.org/web.html",
+    "cp -f /usr/share/applications/macromag-search.desktop /etc/skel/Desktop/MacroSearch.desktop && chmod +x /etc/skel/Desktop/MacroSearch.desktop",
+    "for u in /home/*; do [ -d \"$u/Desktop\" ] && cp -f /usr/share/applications/macromag-search.desktop \"$u/Desktop/MacroSearch.desktop\" && chmod +x \"$u/Desktop/MacroSearch.desktop\" && chown $(basename \"$u\"):$(basename \"$u\") \"$u/Desktop/MacroSearch.desktop\"; done"
+  ]
+}
