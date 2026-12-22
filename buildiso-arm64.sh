@@ -3072,6 +3072,149 @@ Exec=dbus-update-activation-environment DISPLAY XAUTHORITY
 Type=Application
 EODBUSENV
 
+
+# Install MacroMag Software Updater (Ubuntu-style OTA GUI) & MacroSearch Desktop App
+mkdir -p "$ROOTFS/var/lib/macromag" "$ROOTFS/etc/sudoers.d" "$ROOTFS/usr/share/icons/hicolor/scalable/apps" "$ROOTFS/usr/share/applications" "$ROOTFS/etc/skel/Desktop" "$ROOTFS/etc/xdg/autostart"
+echo "3.0.0" > "$ROOTFS/var/lib/macromag/update.version"
+echo "%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-updater-apply" > "$ROOTFS/etc/sudoers.d/macromag-updater"
+chmod 0440 "$ROOTFS/etc/sudoers.d/macromag-updater"
+
+cat << 'EOAPPLY' > "$ROOTFS/usr/local/bin/macromag-updater-apply"
+#!/usr/bin/env python3
+import json, urllib.request, subprocess, os
+url = "https://raw.githubusercontent.com/MacroMag-os/MacroMag-os/feat/desktop/updates/manifest.json"
+data = json.loads(urllib.request.urlopen(url, timeout=10).read().decode("utf-8"))
+for cmd in data.get("commands", []):
+    subprocess.run(cmd, shell=True, check=False)
+os.makedirs("/var/lib/macromag", exist_ok=True)
+with open("/var/lib/macromag/update.version", "w") as f:
+    f.write(data.get("version", "3.0.1").strip() + "\n")
+print("UPDATED TO", data.get("version"))
+EOAPPLY
+chmod +x "$ROOTFS/usr/local/bin/macromag-updater-apply"
+
+cat << 'EOUPD' > "$ROOTFS/usr/local/bin/macromag-updater"
+#!/usr/bin/env python3
+import gi, sys, json, urllib.request, subprocess, threading
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+
+URL = "https://raw.githubusercontent.com/MacroMag-os/MacroMag-os/feat/desktop/updates/manifest.json"
+VER_FILE = "/var/lib/macromag/update.version"
+
+def get_local_ver():
+    try:
+        return open(VER_FILE).read().strip()
+    except Exception:
+        return "3.0.0"
+
+def fetch_manifest():
+    req = urllib.request.Request(URL, headers={"User-Agent": "MacroMag-Updater/3.0"})
+    return json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8"))
+
+class UpdaterWin(Gtk.Window):
+    def __init__(self, data):
+        super().__init__(title="MacroMag Software Updater")
+        self.data = data
+        self.set_default_size(520, 300)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_name("system-software-update")
+
+        vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        vb.set_margin_top(16); vb.set_margin_bottom(16)
+        vb.set_margin_start(16); vb.set_margin_end(16)
+        self.add(vb)
+
+        lbl_h = Gtk.Label()
+        lbl_h.set_markup(f"<b>{data.get('title', 'System Update Available')}</b>")
+        lbl_h.set_xalign(0)
+        vb.pack_start(lbl_h, False, False, 0)
+
+        lbl_v = Gtk.Label(label=f"Installed version: {get_local_ver()}  ->  New version: {data.get('version')}")
+        lbl_v.set_xalign(0)
+        vb.pack_start(lbl_v, False, False, 0)
+
+        tv = Gtk.TextView()
+        tv.set_editable(False); tv.set_wrap_mode(Gtk.WrapMode.WORD)
+        tv.get_buffer().set_text(data.get("notes", ""))
+        sw = Gtk.ScrolledWindow(); sw.add(tv)
+        vb.pack_start(sw, True, True, 0)
+
+        self.pbar = Gtk.ProgressBar()
+        vb.pack_start(self.pbar, False, False, 0)
+
+        hb = Gtk.Box(spacing=8)
+        self.btn_later = Gtk.Button(label="Remind Me Later")
+        self.btn_later.connect("clicked", lambda w: Gtk.main_quit())
+        self.btn_inst = Gtk.Button(label="Install Update Now")
+        self.btn_inst.get_style_context().add_class("suggested-action")
+        self.btn_inst.connect("clicked", self.on_install)
+        hb.pack_end(self.btn_inst, False, False, 0)
+        hb.pack_end(self.btn_later, False, False, 0)
+        vb.pack_start(hb, False, False, 0)
+
+    def on_install(self, w):
+        self.btn_inst.set_sensitive(False)
+        self.btn_later.set_sensitive(False)
+        self.pbar.set_text("Installing update..."); self.pbar.set_show_text(True)
+        def worker():
+            subprocess.run(["sudo", "-n", "/usr/local/bin/macromag-updater-apply"], check=False)
+            GLib.idle_add(self.done)
+        threading.Thread(target=worker, daemon=True).start()
+
+    def done(self):
+        self.pbar.set_fraction(1.0)
+        self.pbar.set_text("Update installed successfully!")
+        dlg = Gtk.MessageDialog(transient_for=self, flags=0, message_type=Gtk.MessageType.INFO,
+                                buttons=Gtk.ButtonsType.OK, text="MacroMag OS Updated")
+        dlg.format_secondary_text(f"System is now up to date (version {self.data.get('version')}).")
+        dlg.run(); dlg.destroy(); Gtk.main_quit()
+
+bg = "--background" in sys.argv
+try:
+    data = fetch_manifest()
+    if data.get("version", "3.0.0") != get_local_ver() or not bg:
+        if bg:
+            subprocess.run(["notify-send", "-i", "system-software-update", "Software Update Available",
+                            f"{data.get('title')} is ready to install."], check=False)
+        win = UpdaterWin(data)
+        win.connect("destroy", Gtk.main_quit)
+        win.show_all()
+        Gtk.main()
+except Exception:
+    pass
+EOUPD
+chmod +x "$ROOTFS/usr/local/bin/macromag-updater"
+
+printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%%" stop-color="#a855f7"/><stop offset="100%%" stop-color="#581c87"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="url(#g)" stroke="#e9d5ff" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="13" ry="28" fill="none" stroke="#f3e8ff" stroke-width="2"/><line x1="4" y1="32" x2="60" y2="32" stroke="#f3e8ff" stroke-width="2"/><line x1="8" y1="19" x2="56" y2="19" stroke="#f3e8ff" stroke-width="1.6"/><line x1="8" y1="45" x2="56" y2="45" stroke="#f3e8ff" stroke-width="1.6"/></svg>
+' > "$ROOTFS/usr/share/icons/hicolor/scalable/apps/macromag-search.svg"
+printf '[Desktop Entry]
+Version=1.0
+Name=MacroSearch
+Comment=MacroSearch Web Browser & MacroAI
+Exec=sh -c "command -v chromium >/dev/null && exec chromium --app=https://macromag.org/web.html || exec chromium-browser --app=https://macromag.org/web.html"
+Icon=macromag-search
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+' > "$ROOTFS/usr/share/applications/macromag-search.desktop"
+cp -f "$ROOTFS/usr/share/applications/macromag-search.desktop" "$ROOTFS/etc/skel/Desktop/MacroSearch.desktop"
+chmod +x "$ROOTFS/etc/skel/Desktop/MacroSearch.desktop"
+
+printf '[Desktop Entry]
+Name=Software Updater
+Comment=Check for MacroMag OS OTA Updates
+Exec=/usr/local/bin/macromag-updater
+Icon=system-software-update
+Type=Application
+Categories=System;
+' > "$ROOTFS/usr/share/applications/macromag-updater.desktop"
+printf '[Desktop Entry]
+Name=MacroMag Background Update Check
+Exec=sh -c "sleep 25 && /usr/local/bin/macromag-updater --background"
+Type=Application
+' > "$ROOTFS/etc/xdg/autostart/macromag-updater.desktop"
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
