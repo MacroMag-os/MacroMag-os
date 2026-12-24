@@ -3226,6 +3226,16 @@ fi
 EONTPDISP
 chmod +x "$ROOTFS/etc/NetworkManager/dispatcher.d/90-macromag-ntp"
 
+
+# Ensure zenity is installed and sudo preserves DISPLAY/XAUTHORITY for MacroMag Policy Editor (GPO)
+chroot "$ROOTFS" apk add --no-cache zenity 2>/dev/null || true
+mkdir -p "$ROOTFS/etc/sudoers.d"
+cat << 'EOGPOSUDO' > "$ROOTFS/etc/sudoers.d/macromag-policy"
+Defaults!/usr/local/bin/macromag-policy-gui !env_reset
+%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-policy-gui
+EOGPOSUDO
+chmod 0440 "$ROOTFS/etc/sudoers.d/macromag-policy"
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
@@ -7801,7 +7811,7 @@ cat << 'EOPOLDESK' > "$ROOTFS/usr/share/applications/macromag-policy.desktop"
 Type=Application
 Name=MacroMag Policy Editor (GPO)
 Comment=Enable or disable VOS Shell and Terminal for users
-Exec=sudo /usr/local/bin/macromag-policy-gui
+Exec=sh -c 'exec sudo env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" /usr/local/bin/macromag-policy-gui'
 Icon=preferences-system
 Categories=Settings;System;
 EOPOLDESK
