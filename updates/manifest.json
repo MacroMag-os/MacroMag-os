@@ -1,11 +1,14 @@
 {
-  "version": "3.0.1",
-  "title": "MacroMag OS 3.0.1 — MacroSearch Desktop App",
-  "notes": "Adds the official MacroSearch web application with a Purple Globe icon directly to your Desktop and Applications menu (PC & Raspberry Pi).",
+  "version": "3.0.2",
+  "title": "MacroMag OS 3.0.2 — Daily Essentials & MacroSearch Pack",
+  "notes": "Adds NTFS/exFAT Windows drive support, archive extraction (.7z/.zip), Windows SMB network browsing, CUPS printing, FFmpeg/GStreamer codecs, UFW firewall, and the MacroSearch Desktop App (PC & Raspberry Pi).",
   "commands": [
+    "for pkg in ntfs-3g exfatprogs thunar-archive-plugin file-roller p7zip unzip tar gvfs-smb samba-client cups cups-filters system-config-printer ffmpeg gst-libav gst-plugins-good gst-plugins-bad ufw; do apk add --no-cache \"$pkg\" 2>/dev/null || true; done",
+    "rc-update add cupsd default 2>/dev/null && rc-service cupsd start 2>/dev/null || true",
+    "ufw default deny incoming 2>/dev/null && ufw default allow outgoing 2>/dev/null && ufw allow ssh 2>/dev/null && ufw --force enable 2>/dev/null && rc-update add ufw default 2>/dev/null || true",
     "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop",
     "printf '<svg xmlns=\"http://w3.org\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%%\" stop-color=\"#a855f7\"/><stop offset=\"100%%\" stop-color=\"#581c87\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"url(#g)\" stroke=\"#e9d5ff\" stroke-width=\"2.5\"/><ellipse cx=\"32\" cy=\"32\" rx=\"13\" ry=\"28\" fill=\"none\" stroke=\"#f3e8ff\" stroke-width=\"2\"/><line x1=\"4\" y1=\"32\" x2=\"60\" y2=\"32\" stroke=\"#f3e8ff\" stroke-width=\"2\"/><line x1=\"8\" y1=\"19\" x2=\"56\" y2=\"19\" stroke=\"#f3e8ff\" stroke-width=\"1.6\"/><line x1=\"8\" y1=\"45\" x2=\"56\" y2=\"45\" stroke=\"#f3e8ff\" stroke-width=\"1.6\"/></svg>\\n' > /usr/share/icons/hicolor/scalable/apps/macromag-search.svg",
-    "printf '[Desktop Entry]\\nVersion=1.0\\nName=MacroSearch\\nComment=MacroSearch Web Browser & MacroAI\\nExec=sh -c \"command -v chromium >/dev/null && exec chromium --app=https://macromag.org/web.html || exec chromium-browser --app=https://macromag.org/web.html\"\\nIcon=macromag-search\\nTerminal=false\\nType=Application\\nCategories=Network;WebBrowser;\\n' > /usr/share/applications/macromag-search.desktop",
+    "printf '[Desktop Entry]\\nVersion=1.0\\nName=MacroSearch\\nComment=MacroSearch Web Browser & MacroAI\\nExec=sh -c \"command -v chromium >/dev/null && exec chromium --app=https://macromag.org || exec chromium-browser --app=https://macromag.org\"\\nIcon=macromag-search\\nTerminal=false\\nType=Application\\nCategories=Network;WebBrowser;\\n' > /usr/share/applications/macromag-search.desktop",
     "gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true",
     "cp -f /usr/share/applications/macromag-search.desktop /etc/skel/Desktop/MacroSearch.desktop && chmod +x /etc/skel/Desktop/MacroSearch.desktop",
     "for u in /home/*; do [ -d \"$u/Desktop\" ] && cp -f /usr/share/applications/macromag-search.desktop \"$u/Desktop/MacroSearch.desktop\" && chmod +x \"$u/Desktop/MacroSearch.desktop\" && chown $(basename \"$u\"):$(basename \"$u\") \"$u/Desktop/MacroSearch.desktop\"; done"
