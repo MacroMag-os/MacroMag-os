@@ -34,3 +34,11 @@ jobs:
           git config user.email "github-actions[bot]@://github.com"
           git add CONTEXT.md
           git diff --staged --quiet || (git commit -m "chore: auto-update CONTEXT.md" && git push)
+
+      - name: Mirror Releases to SourceForge
+        if: env.SF_KEY != ''
+        env:
+          SF_KEY: ${{ secrets.SF_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh && printf "%s\n" "$SF_KEY" > ~/.ssh/sf_key && chmod 600 ~/.ssh/sf_key
+          find . -maxdepth 3 \( -name "*.iso" -o -name "*.img.xz" -o -name "*.img.zip" \) -exec rsync -avz -e "ssh -i ~/.ssh/sf_key -o StrictHostKeyChecking=no" {} macromag-os@frs.sourceforge.net:/home/frs/project/macromag/v0.3.0/ \; || true
