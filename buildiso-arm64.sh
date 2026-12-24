@@ -3215,6 +3215,17 @@ Exec=sh -c "sleep 25 && /usr/local/bin/macromag-updater --background"
 Type=Application
 ' > "$ROOTFS/etc/xdg/autostart/macromag-updater.desktop"
 
+
+mkdir -p "$ROOTFS/etc/NetworkManager/dispatcher.d"
+cat << 'EONTPDISP' > "$ROOTFS/etc/NetworkManager/dispatcher.d/90-macromag-ntp"
+#!/bin/sh
+if [ "$2" = "up" ]; then
+    ntpd -n -q -p pool.ntp.org >/dev/null 2>&1 || true
+    rc-service ntpd restart >/dev/null 2>&1 || true
+fi
+EONTPDISP
+chmod +x "$ROOTFS/etc/NetworkManager/dispatcher.d/90-macromag-ntp"
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
@@ -7084,8 +7095,14 @@ def do_login(_=None):
         subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
         os.makedirs(f"/home/{u}/.config", exist_ok=True)
         subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
-        subprocess.run(["addgroup", u, "dialout"])
         subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+        subprocess.run(["addgroup", u, "dialout"], check=False)
+        try:
+            open("/etc/subuid", "a").write(f"{u}:100000:65536\n")
+            open("/etc/subgid", "a").write(f"{u}:100000:65536\n")
+        except Exception:
+            pass
+
         subprocess.run(["passwd", "-l", "macromag"], stderr=subprocess.DEVNULL)
         subprocess.run(["passwd", "-l", "root"], stderr=subprocess.DEVNULL)
         subprocess.run(["sed", "-i", "s|^macromag:.*:/bin/sh|macromag:x:1000:1000:System:/nonexistent:/sbin/nologin|", "/etc/passwd"])
@@ -7345,8 +7362,14 @@ while True:
             subprocess.run(["chpasswd"], input=f"{u}:{pw}".encode())
             os.makedirs(f"/home/{u}/.config", exist_ok=True)
             subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"])
-            subprocess.run(["addgroup", u, "dialout"])
-        subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+            subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"])
+            subprocess.run(["addgroup", u, "dialout"], check=False)
+            try:
+                open("/etc/subuid", "a").write(f"{u}:100000:65536\n")
+                open("/etc/subgid", "a").write(f"{u}:100000:65536\n")
+            except Exception:
+                pass
+
         subprocess.run(["passwd", "-l", "macromag"], stderr=subprocess.DEVNULL)
         subprocess.run(["passwd", "-l", "root"], stderr=subprocess.DEVNULL)
         subprocess.run(["sed", "-i", "s|^macromag:.*:/bin/sh|macromag:x:1000:1000:System:/nonexistent:/sbin/nologin|", "/etc/passwd"])
