@@ -7357,53 +7357,40 @@ cat << 'EOUSERD' > "$ROOTFS/usr/local/bin/mm-userd"
 #!/usr/bin/env python3
 import socket, subprocess, os
 
-os.makedirs("/var/lib/macromag", exist_ok=True)
-FLAG = "/var/lib/macromag/user_created"
-
 srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 srv.bind(("127.0.0.1", 49152))
 srv.listen(5)
 
 while True:
-    try:
-        conn, _ = srv.accept()
-        data = conn.recv(1024).decode("utf-8", errors="ignore").strip()
-        if ":" not in data:
-            conn.sendall(b"ERR")
-            conn.close()
-            continue
+    conn, _ = srv.accept()
+    data = conn.recv(512).decode("utf-8", errors="ignore").strip()
+    if ":" in data:
         u, pw = data.split(":", 1)
         u = "".join(ch for ch in u if ch.isalnum() or ch in ("_", "-")).lower()
-        if not u or u in ("root", "macromag", "admin", "nobody"):
-            conn.sendall(b"ERR")
-            conn.close()
-            continue
-        if not os.path.exists(FLAG):
+        has_u = any(
+            int(l.split(":")[2]) >= 1000 and l.split(":")[0] not in ("nobody", "macromag")
+            for l in open("/etc/passwd")
+            if len(l.split(":")) >= 3 and l.split(":")[2].isdigit()
+        )
+        if not has_u and u and u not in ("root", "macromag", "admin", "nobody") and pw:
             subprocess.run(["adduser", "-D", "-g", u, "-s", "/bin/sh", "-G", "wheel", u], check=False)
-            subprocess.run(["addgroup", u, "dialout"], check=False)
+            subprocess.run(["passwd", "-u", u], stderr=subprocess.DEVNULL, check=False)
             subprocess.run(["chpasswd"], input=f"{u}:{pw}\n", text=True, check=False)
+            os.makedirs(f"/home/{u}/.config", exist_ok=True)
+            subprocess.run(["cp", "-rf", "/etc/skel/.config/.", f"/home/{u}/.config/"], check=False)
+            subprocess.run(["addgroup", u, "dialout"], check=False)
             subprocess.run(["chown", "-R", f"{u}:{u}", f"/home/{u}"], check=False)
             try:
-                with open("/etc/subuid", "a") as f:
-                    f.write(f"{u}:100000:65536\n")
-                with open("/etc/subgid", "a") as f:
-                    f.write(f"{u}:100000:65536\n")
+                open("/etc/subuid", "a").write(f"{u}:100000:65536\n")
+                open("/etc/subgid", "a").write(f"{u}:100000:65536\n")
             except Exception:
                 pass
             subprocess.run(["passwd", "-l", "macromag"], stderr=subprocess.DEVNULL, check=False)
             subprocess.run(["passwd", "-l", "root"], stderr=subprocess.DEVNULL, check=False)
-            subprocess.run(["sed", "-i", "s|/bin/sh|macromag:x:1000:1000:System:/nonexistent:/sbin/nologin|", "/etc/passwd"], check=False)
-            with open(FLAG, "w") as f:
-                f.write(u + "\n")
-        conn.sendall(b"OK")
-        conn.close()
-    except Exception:
-        try:
-            conn.sendall(b"OK")
-            conn.close()
-        except Exception:
-            pass
+            subprocess.run(["sed", "-i", "s|^macromag:.*|macromag:x:1000:1000:System:/nonexistent:/sbin/nologin|", "/etc/passwd"], check=False)
+    conn.sendall(b"OK")
+    conn.close()
 EOUSERD
 chmod +x "$ROOTFS/usr/local/bin/mm-userd"
 chroot "$ROOTFS" python3 -m py_compile /usr/local/bin/mm-userd
@@ -7415,8 +7402,7 @@ command_background="yes"
 pidfile="/run/mm-userd.pid"
 EOINIT
 chmod +x "$ROOTFS/etc/init.d/mm-userd"
-chroot "$ROOTFS" rc-update add ntpd default 2>/dev/null || true
-rc-update add mm-userd default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add mm-userd default 2>/dev/null || true
 
 python3 - "$ROOTFS" << 'EOPATCHG'
 import sys
