@@ -4,7 +4,7 @@
   <img src="hero.jpg" alt="MacroMag OS Demo" width="100%">
 </p>
 
-
+[![Download MacroMag OS](https://a.fsdn.com/con/app/sf-download-button)](https://sourceforge.net/projects/macromag/files/latest/download)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24590073.svg)](https://doi.org/10.5281/zenodo.24590073) 
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16688/badge)](https://www.bestpractices.dev/projects/16688)
