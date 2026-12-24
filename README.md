@@ -1,12 +1,12 @@
- # MacroMag OS: Stable Linux Distribution with Xfce by Adrian Morawski
+ # MacroMag OS: Modular Linux Distribution by Adrian Morawski
 
 <p align="center">
   <img src="hero.jpg" alt="MacroMag OS Demo" width="100%">
 </p>
 
-[![Download MacroMag OS](https://a.fsdn.com/con/app/sf-download-button)](https://sourceforge.net/projects/macromag/files/latest/download)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24590073.svg)](https://doi.org/10.5281/zenodo.24590073) 
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24590073.svg)](https://doi.org/10.5281/zenodo.24590073) 
+[![Download MacroMag OS](https://a.fsdn.com/con/app/sf-download-button)](https://sourceforge.net/projects/macromag/files/latest/download)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16688/badge)](https://www.bestpractices.dev/projects/16688)
 
 [![MacroMag OS | AlternativeTo](https://alternativeto.net/static/badges/badge-compact-color.svg)](https://alternativeto.net/software/macromag-os/about/?utm_source=badge&utm_medium=referral)
@@ -21,24 +21,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/MacroMag-os/MacroMag-32)](https://github.com/MacroMag-os/MacroMag-32/commits/main)
 [![Open Collective](https://img.shields.io/opencollective/all/macromag?label=Open%20Collective)](https://opencollective.com/macromag)
 
-## MacroMag OS 3.0
-
-**A powerful lightweight linux distribution based on Alpine Linux, with (~400 mb ram usage) for x86-64, arm64, raspberry pi versions, with Xfce interface, GIMP, Web browser and Libre office packages, Virtual Object Shell and MacroMag User Repo, Free and Open Source It is completely free of cost and almost all of its components are Open Source. Home rule It's your computer, your rules. This is a key principle at MacroMag. We don't collect data, we don't work against you. You're the boss. Your operating system is designed to do what you want without getting in your way. Graphical Interface (Xfce) Added to system. We added Chromium Browser, Text editor, Libre office package, MUR & VOS terminal, GIMP, Validrive, Dock, instalator, and more Wi-Fi, Bluetooth, UEFI mode, settings panel, file manager, first-time configuration step-up and task manager. Full support for Raspberry pi 3,4,5 img file Full docker cloud app, MCU to control microcontrollers like ESP32, Full Proton Steam App, Full Logitech wheel support G923 and more. Simple SSH server app Spotify And Discord apps, Flathub with many apps (flatpack) shop, VOS cli app, added raspberry pi zero version img The MacroMag OS is no longer an experimental project , it's an official distro right now! We have a Flatpack shop, Steam, Discord, Logitech wheel support like G923. , GPU in games drivers support in Intel,AMD,Nvidia, Docker Cloud app, SSH simple app. Our symbol is light system without heavy tools like GNU / Systemd.**
-
-**[Download Here System](https://github.com/MacroMag-os/MacroMag-os/releases/tag/v0.3.0/)**
-
-Constitution / Rules Of Collective: **[File](https://macromag.org/constitution.pdf)**
-
-MacroMag OS is now an official, lightweight Linux distribution featuring the Xfce desktop environment alongside the Virtual Object Shell (VOS).
-
-### What's New in Version 3.0
-* **Graphical User Interface (GUI):** Ships with the Xfce desktop environment, dock, login screen, file manager, and settings panel.
-* **Pre-installed Software:** Includes Chromium Browser, LibreOffice, GIMP, Text Editor, Validrive, and MUR & VOS terminals.
-* **Hardware & Connectivity:** Adds support for UEFI mode, Wi-Fi, and Bluetooth.
-* **Supported Architectures:** Available as ISO images for PC (`x86-64`) and Mobile (`arm64`).
-
-[Download MacroMag OS 3.0 Xfce ISO](https://macromag.org/iso.html)
-
+**MacroMag OS** is a lightweight, modular Linux distribution built from the ground up in Rust and C, featuring the Virtualized Object Shell (**VOS**) and the MacroMag User Repository (**MUR**). Designed to eliminate legacy GNU bloat, it delivers deterministic performance and gives older hardware a second life to fight e-waste with only 400mb ram usage with xfce, flathub and steam integration. based on alpine linux.
 
 ## Download ISO Images & Official Mirrors
 
@@ -55,24 +38,6 @@ Minimalist,Linux distribution (`x86_64` & `aarch64`) powered by a stripped-down 
 ## How to install tools
 
 **mur sync**    **mur install <pkg>**         **mur list**
-
-# MacroMag OS – UEFI Secure Boot Support
-
-## Technical Changes
-- **Bootloader:** Replaced the default EFI bootloader with a Microsoft-signed `shim` (`BOOTX64.EFI`) and MokManager (`mmx64.efi`).
-- **Signing:** Generated a project X.509 RSA-2048 keypair and signed both the standalone `grubx64.efi` bootloader and the Linux kernel (`/boot/vmlinuz`) using `sbsign`.
-- **ISO Packaging:** Embedded the public certificate (`MOK.der`) into the EFI partition (`boot/grub/efiboot.img`) and rebuilt the hybrid UEFI ISO using `xorriso` with the `ISOIMAGE` volume label.
-
-## User Boot Instructions (First Boot Only)
-You do not need to disable Secure Boot in your BIOS to run MacroMag OS.
-
-1. Flash the ISO to a USB drive using **Rufus** (GPT / UEFI) or copy it to a **Ventoy** drive.
-2. Boot from the USB drive. When the blue **Shim UEFI key management** screen appears, press any key.
-3. Select **Enroll key from disk**, choose your USB drive, and select **`MOK.der`**.
-4. Confirm with **Continue** > **Yes**, then select **Reboot**.
-
-After rebooting, MacroMag OS will start normally with Secure Boot enabled.
-
 
 
 ## Architecture Overview
@@ -95,19 +60,65 @@ sandbox(net: false) -> sys.ps() | where memory > 256MB && status == "running" | 
 
 ## Building & Running
 
-* **Requirements (`x86_64`):** Requires a 64-bit CPU, 4+ GB RAM for Xfce, and UEFI/Legacy BIOS support.
-* **Build from Source:** Clone the repository and execute `./buildiso.sh`.
-* **Install on Hardware:** Flash `MacroMag-x86_64.iso` from [Releases](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.3.0/MacroMag-Desktop-x86_64.iso) to a USB, boot the live session, and run `sys.install("/dev/sda")`.
-* **Test in QEMU:** Run the live ISO in a virtual machine using QEMU with KVM and 4GB RAM.
-* **Useful Controls & Optional Disk:** Create a virtual disk (`qcow2`) for testing installation and sync packages via `mur sync`.
+### Build from Source (`x86_64`)
+```bash
+git clone https://github.com/MacroMag-os/MacroMmag-os && cd MacroMag-os
+chmod +x buildiso.sh && ./buildiso.sh
+```
 
+### ARM64 (`aarch64`)
+- Boot `MacroMag-x86_64.iso` UEFI/BIOS to test queries or run `sys.install("/dev/sda")`.
+- For ARM64, extract `boot/vmlinuz` and `boot/initramfs.img` from `MacroMag-aarch64.iso` and boot via QEMU (`-M virt`, `-cpu cortex-a57`) and set 2 GB of memory. 
+
+## Running MacroMag OS on Android (Termux)
+
+You can boot the `aarch64` build of MacroMag OS directly on Android without root access using QEMU inside Termux.
+
+### 1. Install Dependencies
+
+Open Termux and install the headless ARM64 QEMU emulator along with `p7zip` and `wget`:
+
+```bash
+pkg update -y && pkg install -y qemu-system-aarch64-headless p7zip wget
+mkdir -p ~/macromag && cd ~/macromag
+```
+
+### 2. Download ISO and Extract Boot Files
+
+Fetch the `v0.2.0-arm64` ISO image and extract the Linux kernel (`boot/vmlinuz`) and initial RAM filesystem (`boot/initramfs.img`):
+
+```bash
+wget -O MacroMag-aarch64.iso https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso
+7z x MacroMag-aarch64.iso boot/vmlinuz boot/initramfs.img -y
+```
+
+### 3. Boot in QEMU
+
+Start the virtual machine with serial console output (`ttyAMA0`) and user-mode networking enabled (required for `mur sync`):
+
+```bash
+qemu-system-aarch64 \
+  -M virt \
+  -cpu cortex-a57 \
+  -m 2G \
+  -nographic \
+  -netdev user,id=net0 \
+  -device virtio-net-pci,netdev=net0 \
+  -kernel boot/vmlinuz \
+  -initrd boot/initramfs.img \
+  -append "console=ttyAMA0 rdinit=/init"
+```
+
+### Useful Controls & Optional Disk
+
+- **Exit QEMU:** Press `Ctrl+A`, release both keys, then press `X`.
+- **Test Disk Installation (`sys.install`):** Create a virtual disk image (`qemu-img create -f qcow2 disk.qcow2 2G`) and append `-drive file=disk.qcow2,if=virtio,format=qcow2` to the QEMU command.
+- **Sync Packages** write in terminal `mur sync`
 
 ### Download (.iso) File
 x86-64 Bit & arm64 versions in Github Releases Page
 **Links**
 [X86-64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-x86_64.iso)
-
-[x86-64 with xfce interface](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.3.0/MacroMag-Desktop-x86_64.iso)
 
 [arm64](https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso) 
 
@@ -175,8 +186,7 @@ If you find this architecture interesting or want to support infrastructure cost
 - [X] **Phase 2: Create MUR (MacroMag User Repository)** — Write The Arch inspired user Repository with tools build in system MacroMag **Rust / C** for deterministic performance.
 - [X] **Phase 3: Minimalist Value Product** — Linux Based system graphic with new "linux-os" for all and enterprise model
 - [X] **Phase 4: Get full working system** — With MUR connect, working commands, VOS. 
-- [X] **Phase 5: Get working GUI added to system** - Graphical interface and most powerful tools with VOS
-- [ ] **Phase 6: Update and promote Xfce Version** - Set live it.
+- [ ] **Phase 5: Get working GUI added to system** - Graphical interface and most powerful tools with VOS
 ---
 
 If you have any questions about a specific file or want to verify a build, feel free to open an Issue or check the source directories!
