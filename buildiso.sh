@@ -3270,6 +3270,43 @@ Defaults!/usr/local/bin/macromag-policy-gui !env_reset
 EOGPOSUDO
 chmod 0440 "$ROOTFS/etc/sudoers.d/macromag-policy"
 
+
+# Final Base Build: Wi-Fi (RPi Broadcom/Cypress + PC Bare Metal), nm-applet & Daily Desktop Essentials
+for pkg in networkmanager networkmanager-wifi networkmanager-applet wpa_supplicant wireless-tools linux-firmware-brcm linux-firmware-cypress linux-firmware-iwlwifi linux-firmware-rtw88 linux-firmware-rtw89 linux-firmware-ath10k linux-firmware-ath11k dbus-x11 ntfs-3g exfatprogs thunar-archive-plugin file-roller p7zip unzip tar gvfs-smb samba-client cups cups-filters system-config-printer ffmpeg gst-libav gst-plugins-good gst-plugins-bad ufw; do
+    chroot "$ROOTFS" apk add --no-cache "$pkg" 2>/dev/null || true
+done
+
+mkdir -p "$ROOTFS/etc/NetworkManager/conf.d" "$ROOTFS/etc/xdg/autostart" "$ROOTFS/var/lib/macromag"
+printf "[device]\nwifi.backend=wpa_supplicant\nwifi.scan-rand-mac-address=no\n" > "$ROOTFS/etc/NetworkManager/conf.d/wifi.conf"
+grep -q "brcmfmac" "$ROOTFS/etc/modules" 2>/dev/null || echo "brcmfmac" >> "$ROOTFS/etc/modules"
+
+cat << 'EONMAPP' > "$ROOTFS/etc/xdg/autostart/nm-applet.desktop"
+[Desktop Entry]
+Name=Network Manager Applet
+Exec=nm-applet
+Icon=network-wireless
+Type=Application
+EONMAPP
+
+cat << 'EODBUSENV' > "$ROOTFS/etc/xdg/autostart/macromag-dbus-env.desktop"
+[Desktop Entry]
+Name=D-Bus X11 Environment Sync
+Exec=dbus-update-activation-environment DISPLAY XAUTHORITY
+Type=Application
+EODBUSENV
+
+chroot "$ROOTFS" rc-update add dbus default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add wpa_supplicant default 2>/dev/null || true
+chroot "$ROOTFS" rc-update add networkmanager default 2>/dev/null || true
+chroot "$ROOTFS" rc-update del networking boot 2>/dev/null || true
+chroot "$ROOTFS" rc-update add cupsd default 2>/dev/null || true
+chroot "$ROOTFS" ufw default deny incoming 2>/dev/null || true
+chroot "$ROOTFS" ufw default allow outgoing 2>/dev/null || true
+chroot "$ROOTFS" ufw allow ssh 2>/dev/null || true
+chroot "$ROOTFS" ufw --force enable 2>/dev/null || true
+chroot "$ROOTFS" rc-update add ufw default 2>/dev/null || true
+echo "3.0.3" > "$ROOTFS/var/lib/macromag/update.version"
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
