@@ -148,7 +148,6 @@ fn get_cmds() -> Vec<CmdDef> {
         CmdDef { full_name: "Get-LoginHistory", aliases: &["glast", "sglast", "iglast"], desc: "Recent logins", handler: |_| {
             print_obj("Login History", "Security", &run_sh("last -n 10 2>/dev/null"));
         }},
-Używaj kodu z rozwagą.
 CmdDef { full_name: "Get-ActiveSession", aliases: &["gwho", "sgwho", "igwho"], desc: "Logged-in users", handler: || {
 print_obj("Active Sessions", "Security", &run_sh("who 2>/dev/null || whoami"));
 }},
