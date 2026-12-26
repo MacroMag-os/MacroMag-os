@@ -28,7 +28,7 @@
     "printf '%%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-policy-gui\\n' > /etc/sudoers.d/macromag-policy && chmod 0440 /etc/sudoers.d/macromag-policy",
     "printf '#!/bin/sh\\nU_HOME=$(getent passwd \"$(id -un)\" | cut -d: -f6)\\nexport DISPLAY=\"${DISPLAY:-:0}\"\\nexport XAUTHORITY=\"${XAUTHORITY:-$U_HOME/.Xauthority}\"\\nexec sudo env DISPLAY=\"$DISPLAY\" XAUTHORITY=\"$XAUTHORITY\" /usr/local/bin/macromag-policy-gui \"$@\"\\n' > /usr/local/bin/macromag-gpo-launch && chmod +x /usr/local/bin/macromag-gpo-launch",
     "for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=/usr/local/bin/macromag-gpo-launch|' \"$f\"; done",
-    "if [ -b /dev/mmcblk0p2 ]; then parted -s /dev/mmcblk0 resizepart 2 100% 2>/dev/null || true; partprobe /dev/mmcblk0 2>/dev/null || true; resize2fs /dev/mmcblk0p2 2>/dev/null || true; fi"
+    "if [ -b /dev/mmcblk0p2 ]; then parted -s /dev/mmcblk0 resizepart 2 100% 2>/dev/null || true; partprobe /dev/mmcblk0 2>/dev/null || true; resize2fs /dev/mmcblk0p2 2>/dev/null || true; fi",
     "for p in tlp efibootmgr; do apk add --no-cache $p 2>/dev/null || true; done && rc-update add tlp default 2>/dev/null && rc-service tlp start 2>/dev/null || true",
     "mkdir -p /var/backups/macromag /var/lib/macromag /etc/xdg/autostart /etc/sudoers.d",
     "printf '%%wheel ALL=(ALL) NOPASSWD: /usr/bin/tar, /sbin/apk, /sbin/rc-service, /sbin/reboot, /usr/sbin/efibootmgr\\n' > /etc/sudoers.d/macromag-rec && chmod 0440 /etc/sudoers.d/macromag-rec",
