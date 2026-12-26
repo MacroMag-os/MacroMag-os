@@ -55,6 +55,28 @@ mkdir -p "$ROOTFS/etc/vos" "$ROOTFS/var/lib/mur"
 
 echo "=== [7/7] Pakowanie initramfs i generowanie bootowalnego ISO UEFI (ARM64) ==="
 cp kernel-arm64/vmlinuz "$ISO_DIR/boot/vmlinuz"
+#!/bin/sh
+mkdir -p "$ROOTFS/etc/init.d" "$ROOTFS/var/lib/macromag" "$ROOTFS/home" "$ROOTFS/tmp"
+printf "nameserver 1.1.1.1\n" > "$ROOTFS/etc/resolv.conf"
+printf "root:x:0:0:root:/root:/bin/sh\n" > "$ROOTFS/etc/passwd"
+printf "root:!:0:0:99999:7:::\n" > "$ROOTFS/etc/shadow"
+chroot "$ROOTFS" apk add --no-cache bash curl shadow openssh tzdata 2>/dev/null || true
+mv -f "$ROOTFS/init" "$ROOTFS/usr/bin/vos-init"
+printf "#!/bin/sh
+Mount pseudo fs on first boot
+mount -t proc proc /proc 2>/dev/null mount -t sysfs sysfs /sys 2>/dev/null
+mount -t devtmpfs'dev' /dev 2>/dev/null mkdir -p /dev/pts mount -t devpts devpts /dev/pts 2>/dev/null
+udhcpc -i eth0 -s /usr/share/udhcpc/default.script -q -n 2>/dev/null || true
+ntpd -n -q -p pool.ntp.org 2>/dev/null &
+dropbear -R 2>/dev/null || true
+if [ ! -f /var/lib/macromag/server_ready ]; then
+    clear; echo "=== MacroMag OS Server (CLI) - First-Boot Setup ==="
+    while true; do printf "Create admin username: "; read -r U; U=$(echo "$U" | tr -cd a-z0-9_-); [ -n "$U" ] && [ "$U" != "root" ] && break; done
+    adduser -s /bin/bash "$U" && passwd -l root >/dev/null 2>&1
+    touch /var/lib/macromag/server_ready
+fi
+exec /usr/bin/vos-init
+
 (cd "$ROOTFS" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -9 > "../$ISO_DIR/boot/initramfs.img")
 
 cat << 'GRUBEOF' > "$ISO_DIR/boot/grub/grub.cfg"
