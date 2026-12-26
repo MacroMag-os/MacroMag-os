@@ -1,6 +1,6 @@
 {
-  "version": "3.1.1",
-  "title": "MacroMag OS 3.1.1 — Quick Control Center, MacroSearch & Offline .MMUP Support",
+  "version": "3.1.2",
+  "title": "MacroMag OS 3.1.2 — Quick Control Center, MacroSearch & Offline .MMUP Support",
   "notes": "Adds MacroMag Quick Control Center (Night Light eye comfort, CPU Power Mode switcher, RAM Cleaner), the MacroSearch Desktop App with Purple Globe icon, and double-click support for standalone .mmup offline update packages.",
   "commands": [
     "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop /usr/share/mime/packages /etc/sudoers.d",
