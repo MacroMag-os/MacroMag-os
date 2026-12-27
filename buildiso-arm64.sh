@@ -4232,7 +4232,7 @@ CATS = [
         ("System Uptime", run("uptime -p 2>/dev/null || uptime"))
     ]),
     ("Display Adapters (GPU)", lambda: [(f"GPU {i+1}", l.strip()) for i, l in enumerate(run("lspci 2>/dev/null | grep -iE 'vga|3d|display'").splitlines())] or [("GPU", "Integrated / Framebuffer")]),
-    ("Network Adapters", lambda: [(l.split(':')[0], l.split(':')[1].strip()) for l in run("ip -o link show | awk -F': ' '{print $2": "$3}'").splitlines()]),
+    ("Network Adapters", lambda: [(l.split(':')[0], l.split(':')[1].strip()) for l in run("ip -br link show 2>/dev/null || ip -o link show").splitlines()]),
     ("USB & Ports (COM/LPT)", lambda: [(f"Device {i+1}", l.strip()) for i, l in enumerate(run("lsusb 2>/dev/null || ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null").splitlines())]),
     ("Storage & Block Devices", lambda: [(l.split()[0], " ".join(l.split()[1:])) for l in run("lsblk -dno NAME,SIZE,MODEL 2>/dev/null").splitlines()]),
     ("Loaded Kernel Drivers", lambda: [(l.split()[0], f"Size: {l.split()[1]} B") for l in run("lsmod | tail -n +2 | head -n 30").splitlines()])
@@ -4280,7 +4280,7 @@ w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
 
 EOSYS332
 chmod +x /usr/local/bin/macromag-sysinfo
-mkdir -p /var/lib/macromag && echo 3.3.3 > /var/lib/macromag/update.version
+mkdir -p /var/lib/macromag && echo 3.3.4 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
