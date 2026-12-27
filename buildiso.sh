@@ -4015,7 +4015,63 @@ def init_ui(c1='#1e293b', c2='#38bdf8'):
 EOAPPUI
 python3 -c 'import glob, os; [ (c:=open(f,errors="ignore").read(), ("Gtk.Window" in c and "macromag_ui" not in c and open(f,"w").write(c.replace("from gi.repository import", "import sys; sys.path.insert(0,\x27/usr/local/bin\x27); import macromag_ui; from gi.repository import", 1).replace("Gtk.Window(", "macromag_ui.init_ui() or Gtk.Window(", 1)))) for f in glob.glob("/usr/local/bin/*macromag*") if os.path.isfile(f) ]'
 
-mkdir -p /var/lib/macromag && echo 3.2.1 > /var/lib/macromag/update.version
+
+# Fix 3.2.2: high-contrast two-tone palettes per app
+cat << 'EOUIPY' > /usr/local/bin/macromag_ui.py
+import gi, sys, os
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gdk
+
+PALETTES = {
+    'cleaner': ('#047857', '#34d399'),
+    'cleanup': ('#047857', '#34d399'),
+    'lang':    ('#6d28d9', '#38bdf8'),
+    'log':     ('#b45309', '#fbbf24'),
+    'writer':  ('#be123c', '#fb7185'),
+    'image':   ('#be123c', '#fb7185'),
+    'recov':   ('#1d4ed8', '#60a5fa'),
+    'policy':  ('#4338ca', '#a78bfa'),
+    'gpo':     ('#4338ca', '#a78bfa'),
+    'sysinfo': ('#0f766e', '#2dd4bf'),
+    'info':    ('#0f766e', '#2dd4bf'),
+    'valid':   ('#0369a1', '#38bdf8'),
+    'update':  ('#7e22ce', '#e879f9'),
+    'wifi':    ('#0e7490', '#22d3ee'),
+    'rtos':    ('#b91c1c', '#f87171'),
+}
+
+def init_ui(c1=None, c2=None):
+    prog = os.path.basename(sys.argv[0]).lower()
+    if not c1 or not c2:
+        c1, c2 = ('#1e40af', '#38bdf8')
+        for k, pair in PALETTES.items():
+            if k in prog:
+                c1, c2 = pair
+                break
+    css = f'''
+    window, dialog {{ background-color: #0b1120; color: #f8fafc; }}
+    label {{ color: #f8fafc; }}
+    button {{ background-image: none; background-color: {c1}; color: #ffffff; border-radius: 11px; border: 2px solid {c2}; padding: 8px 14px; font-weight: bold; }}
+    button:hover {{ background-color: {c2}; color: #0b1120; }}
+    button label {{ color: inherit; }}
+    entry, textview, textview text, treeview.view, frame, scrolledwindow {{ background-color: #131c31; color: #f8fafc; border-radius: 10px; border: 1px solid {c1}; }}
+    combobox button, combobox window menu, menuitem {{ background-color: #1e293b; color: #f8fafc; border-radius: 9px; border: 1px solid {c2}; }}
+    menuitem:hover {{ background-color: {c1}; color: #ffffff; }}
+    radiobutton label, checkbutton label {{ color: #f8fafc; font-weight: bold; }}
+    notebook tab {{ background-color: #1e293b; color: #cbd5e1; border-radius: 8px; padding: 6px 12px; }}
+    notebook tab:checked {{ background-color: {c1}; color: #ffffff; border: 1px solid {c2}; }}
+    progressbar trough {{ background-color: #1e293b; border-radius: 8px; }}
+    progressbar progress {{ background-color: {c2}; border-radius: 8px; }}
+    '''.encode()
+    sp = Gtk.CssProvider()
+    sp.load_from_data(css)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), sp, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+EOUIPY
+python3 -c 'import glob, os; [ (c:=open(f,errors="ignore").read(), ("apply_style(" in c and open(f,"w").write(c.replace("apply_style(", "apply_style(None, None) # ")))) for f in glob.glob("/usr/local/bin/*macromag*") if os.path.isfile(f) ]'
+python3 -c 'import os; p="/usr/local/bin/macromag_i18n.py"; c=open(p).read() if os.path.exists(p) else ""; c and open(p,"w").write(c.replace("def apply_style(c1, c2):", "def apply_style(c1=None, c2=None):\n    import macromag_ui; return macromag_ui.init_ui(c1, c2)\ndef _old_style(c1, c2):"))'
+
+mkdir -p /var/lib/macromag && echo 3.2.2 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
