@@ -3999,6 +3999,8 @@ btn=Gtk.Button(label='Apply System Language');btn.connect('clicked',save);vb.pac
 w.connect('destroy',Gtk.main_quit);w.show_all();Gtk.main()
 EOLANG
 chmod +x /usr/local/bin/macromag-lang-settings && printf '[Desktop Entry]\nName=Language Settings\nExec=/usr/local/bin/macromag-lang-settings\nIcon=preferences-desktop-locale\nType=Application\nCategories=Settings;\n' > /usr/share/applications/macromag-lang-settings.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
+apk add --no-cache code-oss 2>/dev/null || true
+printf "#!/bin/sh\nexec /usr/bin/code-oss --no-sandbox \"\$@\"\n" > /usr/local/bin/code && chmod +x /usr/local/bin/code && printf "[Desktop Entry]\nName=Visual Studio Code\nComment=Code Editor (Code-OSS)\nExec=/usr/local/bin/code %%F\nIcon=com.visualstudio.code.oss\nType=Application\nCategories=Development;IDE;\n" > /usr/share/applications/macromag-vscode.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
 mkdir -p /var/lib/macromag && echo 3.2.0 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
