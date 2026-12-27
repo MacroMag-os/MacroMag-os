@@ -4071,7 +4071,12 @@ EOUIPY
 python3 -c 'import glob, os; [ (c:=open(f,errors="ignore").read(), ("apply_style(" in c and open(f,"w").write(c.replace("apply_style(", "apply_style(None, None) # ")))) for f in glob.glob("/usr/local/bin/*macromag*") if os.path.isfile(f) ]'
 python3 -c 'import os; p="/usr/local/bin/macromag_i18n.py"; c=open(p).read() if os.path.exists(p) else ""; c and open(p,"w").write(c.replace("def apply_style(c1, c2):", "def apply_style(c1=None, c2=None):\n    import macromag_ui; return macromag_ui.init_ui(c1, c2)\ndef _old_style(c1, c2):"))'
 
-mkdir -p /var/lib/macromag && echo 3.2.2 > /var/lib/macromag/update.version
+
+# Fix 3.2.3: VS Code (code-oss) software rendering flags for VM & RPi
+for p in code-oss libsecret ttf-dejavu mesa-dri-gallium; do apk add --no-cache $p 2>/dev/null || true; done
+printf '#!/bin/sh\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\nexec /usr/bin/code-oss --no-sandbox --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage --disable-features=Vulkan "$@"\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code
+
+mkdir -p /var/lib/macromag && echo 3.2.3 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
