@@ -9021,3 +9021,33 @@ if [ -n "$SHIM_EFI" ] && [ -f "MacroMag-Desktop-x86_64.iso" ]; then
         xorriso -indev MacroMag-Desktop-x86_64.iso -outdev MacroMag-Desktop-x86_64.iso.sb -map /tmp/efi_patch/efi.img /boot/grub/efi.img -map /tmp/sb_keys/MACROMAG.der /MACROMAG.der -boot_image any replay 2>/dev/null && mv -f MacroMag-Desktop-x86_64.iso.sb MacroMag-Desktop-x86_64.iso
     fi
 fi
+
+
+# Generate Windows Subsystem for Linux package (MacroMag-OS-x86_64.wsl)
+mkdir -p "$ROOTFS/etc"
+cat << 'EOWSL' > "$ROOTFS/etc/wsl-distribution.conf"
+[oobe]
+command = /usr/local/bin/macromag-wsl-oobe
+defaultUid = 1000
+defaultName = MacroMag-OS
+
+[shortcut]
+enabled = true
+icon = /usr/share/icons/hicolor/scalable/apps/macromag-search.svg
+EOWSL
+
+cat << 'EOOOBE' > "$ROOTFS/usr/local/bin/macromag-wsl-oobe"
+#!/bin/sh
+echo "=== Welcome to MacroMag OS for Windows Subsystem for Linux (WSL) ==="
+while true; do
+    printf "Create your Linux username: "
+    read -r U
+    U=$(echo "$U" | tr -cd 'a-z0-9_-')
+    [ -n "$U" ] && [ "$U" != "root" ] && break
+done
+adduser -s /bin/bash -G wheel "$U"
+addgroup "$U" dialout 2>/dev/null || true
+printf "[user]\ndefault = %s\n" "$U" > /etc/wsl.conf
+EOOOBE
+chmod +x "$ROOTFS/usr/local/bin/macromag-wsl-oobe"
+tar -czf "MacroMag-OS-x86_64.wsl" -C "$ROOTFS" .

@@ -8784,3 +8784,6 @@ umount /mnt/rpi_boot /mnt/rpi_root
 losetup -d "$LOOP_DEV"
 xz -T0 -3 "$IMG_FILE"
 echo "[OK] Generated MacroMag-RaspberryPi3-ARM64.img.xz ready for SD card!"
+
+# Generate Termux proot-distro rootfs archive
+tar -cJf "macromag-rootfs-aarch64.tar.xz" -C "$ROOTFS" .
