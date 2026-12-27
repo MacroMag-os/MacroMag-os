@@ -3940,8 +3940,6 @@ printf '[Desktop Entry]\nName=Dev Sandbox Container\nComment=Isolated Fedora-sty
 for p in cups cups-filters system-config-printer dbus-x11 blueman bluez bluez-obexd tlp efibootmgr earlyoom util-linux parted e2fsprogs-extra xfce4-pulseaudio-plugin pavucontrol libqrencode-tools; do apk add --no-cache $p 2>/dev/null || true; done
 for s in dbus networkmanager bluetooth cupsd tlp earlyoom ufw; do rc-update add $s default 2>/dev/null && rc-service $s start 2>/dev/null || true; done
 mkdir -p /etc/macromag /etc/profile.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0 /var/lib/macromag /var/backups/macromag
-printf 'window, dialog { background-color: #0b1120; color: #f1f5f9; }\nheaderbar, toolbar, menubar { background-color: #0f172a; color: #f8fafc; }\nbutton { background-image: none; background-color: #1e293b; color: #f8fafc; border-radius: 10px; border: 1px solid #38bdf8; padding: 7px 14px; font-weight: bold; }\nbutton:hover { background-color: #0284c7; color: #ffffff; }\nbutton.suggested-action { background-color: #6d28d9; border-color: #a78bfa; color: #ffffff; }\nentry, textview, textview text, treeview.view, frame, scrolledwindow { background-color: #131c31; color: #e2e8f0; border-radius: 9px; }\nprogressbar trough { background-color: #1e293b; border-radius: 8px; }\nprogressbar progress { background-color: #38bdf8; border-radius: 8px; }\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null
-for u in /home/*; do [ -d "$u" ] && mkdir -p "$u/.config/gtk-3.0" && cp -f /etc/gtk-3.0/gtk.css "$u/.config/gtk-3.0/gtk.css" && chown -R $(basename "$u"):$(basename "$u") "$u/.config/gtk-3.0"; done
 cat << 'EOAUTH' > /usr/local/bin/macromag-pkexec
 #!/usr/bin/env python3
 import gi, sys, subprocess, os
@@ -4157,8 +4155,6 @@ update-desktop-database /usr/share/applications 2>/dev/null || true
 mkdir -p /etc/sudoers.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0 /var/lib/macromag
 printf 'Defaults !env_reset\n%%wheel ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel
 printf '#!/bin/sh\nexec sudo -E "$@"\n' > /usr/local/bin/macromag-pkexec && chmod +x /usr/local/bin/macromag-pkexec
-printf '.xfce4-panel, .xfce4-panel label, .xfce4-panel button { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null
-for u in /home/*; do [ -d "$u" ] && mkdir -p "$u/.config/gtk-3.0" && cp -f /etc/gtk-3.0/gtk.css "$u/.config/gtk-3.0/gtk.css" && chown -R $(id -u $(basename "$u")):$(id -g $(basename "$u")) "$u/.config/gtk-3.0"; done
 for f in /usr/local/bin/*updater* /usr/local/bin/*mmup*; do [ -f "$f" ] && sed -i 's|sudo -n |sudo -E |g; s|"sudo",|"sudo","-E",|g; s|\x27sudo\x27,|\x27sudo\x27,\x27-E\x27,|g; s|pkexec|macromag-pkexec|g' "$f"; done
 
 
@@ -4166,8 +4162,6 @@ for f in /usr/local/bin/*updater* /usr/local/bin/*mmup*; do [ -f "$f" ] && sed -
 mkdir -p /etc/sudoers.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0
 printf 'Defaults !env_reset\n%%wheel ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel
 printf '#!/bin/sh\nexec sudo -E "$@"\n' > /usr/local/bin/macromag-pkexec && chmod +x /usr/local/bin/macromag-pkexec
-printf '#XfcePanelWindow, #XfcePanelWindow *, .xfce4-panel, .xfce4-panel * { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.85); }\n#XfcePanelWindow menu, #XfcePanelWindow menu *, .xfce4-panel menu, .xfce4-panel menu * { color: #111827; text-shadow: none; }\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null
-for u in /home/*; do [ -d "$u" ] && mkdir -p "$u/.config/gtk-3.0" && cp -f /etc/gtk-3.0/gtk.css "$u/.config/gtk-3.0/gtk.css" && chown -R $(id -u $(basename "$u")):$(id -g $(basename "$u")) "$u/.config/gtk-3.0"; done
 for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' "$f"; done
 for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' "$f"; done
 cat << 'EODEV328' > /usr/local/bin/macromag-dev-sandbox
@@ -4177,7 +4171,8 @@ exec xfce4-terminal -e "sh -c 'sudo -E distrobox enter --root dev || (sudo -E di
 EODEV328
 chmod +x /usr/local/bin/macromag-dev-sandbox && printf '[Desktop Entry]\nName=Dev Sandbox Container\nComment=Isolated Development Container Shell\nExec=/usr/local/bin/macromag-dev-sandbox\nIcon=utilities-terminal\nType=Application\nCategories=Development;\n' > /usr/share/applications/macromag-toolbox.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
 
-mkdir -p /var/lib/macromag && echo 3.2.9 > /var/lib/macromag/update.version
+rm -f /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css /home/*/.config/gtk-3.0/gtk.css
+mkdir -p /var/lib/macromag && echo 3.2.10 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
