@@ -1,7 +1,7 @@
 {
-  "version": "3.2.12",
-  "title": "MacroMag OS 3.2.12 — Configure /etc/sudoers-rs for Seamless Admin Apps",
-  "notes": "Adds MacroMag Quick Control Center (Night Light eye comfort, CPU Power Mode switcher, RAM Cleaner), the MacroSearch Desktop App with Purple Globe icon, and double-click support for standalone .mmup offline update packages.",
+  "version": "3.3.0",
+  "title": "MacroMag OS 3.3.0 — Upstream-Isolated Architecture (doas + /etc/xdg/macromag-xfce)",
+  "notes": "Isolates MacroMag OS desktop configs (/etc/xdg/macromag-xfce) and privilege elevation (macromag-admin via doas) from Alpine upstream package updates.",
   "commands": [
     "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop /usr/share/mime/packages /etc/sudoers.d",
     "printf '%%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-mmup-apply, /usr/bin/tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor, /usr/bin/tee /proc/sys/vm/drop_caches\\n' > /etc/sudoers.d/macromag-mmup && chmod 0440 /etc/sudoers.d/macromag-mmup",
@@ -100,6 +100,14 @@
     "apk add --no-cache adw-gtk3 2>/dev/null || true; for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p \"$d\" && printf \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<channel name=\\\"xsettings\\\" version=\\\"1.0\\\">\\n  <property name=\\\"Net\\\" type=\\\"empty\\\">\\n    <property name=\\\"ThemeName\\\" type=\\\"string\\\" value=\\\"adw-gtk3-dark\\\"/>\\n  </property>\\n</channel>\\n\" > \"$d/xsettings.xml\"; done",
     "for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f \"$f\" ] && sed -i \"s|sudo -E |sudo |g\" \"$f\" 2>/dev/null || true; done",
     "grep -q \"^#includedir /etc/sudoers.d\" /etc/sudoers || echo \"#includedir /etc/sudoers.d\" >> /etc/sudoers; printf \"%%wheel ALL=(ALL) NOPASSWD: ALL\\n\" > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel; for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f \"$f\" ] && sed -i \"s|sudo -E |sudo |g\" \"$f\" 2>/dev/null || true; done",
-    "printf \"%%wheel ALL=(ALL:ALL) NOPASSWD: ALL\\n\" | tee -a /etc/sudoers-rs /etc/sudoers >/dev/null && chmod 0440 /etc/sudoers-rs /etc/sudoers 2>/dev/null || true; for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f \"$f\" ] && sed -i \"s|sudo -E |sudo |g\" \"$f\" 2>/dev/null || true; done"
+    "printf \"%%wheel ALL=(ALL:ALL) NOPASSWD: ALL\\n\" | tee -a /etc/sudoers-rs /etc/sudoers >/dev/null && chmod 0440 /etc/sudoers-rs /etc/sudoers 2>/dev/null || true; for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f \"$f\" ] && sed -i \"s|sudo -E |sudo |g\" \"$f\" 2>/dev/null || true; done",
+    "apk add --no-cache doas adw-gtk3 2>/dev/null || true",
+    "mkdir -p /etc/doas.d /etc/xdg/macromag-xfce/xfce4/xfconf/xfce-perchannel-xml /etc/profile.d /var/lib/macromag",
+    "printf 'permit nopass keepenv :wheel\\n' > /etc/doas.d/macromag.conf && chmod 0400 /etc/doas.d/macromag.conf",
+    "printf '#!/bin/sh\\nif command -v doas >/dev/null 2>&1; then exec doas \"$@\"; else exec sudo \"$@\"; fi\\n' > /usr/local/bin/macromag-admin && chmod +x /usr/local/bin/macromag-admin",
+    "printf 'export XDG_CONFIG_DIRS=/etc/xdg/macromag-xfce:/etc/xdg\\n' > /etc/profile.d/macromag-xdg.sh",
+    "printf '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<channel name=\"xsettings\" version=\"1.0\">\\n  <property name=\"Net\" type=\"empty\">\\n    <property name=\"ThemeName\" type=\"string\" value=\"adw-gtk3-dark\"/>\\n  </property>\\n</channel>\\n' > /etc/xdg/macromag-xfce/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml",
+    "for f in /usr/local/bin/macromag-* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f \"$f\" ] && sed -i 's|macromag-pkexec|macromag-admin|g; s|sudo -E |macromag-admin |g; s|sudo -n |macromag-admin |g; s|sudo |macromag-admin |g' \"$f\" 2>/dev/null || true; done",
+    "update-desktop-database /usr/share/applications 2>/dev/null || true"
   ]
 }

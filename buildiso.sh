@@ -4174,7 +4174,18 @@ chmod +x /usr/local/bin/macromag-dev-sandbox && printf '[Desktop Entry]\nName=De
 rm -f /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css /home/*/.config/gtk-3.0/gtk.css
 for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p "$d" && printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<channel name=\"xsettings\" version=\"1.0\">\n  <property name=\"Net\" type=\"empty\">\n    <property name=\"ThemeName\" type=\"string\" value=\"Adwaita-dark\"/>\n  </property>\n</channel>\n" > "$d/xsettings.xml"; done
 for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f "$f" ] && sed -i "s|sudo -E |sudo |g" "$f" 2>/dev/null || true; done
-mkdir -p /var/lib/macromag && echo 3.2.12 > /var/lib/macromag/update.version
+
+# Upstream Isolation 3.3.0: doas + /etc/xdg/macromag-xfce
+apk add --no-cache doas adw-gtk3 2>/dev/null || true
+mkdir -p /etc/doas.d /etc/xdg/macromag-xfce/xfce4/xfconf/xfce-perchannel-xml /etc/profile.d /var/lib/macromag
+printf 'permit nopass keepenv :wheel\n' > /etc/doas.d/macromag.conf && chmod 0400 /etc/doas.d/macromag.conf
+printf '#!/bin/sh\nif command -v doas >/dev/null 2>&1; then exec doas "$@"; else exec sudo "$@"; fi\n' > /usr/local/bin/macromag-admin && chmod +x /usr/local/bin/macromag-admin
+printf 'export XDG_CONFIG_DIRS=/etc/xdg/macromag-xfce:/etc/xdg\n' > /etc/profile.d/macromag-xdg.sh
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xsettings" version="1.0">\n  <property name="Net" type="empty">\n    <property name="ThemeName" type="string" value="adw-gtk3-dark"/>\n  </property>\n</channel>\n' > /etc/xdg/macromag-xfce/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+for f in /usr/local/bin/macromag-* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f "$f" ] && sed -i 's|macromag-pkexec|macromag-admin|g; s|sudo -E |macromag-admin |g; s|sudo -n |macromag-admin |g; s|sudo |macromag-admin |g' "$f" 2>/dev/null || true; done
+update-desktop-database /usr/share/applications 2>/dev/null || true
+
+mkdir -p /var/lib/macromag && echo 3.3.0 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
