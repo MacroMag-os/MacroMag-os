@@ -4240,7 +4240,81 @@ for f in /usr/share/applications/system-info-manager.desktop /home/*/Desktop/sys
 printf '[Desktop Entry]\nName=Policy Editor (GPO)\nComment=Administrator System Restrictions\nExec=/usr/local/bin/macromag-policy-gui\nIcon=dialog-password\nType=Application\nCategories=System;Settings;\n' > /usr/share/applications/macromag-policy.desktop
 update-desktop-database /usr/share/applications 2>/dev/null || true
 
-mkdir -p /var/lib/macromag && echo 3.3.1 > /var/lib/macromag/update.version
+cat << 'EOSYS332' > /usr/local/bin/macromag-sysinfo
+#!/usr/bin/env python3
+import gi, os, platform, subprocess, sys
+sys.path.insert(0, '/usr/local/bin')
+try:
+    import macromag_ui; macromag_ui.init_ui('#0f766e', '#2dd4bf')
+except Exception:
+    pass
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+
+def run(c):
+    return subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip() or 'N/A'
+
+CATS = [
+    ("System Summary", lambda: [
+        ("OS Name", "MacroMag OS 3.3.2 (Alpine/musl + OpenRC)"),
+        ("Architecture", platform.machine()),
+        ("Linux Kernel", platform.release()),
+        ("Hostname", platform.node()),
+        ("Processor", run("awk -F: '/model name|Model/ {print $2; exit}' /proc/cpuinfo").strip()),
+        ("Installed RAM", run("free -h | awk '/Mem:/ {print $2 " (Used: " $3 ")"}'")),
+        ("Root Storage", run("df -h / | awk 'NR==2 {print $2 " (Used: " $3 ", " $5 ")"}'")),
+        ("System Uptime", run("uptime -p 2>/dev/null || uptime"))
+    ]),
+    ("Display Adapters (GPU)", lambda: [(f"GPU {i+1}", l.strip()) for i, l in enumerate(run("lspci 2>/dev/null | grep -iE 'vga|3d|display'").splitlines())] or [("GPU", "Integrated / Framebuffer")]),
+    ("Network Adapters", lambda: [(l.split(':')[0], l.split(':')[1].strip()) for l in run("ip -o link show | awk -F': ' '{print $2": "$3}'").splitlines()]),
+    ("USB & Ports (COM/LPT)", lambda: [(f"Device {i+1}", l.strip()) for i, l in enumerate(run("lsusb 2>/dev/null || ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null").splitlines())]),
+    ("Storage & Block Devices", lambda: [(l.split()[0], " ".join(l.split()[1:])) for l in run("lsblk -dno NAME,SIZE,MODEL 2>/dev/null").splitlines()]),
+    ("Loaded Kernel Drivers", lambda: [(l.split()[0], f"Size: {l.split()[1]} B") for l in run("lsmod | tail -n +2 | head -n 30").splitlines()])
+]
+
+w = Gtk.Window(title='MacroMag System Info & Device Manager')
+w.set_default_size(760, 480); w.set_position(Gtk.WindowPosition.CENTER); w.set_icon_name('computer')
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+vb.set_margin_top(12); vb.set_margin_bottom(12); vb.set_margin_start(14); vb.set_margin_end(14); w.add(vb)
+
+paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
+paned.set_position(220)
+
+cat_store = Gtk.ListStore(str)
+for name, _ in CATS: cat_store.append([name])
+cat_view = Gtk.TreeView(model=cat_store)
+cat_view.append_column(Gtk.TreeViewColumn("Hardware & System Tree", Gtk.CellRendererText(), text=0))
+sw_left = Gtk.ScrolledWindow(); sw_left.add(cat_view); paned.add1(sw_left)
+
+val_store = Gtk.ListStore(str, str)
+val_view = Gtk.TreeView(model=val_store)
+val_view.append_column(Gtk.TreeViewColumn("Item / Device", Gtk.CellRendererText(), text=0))
+val_view.append_column(Gtk.TreeViewColumn("Value / Driver Status", Gtk.CellRendererText(), text=1))
+sw_right = Gtk.ScrolledWindow(); sw_right.add(val_view); paned.add2(sw_right)
+vb.pack_start(paned, True, True, 0)
+
+st = Gtk.Label(label='Select a hardware category on the left or install/rescan drivers below.'); st.set_xalign(0)
+def on_sel(sel):
+    m, it = sel.get_selected()
+    if it:
+        idx = m.get_path(it)[0]
+        val_store.clear()
+        for k, v in CATS[idx][1](): val_store.append([k, v])
+cat_view.get_selection().connect('changed', on_sel)
+cat_view.get_selection().select_path(Gtk.TreePath(0))
+
+hb = Gtk.Box(spacing=10)
+b_drv = Gtk.Button(label='Install Hardware Drivers (GPU / Wi-Fi / BT / USB)')
+b_drv.connect('clicked', lambda b: (subprocess.run(['/usr/local/bin/macromag-admin', 'sh', '-c', 'apk add --no-cache linux-firmware-other mesa-dri-gallium bluez usbutils pciutils 2>/dev/null; modprobe -a cdc_acm cp210x ch341 2>/dev/null || true']), st.set_text('Drivers & firmware packages installed and kernel modules loaded!')))
+b_scan = Gtk.Button(label='Scan for Hardware Changes')
+b_scan.connect('clicked', lambda b: (subprocess.run(['/usr/local/bin/macromag-admin', 'sh', '-c', 'udevadm trigger 2>/dev/null || mdev -s 2>/dev/null || true']), on_sel(cat_view.get_selection()), st.set_text('Hardware tree rescanned!')))
+hb.pack_start(b_drv, True, True, 0); hb.pack_start(b_scan, True, True, 0)
+vb.pack_start(hb, False, False, 0); vb.pack_start(st, False, False, 0)
+w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
+
+EOSYS332
+chmod +x /usr/local/bin/macromag-sysinfo
+mkdir -p /var/lib/macromag && echo 3.3.2 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
