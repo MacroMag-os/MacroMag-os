@@ -3624,6 +3624,386 @@ chmod +x "$ROOTFS/tmp/apply_ota_312.sh"
 chroot "$ROOTFS" /tmp/apply_ota_312.sh || true
 rm -f "$ROOTFS/tmp/apply_ota_312.sh"
 
+# Bake MacroMag OS 3.2.0
+cat << 'EO320' > "$ROOTFS/tmp/ota320.sh"
+#!/bin/sh
+set +e
+mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop /usr/share/mime/packages /etc/sudoers.d
+printf '%%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-mmup-apply, /usr/bin/tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor, /usr/bin/tee /proc/sys/vm/drop_caches\n' > /etc/sudoers.d/macromag-mmup && chmod 0440 /etc/sudoers.d/macromag-mmup
+printf '<svg xmlns="http://w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%%" stop-color="#a855f7"/><stop offset="100%%" stop-color="#581c87"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="url(#g)" stroke="#e9d5ff" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="13" ry="28" fill="none" stroke="#f3e8ff" stroke-width="2"/><line x1="4" y1="32" x2="60" y2="32" stroke="#f3e8ff" stroke-width="2"/><line x1="8" y1="19" x2="56" y2="19" stroke="#f3e8ff" stroke-width="1.6"/><line x1="8" y1="45" x2="56" y2="45" stroke="#f3e8ff" stroke-width="1.6"/></svg>\n' > /usr/share/icons/hicolor/scalable/apps/macromag-search.svg
+printf '[Desktop Entry]\nVersion=1.0\nName=MacroSearch\nComment=MacroSearch Web Browser & MacroAI\nExec=sh -c "command -v chromium >/dev/null && exec chromium --app=https://macromag.org/web.html || exec chromium-browser --app=https://macromag.org/web.html"\nIcon=macromag-search\nTerminal=false\nType=Application\nCategories=Network;WebBrowser;\n' > /usr/share/applications/macromag-search.desktop
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
+cp -f /usr/share/applications/macromag-search.desktop /etc/skel/Desktop/MacroSearch.desktop && chmod +x /etc/skel/Desktop/MacroSearch.desktop
+for u in /home/*; do [ -d "$u/Desktop" ] && cp -f /usr/share/applications/macromag-search.desktop "$u/Desktop/MacroSearch.desktop" && chmod +x "$u/Desktop/MacroSearch.desktop" && chown $(basename "$u"):$(basename "$u") "$u/Desktop/MacroSearch.desktop"; done
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">\n  <mime-type type="application/x-macromag-update">\n    <comment>MacroMag OS Standalone Update Package</comment>\n    <glob pattern="*.mmup"/>\n  </mime-type>\n</mime-info>\n' > /usr/share/mime/packages/macromag-mmup.xml
+update-mime-database /usr/share/mime 2>/dev/null || true
+cat << 'EOAPPLY' > /usr/local/bin/macromag-mmup-apply
+#!/usr/bin/env python3
+import sys, json, subprocess, os
+data = json.loads(open(sys.argv[1], encoding='utf-8').read())
+for cmd in data.get('commands', []):
+    subprocess.run(cmd, shell=True, check=False)
+os.makedirs('/var/lib/macromag', exist_ok=True)
+with open('/var/lib/macromag/update.version', 'w') as f:
+    f.write(data.get('version', '3.0.4').strip() + '\n')
+EOAPPLY
+chmod +x /usr/local/bin/macromag-mmup-apply
+cat << 'EOGUI' > /usr/local/bin/macromag-mmup-gui
+#!/usr/bin/env python3
+import gi, sys, json, subprocess, threading
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, GLib
+pkg = sys.argv[1] if len(sys.argv) > 1 else ''
+if not pkg: sys.exit(0)
+data = json.loads(open(pkg, encoding='utf-8').read())
+win = Gtk.Window(title='MacroMag Standalone Update (.mmup)')
+win.set_default_size(500, 280); win.set_position(Gtk.WindowPosition.CENTER); win.set_icon_name('system-software-update')
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); vb.set_margin_top(16); vb.set_margin_bottom(16); vb.set_margin_start(16); vb.set_margin_end(16); win.add(vb)
+lbl = Gtk.Label(); lbl.set_markup(f"<b>{data.get('title', 'Offline Update Package')}</b> (v{data.get('version')})"); lbl.set_xalign(0); vb.pack_start(lbl, False, False, 0)
+tv = Gtk.TextView(); tv.set_editable(False); tv.set_wrap_mode(Gtk.WrapMode.WORD); tv.get_buffer().set_text(data.get('notes', '')); sw = Gtk.ScrolledWindow(); sw.add(tv); vb.pack_start(sw, True, True, 0)
+pb = Gtk.ProgressBar(); vb.pack_start(pb, False, False, 0)
+btn = Gtk.Button(label='Install Offline Package'); btn.get_style_context().add_class('suggested-action'); vb.pack_start(btn, False, False, 0)
+def run_inst(w):
+    btn.set_sensitive(False); pb.set_text('Applying standalone update...'); pb.set_show_text(True)
+    threading.Thread(target=lambda: (subprocess.run(['sudo', '-n', '/usr/local/bin/macromag-mmup-apply', pkg], check=False), GLib.idle_add(finish)), daemon=True).start()
+def finish():
+    pb.set_fraction(1.0); pb.set_text('Installed!')
+    d = Gtk.MessageDialog(transient_for=win, flags=0, message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK, text='Standalone Update Complete')
+    d.format_secondary_text(f"Installed {data.get('title')} successfully."); d.run(); d.destroy(); Gtk.main_quit()
+btn.connect('clicked', run_inst); win.connect('destroy', Gtk.main_quit); win.show_all(); Gtk.main()
+EOGUI
+chmod +x /usr/local/bin/macromag-mmup-gui
+printf '[Desktop Entry]\nName=MacroMag Standalone Updater\nExec=/usr/local/bin/macromag-mmup-gui %%f\nIcon=system-software-update\nType=Application\nNoDisplay=true\nMimeType=application/x-macromag-update;\n' > /usr/share/applications/macromag-mmup.desktop
+cat << 'EOQC' > /usr/local/bin/macromag-quick-control
+#!/usr/bin/env python3
+import gi, subprocess
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+class QuickControl(Gtk.Window):
+    def __init__(self):
+        super().__init__(title='MacroMag Quick Control Center')
+        self.set_default_size(420, 290); self.set_position(Gtk.WindowPosition.CENTER); self.set_icon_name('preferences-system')
+        vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); vb.set_margin_top(14); vb.set_margin_bottom(14); vb.set_margin_start(14); vb.set_margin_end(14); self.add(vb)
+        lbl = Gtk.Label(); lbl.set_markup('<b>Display Night Light (Eye Comfort)</b>'); lbl.set_xalign(0); vb.pack_start(lbl, False, False, 0)
+        hb1 = Gtk.Box(spacing=8)
+        b_warm = Gtk.Button(label='Enable Night Light (Warm)'); b_warm.connect('clicked', lambda w: self.set_gamma('1.0:0.86:0.72'))
+        b_norm = Gtk.Button(label='Normal Daylight'); b_norm.connect('clicked', lambda w: self.set_gamma('1.0:1.0:1.0'))
+        hb1.pack_start(b_warm, True, True, 0); hb1.pack_start(b_norm, True, True, 0); vb.pack_start(hb1, False, False, 0)
+        lbl2 = Gtk.Label(); lbl2.set_markup('<b>CPU Power Profile</b>'); lbl2.set_xalign(0); vb.pack_start(lbl2, False, False, 4)
+        hb2 = Gtk.Box(spacing=8)
+        for name, gov in [('Performance', 'performance'), ('Balanced', 'ondemand'), ('Power Saver', 'powersave')]:
+            btn = Gtk.Button(label=name); btn.connect('clicked', lambda w, g=gov: self.set_gov(g)); hb2.pack_start(btn, True, True, 0)
+        vb.pack_start(hb2, False, False, 0)
+        lbl3 = Gtk.Label(); lbl3.set_markup('<b>Memory & Cache Optimization</b>'); lbl3.set_xalign(0); vb.pack_start(lbl3, False, False, 4)
+        b_ram = Gtk.Button(label='Free Up RAM & Drop Page Cache'); b_ram.connect('clicked', self.clean_ram); vb.pack_start(b_ram, False, False, 0)
+        self.status = Gtk.Label(label='Ready'); self.status.set_xalign(0); vb.pack_start(self.status, False, False, 6)
+    def set_gamma(self, g):
+        out = subprocess.run("xrandr --listmonitors | awk '/^[ ]*[0-9]+:/ {print $4}'", shell=True, capture_output=True, text=True).stdout.splitlines()
+        for m in out: subprocess.run(['xrandr', '--output', m.strip(), '--gamma', g], check=False)
+        self.status.set_text(f'Display gamma set to {g}')
+    def set_gov(self, gov):
+        subprocess.run(f'echo {gov} | sudo -n /usr/bin/tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null 2>&1 || true', shell=True, check=False)
+        self.status.set_text(f'CPU governor switched to: {gov}')
+    def clean_ram(self, w):
+        subprocess.run('sync && echo 3 | sudo -n /usr/bin/tee /proc/sys/vm/drop_caches >/dev/null 2>&1 || true', shell=True, check=False)
+        self.status.set_text('Filesystem buffers synced and RAM page cache freed!')
+w = QuickControl(); w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
+EOQC
+chmod +x /usr/local/bin/macromag-quick-control
+printf '[Desktop Entry]\nName=Quick Control Center\nComment=Night Light, CPU Power Mode & RAM Optimizer\nExec=/usr/local/bin/macromag-quick-control\nIcon=preferences-system\nType=Application\nCategories=System;Settings;\n' > /usr/share/applications/macromag-quick-control.desktop
+update-desktop-database /usr/share/applications 2>/dev/null || true
+for pkg in dbus-x11 blueman bluez bluez-obexd obexftp zenity parted e2fsprogs-extra; do apk add --no-cache "$pkg" 2>/dev/null || true; done
+rc-update add dbus default 2>/dev/null && rc-service dbus start 2>/dev/null || true
+rc-update add bluetooth default 2>/dev/null && rc-service bluetooth restart 2>/dev/null || true
+mkdir -p /etc/xdg/autostart /etc/chromium /etc/sudoers.d
+printf '[Desktop Entry]\nName=Bluetooth OBEX File Transfer\nExec=sh -c "/usr/libexec/bluetooth/obexd -a || /usr/lib/bluetooth/obexd -a"\nType=Application\n' > /etc/xdg/autostart/macromag-obexd.desktop
+printf '[Desktop Entry]\nName=D-Bus X11 Environment Sync\nExec=dbus-update-activation-environment --all\nType=Application\n' > /etc/xdg/autostart/macromag-dbus-env.desktop
+printf 'CHROMIUM_FLAGS="--no-sandbox --disable-gpu-compositing --enable-low-end-device-mode --process-per-site --disable-features=Vulkan,UseChromeOSDirectVideoDecoder"\n' > /etc/chromium/chromium.conf
+printf '%%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-policy-gui\n' > /etc/sudoers.d/macromag-policy && chmod 0440 /etc/sudoers.d/macromag-policy
+printf '#!/bin/sh\nU_HOME=$(getent passwd "$(id -un)" | cut -d: -f6)\nexport DISPLAY="${DISPLAY:-:0}"\nexport XAUTHORITY="${XAUTHORITY:-$U_HOME/.Xauthority}"\nexec sudo env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" /usr/local/bin/macromag-policy-gui "$@"\n' > /usr/local/bin/macromag-gpo-launch && chmod +x /usr/local/bin/macromag-gpo-launch
+for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=/usr/local/bin/macromag-gpo-launch|' "$f"; done
+if [ -b /dev/mmcblk0p2 ]; then parted -s /dev/mmcblk0 resizepart 2 100% 2>/dev/null || true; partprobe /dev/mmcblk0 2>/dev/null || true; resize2fs /dev/mmcblk0p2 2>/dev/null || true; fi
+for p in tlp efibootmgr; do apk add --no-cache $p 2>/dev/null || true; done && rc-update add tlp default 2>/dev/null && rc-service tlp start 2>/dev/null || true
+mkdir -p /var/backups/macromag /var/lib/macromag /etc/xdg/autostart /etc/sudoers.d
+printf '%%wheel ALL=(ALL) NOPASSWD: /usr/bin/tar, /sbin/apk, /sbin/rc-service, /sbin/reboot, /usr/sbin/efibootmgr\n' > /etc/sudoers.d/macromag-rec && chmod 0440 /etc/sudoers.d/macromag-rec
+cat << 'EOT' > /usr/local/bin/macromag-theme-colors
+#!/usr/bin/env python3
+import gi,os
+gi.require_version('Gtk','3.0')
+from gi.repository import Gtk,Gdk
+C=[('Purple','#8b5cf6'),('Violet','#6d28d9'),('Indigo','#4f46e5'),('WinBlue','#0078d4'),('Cobalt','#2563eb'),('Sky','#0284c7'),('Cyan','#0891b2'),('Teal','#0d9488'),('Emerald','#059669'),('Forest','#16a34a'),('Lime','#65a30d'),('Olive','#4d7c0f'),('Gold','#ca8a04'),('Amber','#d97706'),('Orange','#ea580c'),('Coral','#f97316'),('Crimson','#dc2626'),('Ruby','#be123c'),('Rose','#e11d48'),('Pink','#db2777'),('Magenta','#c026d3'),('Orchid','#a21caf'),('Plum','#7e22ce'),('Bronze','#92400e'),('Copper','#b45309'),('Slate','#475569'),('Steel','#334155'),('Graphite','#374151'),('Charcoal','#1f2937'),('Midnight','#0f172a')]
+w=Gtk.Window(title='Accent Colors (30)');w.set_default_size(520,360);g=Gtk.Grid(column_spacing=6,row_spacing=6);g.set_margin_top(12);g.set_margin_start(12);w.add(g)
+def setc(b,h):
+ d=os.path.expanduser('~/.config/gtk-3.0');os.makedirs(d,exist_ok=True)
+ open(d+'/gtk.css','w').write(f'@define-color theme_selected_bg_color {h};\nbutton.suggested-action,progressbar progress,*:selected{{background-color:{h};color:#fff;}}\n')
+for i,(n,h) in enumerate(C):
+ b=Gtk.Button(label=n);r=Gdk.RGBA();r.parse(h);b.override_background_color(Gtk.StateFlags.NORMAL,r);b.connect('clicked',setc,h);g.attach(b,i%3,i//3,1,1)
+w.connect('destroy',Gtk.main_quit);w.show_all();Gtk.main()
+EOT
+chmod +x /usr/local/bin/macromag-theme-colors
+printf '[Desktop Entry]\nName=Theme Accent Colors\nExec=/usr/local/bin/macromag-theme-colors\nIcon=preferences-desktop-theme\nType=Application\nCategories=Settings;\n' > /usr/share/applications/macromag-theme-colors.desktop
+cat << 'EOR' > /usr/local/bin/macromag-recovery
+#!/usr/bin/env python3
+import gi,os,subprocess,datetime,glob
+gi.require_version('Gtk','3.0')
+from gi.repository import Gtk,Gdk
+SD='/var/backups/macromag';os.makedirs(SD,exist_ok=True)
+w=Gtk.Window(title='MacroMag Recovery Environment');w.set_default_size(580,400);r=Gdk.RGBA();r.parse('#005a9e');w.override_background_color(Gtk.StateFlags.NORMAL,r)
+v=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10);v.set_margin_top(18);v.set_margin_bottom(18);v.set_margin_start(20);v.set_margin_end(20);w.add(v)
+h=Gtk.Label();h.set_markup('<span foreground="white" size="x-large"><b>Choose an option</b></span>');h.set_xalign(0);v.pack_start(h,False,False,0)
+st=Gtk.Label();st.set_markup('<span foreground="#e0f2fe">Status: Ready</span>');st.set_xalign(0)
+g=Gtk.Grid(column_spacing=10,row_spacing=10);g.set_column_homogeneous(True);v.pack_start(g,False,False,0)
+def add_b(t,col,row,fn):
+ b=Gtk.Button(label=t);b.connect('clicked',fn);g.attach(b,col,row,1,1)
+def boot_usb(b):
+ if os.path.isdir('/sys/firmware/efi'):
+  o=subprocess.run(['sudo','-n','/usr/sbin/efibootmgr'],capture_output=True,text=True).stdout
+  u=next((l[4:8] for l in o.splitlines() if 'USB' in l.upper() and l.startswith('Boot')),None)
+  if u: subprocess.run(['sudo','-n','/usr/sbin/efibootmgr','-n',u]);subprocess.Popen(['sudo','-n','/sbin/reboot'])
+  else: st.set_markup('<span foreground="white">No UEFI USB device found.</span>')
+ elif any(os.path.exists(f'/dev/sd{c}') for c in 'abcd'): subprocess.Popen(['sudo','-n','/sbin/reboot'])
+ else: st.set_markup('<span foreground="white">No USB drive connected.</span>')
+def repair(b):
+ subprocess.run(['sudo','-n','/sbin/apk','fix']);[subprocess.run(['sudo','-n','/sbin/rc-service',s,'restart']) for s in ('dbus','networkmanager','bluetooth','cupsd','ufw')]
+ st.set_markup('<span foreground="white">Automatic Startup Repair completed!</span>')
+add_b('Continue to MacroMag OS',0,0,lambda b:Gtk.main_quit());add_b('Use a Device (Boot USB)',1,0,boot_usb)
+add_b('Automatic Startup Repair',0,1,repair);add_b('Command Prompt (Terminal)',1,1,lambda b:subprocess.Popen(['xfce4-terminal']))
+cb=Gtk.ComboBoxText()
+def ref():
+ cb.remove_all();[cb.append_text(os.path.basename(s)) for s in sorted(glob.glob(SD+'/snap-*.tar.gz'),reverse=True)];cb.set_active(0)
+ref();hb=Gtk.Box(spacing=8);hb.pack_start(cb,True,True,0)
+b1=Gtk.Button(label='Create Snapshot');b1.connect('clicked',lambda b:(subprocess.run(['sudo','-n','/usr/bin/tar','-czf',f'{SD}/snap-{datetime.datetime.now():%Y%m%d-%H%M%S}.tar.gz','/etc','/usr/local/bin','/var/lib/macromag']),ref(),st.set_markup('<span foreground="white">Snapshot created!</span>')))
+b2=Gtk.Button(label='Restore Snapshot');b2.connect('clicked',lambda b:cb.get_active_text() and (subprocess.run(['sudo','-n','/usr/bin/tar','-xzf',f'{SD}/{cb.get_active_text()}','-C','/']),st.set_markup('<span foreground="white">Snapshot restored! Reboot recommended.</span>')))
+hb.pack_start(b1,False,False,0);hb.pack_start(b2,False,False,0);v.pack_start(hb,False,False,4);v.pack_start(st,False,False,4)
+w.connect('destroy',Gtk.main_quit);w.show_all();Gtk.main()
+EOR
+chmod +x /usr/local/bin/macromag-recovery
+printf '[Desktop Entry]\nName=Recovery Environment\nExec=/usr/local/bin/macromag-recovery\nIcon=system-reboot\nType=Application\nCategories=System;\n' > /usr/share/applications/macromag-recovery.desktop
+printf '#!/sbin/openrc-run\nstart(){ mkdir -p /var/lib/macromag;[ -f /var/lib/macromag/boot.dirty ] && touch /tmp/mm-rec;touch /var/lib/macromag/boot.dirty; }\nstop(){ rm -f /var/lib/macromag/boot.dirty; }\n' > /etc/init.d/macromag-bootwatch && chmod +x /etc/init.d/macromag-bootwatch && rc-update add macromag-bootwatch default 2>/dev/null || true
+printf '[Desktop Entry]\nName=Recovery Trigger\nExec=sh -c "[ -f /tmp/mm-rec ] && rm -f /tmp/mm-rec && /usr/local/bin/macromag-recovery"\nType=Application\n' > /etc/xdg/autostart/macromag-recovery-check.desktop
+python3 -c 'import os;p="/usr/local/bin/macromag-sysinfo";os.path.exists(p) and open(p,"w").write(open(p).read().replace("VMware SVGA II Adapter","Integrated / Board Graphics Controller").replace("VMware SVGA","Board Graphics Controller").replace("aarch64 CPU","ARM Cortex-A53 / Cortex-A72 Processor"))'
+update-desktop-database /usr/share/applications 2>/dev/null || true
+cat << 'EORTOS' > /usr/local/bin/macromag-esp32-rtos
+#!/usr/bin/env python3
+import gi, glob, subprocess, time
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+
+def get_rtos_info():
+    ports = sorted(glob.glob('/dev/ttyACM*') + glob.glob('/dev/ttyUSB*'))
+    if not ports:
+        return 'No ESP32-S3 board detected on /dev/ttyACM* or /dev/ttyUSB*.\nConnect your ESP32-S3-DevKitC-1 (N16R8) via USB and click Refresh.'
+    port = ports[0]
+    out = [f'=== ESP32-S3 SYSTEM & FREERTOS SCREEN ({port}) ===', 'Architecture: Xtensa Dual-Core LX7 @ 240 MHz (SMP FreeRTOS)', 'Target Profile: ESP32-S3-WROOM-1-N16R8 (16MB QIO Flash / 8MB OPI PSRAM)', '']
+    chip = subprocess.run(f'esptool.py --port {port} flash_id 2>&1 || esptool --port {port} flash_id 2>&1', shell=True, capture_output=True, text=True).stdout
+    for line in chip.splitlines():
+        if any(k in line for k in ('Chip is', 'Features:', 'MAC:', 'Manufacturer:', 'Device:', 'Detected flash size')):
+            out.append('[HW] ' + line.strip())
+    out.append('\n--- Live FreeRTOS / Boot Telemetry (115200 baud) ---')
+    boot = subprocess.run(['python3', '-c', f'import serial,time; s=serial.Serial("{port}",115200,timeout=0.5); s.setRTS(True); time.sleep(0.1); s.setRTS(False); t=time.time(); buf=b"";\nwhile time.time()-t<2.2: buf+=s.read(256)\ns.close(); print(buf.decode("utf-8",errors="replace"))'], capture_output=True, text=True).stdout
+    out.append(boot.strip() if boot.strip() else '[RTOS] Board active (no reset boot banner captured; press Refresh to reset & read RTOS log).')
+    return '\n'.join(out)
+
+w = Gtk.Window(title='ESP32-S3 System & FreeRTOS Screen')
+w.set_default_size(640, 420); w.set_position(Gtk.WindowPosition.CENTER); w.set_icon_name('computer')
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); vb.set_margin_top(12); vb.set_margin_bottom(12); vb.set_margin_start(12); vb.set_margin_end(12); w.add(vb)
+tv = Gtk.TextView(); tv.set_editable(False); tv.set_monospace(True); tv.set_wrap_mode(Gtk.WrapMode.WORD)
+tv.get_buffer().set_text(get_rtos_info())
+sw = Gtk.ScrolledWindow(); sw.add(tv); vb.pack_start(sw, True, True, 0)
+btn = Gtk.Button(label='Reset Board & Refresh RTOS Screen')
+btn.connect('clicked', lambda b: tv.get_buffer().set_text(get_rtos_info()))
+vb.pack_start(btn, False, False, 0)
+w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
+EORTOS
+chmod +x /usr/local/bin/macromag-esp32-rtos
+printf '[Desktop Entry]\nName=ESP32-S3 RTOS Screen\nComment=Inspect ESP32-S3 Hardware & FreeRTOS Boot Screen\nExec=/usr/local/bin/macromag-esp32-rtos\nIcon=computer\nType=Application\nCategories=Development;Electronics;\n' > /usr/share/applications/macromag-esp32-rtos.desktop
+python3 -c 'import os; p="/usr/local/bin/macromag-mcu-center"; c=open(p).read() if os.path.exists(p) else ""; ("macromag-esp32-rtos" not in c and "[10]" in c) and open(p,"w").write(c.replace("[10]", "[11] Show ESP32-S3 System & FreeRTOS Screen (English)\n  [10]").replace("elif ch == \"10\":", "elif ch == \"11\":\n            os.system(\"/usr/local/bin/macromag-esp32-rtos &\")\n        elif ch == \"10\":"))'
+apk add --no-cache xfce4-xkb-plugin 2>/dev/null || true
+mkdir -p /etc/periodic/daily && printf '#!/bin/sh\nDISPLAY=:0 /usr/local/bin/macromag-updater --background >/dev/null 2>&1 || true\n' > /etc/periodic/daily/macromag-ota && chmod +x /etc/periodic/daily/macromag-ota
+cat << 'EOCLEAN' > /usr/local/bin/macromag-disk-cleanup
+#!/usr/bin/env python3
+import gi, os, shutil, subprocess
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+w = Gtk.Window(title='MacroMag Disk Cleanup'); w.set_default_size(400, 200); w.set_position(Gtk.WindowPosition.CENTER)
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); vb.set_margin_top(16); vb.set_margin_bottom(16); vb.set_margin_start(16); vb.set_margin_end(16); w.add(vb)
+lbl = Gtk.Label(label='Clean Trash, thumbnail cache, and temporary system files:'); lbl.set_xalign(0); vb.pack_start(lbl, False, False, 0)
+st = Gtk.Label(label='Status: Ready'); st.set_xalign(0)
+def clean(b):
+    for p in ['~/.local/share/Trash/files', '~/.local/share/Trash/info', '~/.cache/thumbnails']:
+        fp = os.path.expanduser(p)
+        if os.path.isdir(fp): shutil.rmtree(fp, ignore_errors=True); os.makedirs(fp, exist_ok=True)
+    subprocess.run('sudo rm -rf /var/cache/apk/* /tmp/*.tmp 2>/dev/null || true', shell=True)
+    st.set_text('Cleanup complete! Disk space freed.')
+btn = Gtk.Button(label='Clean System & Trash Now'); btn.connect('clicked', clean); vb.pack_start(btn, False, False, 0); vb.pack_start(st, False, False, 0)
+w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
+EOCLEAN
+chmod +x /usr/local/bin/macromag-disk-cleanup && printf '[Desktop Entry]\nName=Disk Cleanup\nExec=/usr/local/bin/macromag-disk-cleanup\nIcon=user-trash\nType=Application\nCategories=System;\n' > /usr/share/applications/macromag-disk-cleanup.desktop
+cat << 'EOLOGV' > /usr/local/bin/macromag-log-viewer
+#!/usr/bin/env python3
+import gi, subprocess
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+w = Gtk.Window(title='MacroMag System Log Viewer'); w.set_default_size(680, 440); w.set_position(Gtk.WindowPosition.CENTER)
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); vb.set_margin_top(12); vb.set_margin_bottom(12); vb.set_margin_start(12); vb.set_margin_end(12); w.add(vb)
+tv = Gtk.TextView(); tv.set_editable(False); tv.set_monospace(True)
+def load(cmd): tv.get_buffer().set_text(subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout or 'No logs found.')
+hb = Gtk.Box(spacing=8)
+for name, c in [('Kernel (dmesg)', 'dmesg | tail -n 80'), ('Errors Only', 'dmesg -l err,crit,alert,emerg | tail -n 60'), ('System Messages', 'tail -n 80 /var/log/messages 2>/dev/null || dmesg | tail -n 50'), ('Network & Wi-Fi', 'dmesg | grep -iE "wlan|eth|brcm|iwl|usb" | tail -n 60')]:
+    b = Gtk.Button(label=name); b.connect('clicked', lambda x, cmd=c: load(cmd)); hb.pack_start(b, True, True, 0)
+vb.pack_start(hb, False, False, 0); sw = Gtk.ScrolledWindow(); sw.add(tv); vb.pack_start(sw, True, True, 0)
+load('dmesg | tail -n 80'); w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
+EOLOGV
+chmod +x /usr/local/bin/macromag-log-viewer && printf '[Desktop Entry]\nName=System Log Viewer\nExec=/usr/local/bin/macromag-log-viewer\nIcon=utilities-system-monitor\nType=Application\nCategories=System;\n' > /usr/share/applications/macromag-log-viewer.desktop
+update-desktop-database /usr/share/applications 2>/dev/null || true
+for p in xfce4-pulseaudio-plugin pavucontrol libqrencode-tools; do apk add --no-cache $p 2>/dev/null || true; done
+mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml && printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfwm4" version="1.0">\n  <property name="general" type="empty">\n    <property name="tile_on_move" type="bool" value="true"/>\n  </property>\n</channel>\n' > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
+cat << 'EOQR' > /usr/local/bin/macromag-wifi-qr
+#!/usr/bin/env python3
+import gi, subprocess
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+ssid = subprocess.run("nmcli -t -f active,ssid dev wifi | awk -F: '/^yes:/{print $2;exit}'", shell=True, capture_output=True, text=True).stdout.strip()
+pw = subprocess.run(f"nmcli -s -g 802-11-wireless-security.psk connection show '{ssid}' 2>/dev/null", shell=True, capture_output=True, text=True).stdout.strip() if ssid else ''
+w = Gtk.Window(title='Wi-Fi QR Share'); w.set_default_size(340, 380); w.set_position(Gtk.WindowPosition.CENTER)
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); vb.set_margin_top(16); vb.set_margin_bottom(16); vb.set_margin_start(16); vb.set_margin_end(16); w.add(vb)
+lbl = Gtk.Label(label=f'Network: {ssid}' if ssid else 'Not connected to Wi-Fi'); vb.pack_start(lbl, False, False, 0)
+if ssid:
+    subprocess.run(['qrencode', '-s', '6', '-o', '/tmp/mm-wifi.png', f'WIFI:T:WPA;S:{ssid};P:{pw};;'], check=False)
+    vb.pack_start(Gtk.Image.new_from_file('/tmp/mm-wifi.png'), True, True, 0)
+w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
+EOQR
+chmod +x /usr/local/bin/macromag-wifi-qr && printf '[Desktop Entry]\nName=Share Wi-Fi QR\nExec=/usr/local/bin/macromag-wifi-qr\nIcon=network-wireless\nType=Application\nCategories=Network;\n' > /usr/share/applications/macromag-wifi-qr.desktop
+mkdir -p /etc/periodic/weekly && printf '#!/bin/sh\nfor u in /home/*; do [ -d "$u" ] && tar -czf /var/backups/macromag/user-$(basename "$u").tar.gz "$u/Desktop" "$u/Documents" 2>/dev/null || true; done\n' > /etc/periodic/weekly/macromag-user-backup && chmod +x /etc/periodic/weekly/macromag-user-backup
+update-desktop-database /usr/share/applications 2>/dev/null || true
+for p in earlyoom util-linux; do apk add --no-cache $p 2>/dev/null || true; done && rc-update add earlyoom default 2>/dev/null && rc-service earlyoom start 2>/dev/null || true
+cat << 'EOZRAM' > /etc/init.d/macromag-zram
+#!/sbin/openrc-run
+start(){ modprobe zram 2>/dev/null || true; if [ -b /dev/zram0 ]; then echo zstd > /sys/block/zram0/comp_algorithm 2>/dev/null || true; awk '/MemTotal/{print int($2*512)}' /proc/meminfo > /sys/block/zram0/disksize; mkswap /dev/zram0 >/dev/null 2>&1 && swapon -p 100 /dev/zram0 2>/dev/null || true; fi; }
+stop(){ swapoff /dev/zram0 2>/dev/null || true; }
+EOZRAM
+chmod +x /etc/init.d/macromag-zram && rc-update add macromag-zram default 2>/dev/null && /etc/init.d/macromag-zram start 2>/dev/null || true
+mkdir -p /etc/periodic/weekly && printf '#!/bin/sh\nfstrim -av >/dev/null 2>&1 || true\n' > /etc/periodic/weekly/macromag-fstrim && chmod +x /etc/periodic/weekly/macromag-fstrim
+printf '[Desktop Entry]\nName=Dev Sandbox Container\nComment=Isolated Fedora-style Toolbox Shell\nExec=xfce4-terminal -e "sh -c \x27distrobox enter gaming || distrobox create -n dev -i alpine:latest -Y && distrobox enter dev\x27"\nIcon=utilities-terminal\nType=Application\nCategories=Development;\n' > /usr/share/applications/macromag-toolbox.desktop
+cat << 'EOIMGW' > /usr/local/bin/macromag-image-writer
+#!/usr/bin/env python3
+import gi, subprocess, threading
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, GLib
+w = Gtk.Window(title='MacroMag USB & SD Image Writer'); w.set_default_size(480, 240); w.set_position(Gtk.WindowPosition.CENTER)
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); vb.set_margin_top(14); vb.set_margin_bottom(14); vb.set_margin_start(14); vb.set_margin_end(14); w.add(vb)
+fc = Gtk.FileChooserButton(title='Select .iso or .img.xz file', action=Gtk.FileChooserAction.OPEN); vb.pack_start(fc, False, False, 0)
+cb = Gtk.ComboBoxText()
+out = subprocess.run('lsblk -dpno NAME,SIZE,TRAN | grep -E "usb|mmc"', shell=True, capture_output=True, text=True).stdout.splitlines()
+for l in out: cb.append_text(l)
+if out: cb.set_active(0)
+vb.pack_start(cb, False, False, 0)
+st = Gtk.Label(label='Select image and target USB/SD device'); vb.pack_start(st, False, False, 0)
+def flash(b):
+    img = fc.get_filename(); dev = (cb.get_active_text() or '').split()[0] if cb.get_active_text() else ''
+    if not img or not dev: return
+    b.set_sensitive(False); st.set_text(f'Writing to {dev}... Please wait.')
+    cmd = f'xzcat "{img}" | sudo dd of={dev} bs=4M conv=fsync' if img.endswith('.xz') else f'sudo dd if="{img}" of={dev} bs=4M conv=fsync'
+    threading.Thread(target=lambda: (subprocess.run(cmd, shell=True), GLib.idle_add(lambda: (b.set_sensitive(True), st.set_text('Flash complete! Safe to remove device.')))), daemon=True).start()
+btn = Gtk.Button(label='Write Image to Device'); btn.connect('clicked', flash); vb.pack_start(btn, False, False, 0)
+w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
+EOIMGW
+chmod +x /usr/local/bin/macromag-image-writer && printf '[Desktop Entry]\nName=USB & SD Image Writer\nExec=/usr/local/bin/macromag-image-writer\nIcon=drive-removable-media\nType=Application\nCategories=System;\n' > /usr/share/applications/macromag-image-writer.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
+printf 'Defaults!/usr/local/bin/macromag-policy-gui !env_reset\n%%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-policy-gui, /bin/mount --make-rshared /\n' > /etc/sudoers.d/macromag-policy && chmod 0440 /etc/sudoers.d/macromag-policy
+printf '#!/bin/sh\nexec sudo -n /usr/local/bin/macromag-policy-gui "$@"\n' > /usr/local/bin/macromag-gpo-launch && chmod +x /usr/local/bin/macromag-gpo-launch
+python3 -c 'for fn in ["/etc/subuid","/etc/subgid"]:
+ try:
+  seen=set(); out=[]
+  for l in open(fn):
+   u=l.split(":")[0]
+   if u not in seen: seen.add(u); out.append(f"{u}:100000:65536\n")
+  open(fn,"w").writelines(out)
+ except: pass' && printf '[Desktop Entry]\nName=Dev Sandbox Container\nComment=Isolated Fedora-style Toolbox Shell\nExec=xfce4-terminal -e "sh -c \x27sudo -n /bin/mount --make-rshared / 2>/dev/null; distrobox enter dev || (distrobox create -n dev -i alpine:latest -Y && distrobox enter dev)\x27"\nIcon=utilities-terminal\nType=Application\nCategories=Development;\n' > /usr/share/applications/macromag-toolbox.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
+rm -f /etc/xdg/autostart/macromag-recovery-check.desktop && cat << 'EOISOREC' > /etc/init.d/macromag-bootwatch
+#!/sbin/openrc-run
+description="Isolated Pre-Desktop Recovery Trigger on Hard Reset"
+start() {
+    mkdir -p /var/lib/macromag
+    if [ -f /var/lib/macromag/boot.dirty ]; then
+        xinit /usr/local/bin/macromag-recovery -- :0 vt7 -nolisten tcp >/dev/null 2>&1 || true
+    fi
+    touch /var/lib/macromag/boot.dirty
+}
+stop() {
+    rm -f /var/lib/macromag/boot.dirty
+}
+EOISOREC
+chmod +x /etc/init.d/macromag-bootwatch
+mkdir -p /etc/sudoers.d && printf 'Defaults !env_reset\n%%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/macromag-policy-gui, /usr/local/bin/macromag-sysinfo, /usr/local/bin/macromag-sysinfo-gui, /bin/mount\n' > /etc/sudoers.d/macromag-apps && chmod 0440 /etc/sudoers.d/macromag-apps
+for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop; do [ -f "$f" ] && sed -i 's|sudo -E |sudo -n |g; s|sudo |sudo -n |g; s|pkexec |sudo -n |g' "$f"; done
+printf '[Desktop Entry]\nName=Dev Sandbox Container\nComment=Isolated Fedora-style Toolbox Shell\nExec=xfce4-terminal -e "sh -c \x27sudo -n /bin/mount --make-rshared / 2>/dev/null; distrobox enter dev || (distrobox create -n dev -i alpine:latest -Y && distrobox enter dev)\x27"\nIcon=utilities-terminal\nType=Application\nCategories=Development;\n' > /usr/share/applications/macromag-toolbox.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
+for p in cups cups-filters system-config-printer dbus-x11 blueman bluez bluez-obexd tlp efibootmgr earlyoom util-linux parted e2fsprogs-extra xfce4-pulseaudio-plugin pavucontrol libqrencode-tools; do apk add --no-cache $p 2>/dev/null || true; done
+for s in dbus networkmanager bluetooth cupsd tlp earlyoom ufw; do rc-update add $s default 2>/dev/null && rc-service $s start 2>/dev/null || true; done
+mkdir -p /etc/macromag /etc/profile.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0 /var/lib/macromag /var/backups/macromag
+printf 'window, dialog { background-color: #0b1120; color: #f1f5f9; }\nheaderbar, toolbar, menubar { background-color: #0f172a; color: #f8fafc; }\nbutton { background-image: none; background-color: #1e293b; color: #f8fafc; border-radius: 10px; border: 1px solid #38bdf8; padding: 7px 14px; font-weight: bold; }\nbutton:hover { background-color: #0284c7; color: #ffffff; }\nbutton.suggested-action { background-color: #6d28d9; border-color: #a78bfa; color: #ffffff; }\nentry, textview, textview text, treeview.view, frame, scrolledwindow { background-color: #131c31; color: #e2e8f0; border-radius: 9px; }\nprogressbar trough { background-color: #1e293b; border-radius: 8px; }\nprogressbar progress { background-color: #38bdf8; border-radius: 8px; }\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null
+for u in /home/*; do [ -d "$u" ] && mkdir -p "$u/.config/gtk-3.0" && cp -f /etc/gtk-3.0/gtk.css "$u/.config/gtk-3.0/gtk.css" && chown -R $(basename "$u"):$(basename "$u") "$u/.config/gtk-3.0"; done
+cat << 'EOAUTH' > /usr/local/bin/macromag-pkexec
+#!/usr/bin/env python3
+import gi, sys, subprocess, os
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+if len(sys.argv) < 2: sys.exit(1)
+cmd = sys.argv[1:]
+if subprocess.run(['sudo', '-n', 'true'], stderr=subprocess.DEVNULL).returncode == 0:
+    os.execvp('sudo', ['sudo', '-E'] + cmd)
+w = Gtk.Window(title='MacroMag Authentication'); w.set_default_size(380, 180); w.set_position(Gtk.WindowPosition.CENTER); w.set_icon_name('dialog-password')
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); vb.set_margin_top(16); vb.set_margin_bottom(16); vb.set_margin_start(18); vb.set_margin_end(18); w.add(vb)
+l = Gtk.Label(); l.set_markup('<b>Administrator password required:</b>'); l.set_xalign(0); vb.pack_start(l, False, False, 0)
+e = Gtk.Entry(); e.set_visibility(False); e.set_activates_default(True); vb.pack_start(e, False, False, 0)
+st = Gtk.Label(label=''); st.set_xalign(0); vb.pack_start(st, False, False, 0)
+b = Gtk.Button(label='Authenticate'); b.set_can_default(True); vb.pack_start(b, False, False, 0); w.set_default(b)
+def go(x):
+    if subprocess.run(['sudo', '-S', '-v'], input=e.get_text()+'\n', text=True, stderr=subprocess.DEVNULL).returncode == 0:
+        w.hide(); os.execvp('sudo', ['sudo', '-E'] + cmd)
+    st.set_markup('<span foreground="#f87171">Wrong password. Try again.</span>'); e.set_text('')
+b.connect('clicked', go); w.connect('destroy', lambda x: sys.exit(1)); w.show_all(); Gtk.main()
+EOAUTH
+chmod +x /usr/local/bin/macromag-pkexec
+cat << 'EODEV' > /usr/local/bin/macromag-dev-sandbox
+#!/bin/sh
+/usr/local/bin/macromag-pkexec sh -c 'mount --make-rshared / 2>/dev/null || true; for f in /etc/subuid /etc/subgid; do [ -f "$f" ] && awk -F: "!seen[\$1]++ {print \$1\":100000:65536\"}" "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done'
+exec xfce4-terminal -e "sh -c 'distrobox enter dev || (distrobox create -n dev -i alpine:latest -Y && distrobox enter dev); read -p \"Press Enter...\" _'"
+EODEV
+chmod +x /usr/local/bin/macromag-dev-sandbox && printf '[Desktop Entry]\nName=Dev Sandbox Container\nExec=/usr/local/bin/macromag-dev-sandbox\nIcon=utilities-terminal\nType=Application\nCategories=Development;\n' > /usr/share/applications/macromag-toolbox.desktop
+for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f "$f" ] && sed -i 's|sudo -E |macromag-pkexec |g; s|sudo -n |macromag-pkexec |g; s|sudo |macromag-pkexec |g; s|pkexec |macromag-pkexec |g' "$f"; done
+cat << 'EOLANG' > /usr/local/bin/macromag-lang-settings
+#!/usr/bin/env python3
+import gi, os, subprocess
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+LANGS=[('en','English (Default)','en_US.UTF-8'),('pl','Polski (Polish)','pl_PL.UTF-8'),('de','Deutsch (German)','de_DE.UTF-8'),('es','Español (Spanish)','es_ES.UTF-8'),('fr','Français (French)','fr_FR.UTF-8')]
+MENUS={'en':{'qc':'Quick Control Center','th':'Theme Accent Colors','rc':'Recovery Environment','dc':'Disk Cleanup','lv':'System Log Viewer','iw':'USB & SD Image Writer','lg':'Language Settings','db':'Dev Sandbox Container'},'pl':{'qc':'Centrum Szybkiej Kontroli','th':'Kolory Akcentu Motywu','rc':'Środowisko Odzyskiwania','dc':'Oczyszczanie Dysku','lv':'Podgląd Logów Systemowych','iw':'Kreator Obrazów USB i SD','lg':'Ustawienia Języka','db':'Kontener Deweloperski'},'de':{'qc':'Schnellkontrollzentrum','th':'Akzentfarben','rc':'Wiederherstellung','dc':'Datenträgerbereinigung','lv':'Systemprotokolle','iw':'USB- & SD-Image-Writer','lg':'Spracheinstellungen','db':'Entwickler-Sandbox'},'es':{'qc':'Centro de Control Rápido','th':'Colores de Acento','rc':'Entorno de Recuperación','dc':'Liberador de Espacio','lv':'Visor de Registros','iw':'Grabador USB/SD','lg':'Configuración de Idioma','db':'Contenedor Sandbox'},'fr':{'qc':'Centre de Contrôle Rapide','th':'Couleurs d’Accentuation','rc':'Récupération Système','dc':'Nettoyage de Disque','lv':'Journaux Système','iw':'Créateur USB & SD','lg':'Paramètres de Langue','db':'Bac à Sable Dev'}}
+FILES={'qc':'/usr/share/applications/macromag-quick-control.desktop','th':'/usr/share/applications/macromag-theme-colors.desktop','rc':'/usr/share/applications/macromag-recovery.desktop','dc':'/usr/share/applications/macromag-disk-cleanup.desktop','lv':'/usr/share/applications/macromag-log-viewer.desktop','iw':'/usr/share/applications/macromag-image-writer.desktop','lg':'/usr/share/applications/macromag-lang-settings.desktop','db':'/usr/share/applications/macromag-toolbox.desktop'}
+w=Gtk.Window(title='MacroMag Language Settings');w.set_default_size(430,290);w.set_position(Gtk.WindowPosition.CENTER);w.set_icon_name('preferences-desktop-locale')
+vb=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10);vb.set_margin_top(16);vb.set_margin_bottom(16);vb.set_margin_start(18);vb.set_margin_end(18);w.add(vb)
+l=Gtk.Label();l.set_markup('<b>Select System Language (5 Languages):</b>');l.set_xalign(0);vb.pack_start(l,False,False,0)
+grp=None;sel=['en','en_US.UTF-8']
+for c,lb,lc in LANGS:
+ rb=Gtk.RadioButton.new_with_label_from_widget(grp,lb)
+ if grp is None: grp=rb
+ rb.connect('toggled',lambda b,x=c,y=lc: sel.__setitem__(0,x) or sel.__setitem__(1,y) if b.get_active() else None)
+ vb.pack_start(rb,False,False,0)
+st=Gtk.Label(label='Ready');st.set_xalign(0)
+def save(b):
+ c,lc=sel;m=MENUS[c];os.makedirs(os.path.expanduser('~/.config/macromag'),exist_ok=True);open(os.path.expanduser('~/.config/macromag/lang'),'w').write(c)
+ open(os.path.expanduser('~/.xprofile'),'w').write(f'export LANG={lc}\nexport LC_ALL={lc}\nexport LANGUAGE={c}\n')
+ sh=[f'echo {c} > /etc/macromag/lang',f'printf "export LANG={lc}\nexport LC_ALL={lc}\nexport LANGUAGE={c}\n" > /etc/profile.d/macromag-lang.sh']+[f'sed -i "s|^Name=.*|Name={m[k]}|" {fp}' for k,fp in FILES.items()]
+ subprocess.run(['/usr/local/bin/macromag-pkexec','sh','-c',' && '.join(sh)])
+ st.set_text(f'Language set to {c.upper()}! Log out or reboot to apply everywhere.')
+btn=Gtk.Button(label='Apply System Language');btn.connect('clicked',save);vb.pack_start(btn,False,False,4);vb.pack_start(st,False,False,0)
+w.connect('destroy',Gtk.main_quit);w.show_all();Gtk.main()
+EOLANG
+chmod +x /usr/local/bin/macromag-lang-settings && printf '[Desktop Entry]\nName=Language Settings\nExec=/usr/local/bin/macromag-lang-settings\nIcon=preferences-desktop-locale\nType=Application\nCategories=Settings;\n' > /usr/share/applications/macromag-lang-settings.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
+mkdir -p /var/lib/macromag && echo 3.2.0 > /var/lib/macromag/update.version
+EO320
+chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
+rm -f "$ROOTFS/tmp/ota320.sh"
+
 # skipped: mksquashfs "$ROOTFS" "$ISO_DIR/boot/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 MINI_INIT=$(mktemp -d)
 mkdir -p "$MINI_INIT/bin" "$MINI_INIT/sbin" "$MINI_INIT/dev" "$MINI_INIT/proc" "$MINI_INIT/sys" "$MINI_INIT/mnt/iso" "$MINI_INIT/mnt/ro" "$MINI_INIT/mnt/rw" "$MINI_INIT/mnt/newroot" "$MINI_INIT/lib"
