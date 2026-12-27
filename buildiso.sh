@@ -4153,7 +4153,16 @@ for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info
 for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p "$d" && printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfce4-panel" version="1.0">\n  <property name="panels" type="array">\n    <value type="int" value="1"/>\n    <property name="dark-mode" type="bool" value="true"/>\n    <property name="panel-1" type="empty">\n      <property name="position" type="string" value="p=6;x=0;y=0"/>\n      <property name="length" type="uint" value="100"/>\n      <property name="position-locked" type="bool" value="true"/>\n      <property name="size" type="uint" value="28"/>\n      <property name="background-style" type="uint" value="1"/>\n      <property name="background-rgba" type="array">\n        <value type="double" value="0.12"/>\n        <value type="double" value="0.14"/>\n        <value type="double" value="0.18"/>\n        <value type="double" value="0.78"/>\n      </property>\n    </property>\n  </property>\n</channel>\n' > "$d/xfce4-panel.xml"; done
 update-desktop-database /usr/share/applications 2>/dev/null || true
 
-mkdir -p /var/lib/macromag && echo 3.2.6 > /var/lib/macromag/update.version
+
+# Fix 3.2.7: OTA root execution, crisp white panel text & seamless wheel auth
+mkdir -p /etc/sudoers.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0 /var/lib/macromag
+printf 'Defaults !env_reset\n%%wheel ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel
+printf '#!/bin/sh\nexec sudo -E "$@"\n' > /usr/local/bin/macromag-pkexec && chmod +x /usr/local/bin/macromag-pkexec
+printf '.xfce4-panel, .xfce4-panel label, .xfce4-panel button { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null
+for u in /home/*; do [ -d "$u" ] && mkdir -p "$u/.config/gtk-3.0" && cp -f /etc/gtk-3.0/gtk.css "$u/.config/gtk-3.0/gtk.css" && chown -R $(id -u $(basename "$u")):$(id -g $(basename "$u")) "$u/.config/gtk-3.0"; done
+for f in /usr/local/bin/*updater* /usr/local/bin/*mmup*; do [ -f "$f" ] && sed -i 's|sudo -n |sudo -E |g; s|"sudo",|"sudo","-E",|g; s|\x27sudo\x27,|\x27sudo\x27,\x27-E\x27,|g; s|pkexec|macromag-pkexec|g' "$f"; done
+
+mkdir -p /var/lib/macromag && echo 3.2.7 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"

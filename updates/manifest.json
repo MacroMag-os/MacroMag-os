@@ -1,6 +1,6 @@
 {
-  "version": "3.2.6",
-  "title": "MacroMag OS 3.2.6 — Semi-Transparent Dark Top Panel, Fixed VS Code, GPO & System Info",
+  "version": "3.2.7",
+  "title": "MacroMag OS 3.2.7 — Fix OTA & .mmup Root Execution, Crisp White Panel Text & Seamless Auth",
   "notes": "Adds MacroMag Quick Control Center (Night Light eye comfort, CPU Power Mode switcher, RAM Cleaner), the MacroSearch Desktop App with Purple Globe icon, and double-click support for standalone .mmup offline update packages.",
   "commands": [
     "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop /usr/share/mime/packages /etc/sudoers.d",
@@ -89,6 +89,12 @@
     "for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' \"$f\"; done",
     "for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' \"$f\"; done",
     "for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p \"$d\" && printf '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<channel name=\"xfce4-panel\" version=\"1.0\">\\n  <property name=\"panels\" type=\"array\">\\n    <value type=\"int\" value=\"1\"/>\\n    <property name=\"dark-mode\" type=\"bool\" value=\"true\"/>\\n    <property name=\"panel-1\" type=\"empty\">\\n      <property name=\"position\" type=\"string\" value=\"p=6;x=0;y=0\"/>\\n      <property name=\"length\" type=\"uint\" value=\"100\"/>\\n      <property name=\"position-locked\" type=\"bool\" value=\"true\"/>\\n      <property name=\"size\" type=\"uint\" value=\"28\"/>\\n      <property name=\"background-style\" type=\"uint\" value=\"1\"/>\\n      <property name=\"background-rgba\" type=\"array\">\\n        <value type=\"double\" value=\"0.12\"/>\\n        <value type=\"double\" value=\"0.14\"/>\\n        <value type=\"double\" value=\"0.18\"/>\\n        <value type=\"double\" value=\"0.78\"/>\\n      </property>\\n    </property>\\n  </property>\\n</channel>\\n' > \"$d/xfce4-panel.xml\"; done",
-    "update-desktop-database /usr/share/applications 2>/dev/null || true"
+    "update-desktop-database /usr/share/applications 2>/dev/null || true",
+    "mkdir -p /etc/sudoers.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0 /var/lib/macromag",
+    "printf 'Defaults !env_reset\\n%%wheel ALL=(ALL) NOPASSWD: ALL\\n' > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel",
+    "printf '#!/bin/sh\\nexec sudo -E \"$@\"\\n' > /usr/local/bin/macromag-pkexec && chmod +x /usr/local/bin/macromag-pkexec",
+    "printf '.xfce4-panel, .xfce4-panel label, .xfce4-panel button { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }\\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null",
+    "for u in /home/*; do [ -d \"$u\" ] && mkdir -p \"$u/.config/gtk-3.0\" && cp -f /etc/gtk-3.0/gtk.css \"$u/.config/gtk-3.0/gtk.css\" && chown -R $(id -u $(basename \"$u\")):$(id -g $(basename \"$u\")) \"$u/.config/gtk-3.0\"; done",
+    "for f in /usr/local/bin/*updater* /usr/local/bin/*mmup*; do [ -f \"$f\" ] && sed -i 's|sudo -n |sudo -E |g; s|\"sudo\",|\"sudo\",\"-E\",|g; s|\\x27sudo\\x27,|\\x27sudo\\x27,\\x27-E\\x27,|g; s|pkexec|macromag-pkexec|g' \"$f\"; done"
   ]
 }
