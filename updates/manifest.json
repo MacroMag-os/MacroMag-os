@@ -1,6 +1,6 @@
 {
-  "version": "3.2.3",
-  "title": "MacroMag OS 3.2.3 — Fix Visual Studio Code (Code-OSS) GPU Crash on VM & Raspberry Pi",
+  "version": "3.2.6",
+  "title": "MacroMag OS 3.2.6 — Semi-Transparent Dark Top Panel, Fixed VS Code, GPO & System Info",
   "notes": "Adds MacroMag Quick Control Center (Night Light eye comfort, CPU Power Mode switcher, RAM Cleaner), the MacroSearch Desktop App with Purple Globe icon, and double-click support for standalone .mmup offline update packages.",
   "commands": [
     "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop /usr/share/mime/packages /etc/sudoers.d",
@@ -83,6 +83,12 @@
     "python3 -c 'import glob, os; [ (c:=open(f,errors=\"ignore\").read(), (\"apply_style(\" in c and open(f,\"w\").write(c.replace(\"apply_style(\", \"apply_style(None, None) # \")))) for f in glob.glob(\"/usr/local/bin/*macromag*\") if os.path.isfile(f) ]'",
     "python3 -c 'import os; p=\"/usr/local/bin/macromag_i18n.py\"; c=open(p).read() if os.path.exists(p) else \"\"; c and open(p,\"w\").write(c.replace(\"def apply_style(c1, c2):\", \"def apply_style(c1=None, c2=None):\\n    import macromag_ui; return macromag_ui.init_ui(c1, c2)\\ndef _old_style(c1, c2):\"))'",
     "for p in code-oss libsecret ttf-dejavu mesa-dri-gallium; do apk add --no-cache $p 2>/dev/null || true; done",
-    "printf '#!/bin/sh\\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\\nexec /usr/bin/code-oss --no-sandbox --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage --disable-features=Vulkan \"$@\"\\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code"
+    "printf '#!/bin/sh\\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\\nexec /usr/bin/code-oss --no-sandbox --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage --disable-features=Vulkan \"$@\"\\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code",
+    "for p in code-oss nss at-spi2-core cups-libs libdrm mesa-gbm libxkbcommon pango cairo gdk-pixbuf gtk+3.0 alsa-lib; do apk add --no-cache $p 2>/dev/null || true; done",
+    "printf '#!/bin/sh\\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\\nexec /usr/bin/code-oss --no-sandbox --no-zygote --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage \"$@\"\\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code",
+    "for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' \"$f\"; done",
+    "for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' \"$f\"; done",
+    "for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p \"$d\" && printf '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<channel name=\"xfce4-panel\" version=\"1.0\">\\n  <property name=\"panels\" type=\"array\">\\n    <value type=\"int\" value=\"1\"/>\\n    <property name=\"dark-mode\" type=\"bool\" value=\"true\"/>\\n    <property name=\"panel-1\" type=\"empty\">\\n      <property name=\"position\" type=\"string\" value=\"p=6;x=0;y=0\"/>\\n      <property name=\"length\" type=\"uint\" value=\"100\"/>\\n      <property name=\"position-locked\" type=\"bool\" value=\"true\"/>\\n      <property name=\"size\" type=\"uint\" value=\"28\"/>\\n      <property name=\"background-style\" type=\"uint\" value=\"1\"/>\\n      <property name=\"background-rgba\" type=\"array\">\\n        <value type=\"double\" value=\"0.12\"/>\\n        <value type=\"double\" value=\"0.14\"/>\\n        <value type=\"double\" value=\"0.18\"/>\\n        <value type=\"double\" value=\"0.78\"/>\\n      </property>\\n    </property>\\n  </property>\\n</channel>\\n' > \"$d/xfce4-panel.xml\"; done",
+    "update-desktop-database /usr/share/applications 2>/dev/null || true"
   ]
 }
