@@ -4185,7 +4185,62 @@ printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xsettings" versio
 for f in /usr/local/bin/macromag-* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f "$f" ] && sed -i 's|macromag-pkexec|macromag-admin|g; s|sudo -E |macromag-admin |g; s|sudo -n |macromag-admin |g; s|sudo |macromag-admin |g' "$f" 2>/dev/null || true; done
 update-desktop-database /usr/share/applications 2>/dev/null || true
 
-mkdir -p /var/lib/macromag && echo 3.3.0 > /var/lib/macromag/update.version
+
+# Final Fix 3.3.1: Geany IDE, Zenity for GPO & Graphical System Info Manager
+apk add --no-cache zenity geany geany-plugins pciutils 2>/dev/null || true
+printf '#!/bin/sh\nexec /usr/bin/geany "$@"\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code
+printf '[Desktop Entry]\nName=Visual Studio Code (Geany IDE)\nComment=Lightweight Code Editor & IDE\nExec=/usr/local/bin/code %%F\nIcon=geany\nType=Application\nCategories=Development;IDE;\n' > /usr/share/applications/macromag-vscode.desktop
+cat << 'EOSYS' > /usr/local/bin/macromag-sysinfo
+#!/usr/bin/env python3
+import gi, os, platform, subprocess, sys
+sys.path.insert(0, '/usr/local/bin')
+try:
+    import macromag_ui; macromag_ui.init_ui('#0f766e', '#2dd4bf')
+except Exception:
+    pass
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+
+def run(c):
+    return subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip() or 'N/A'
+
+cpu = run("awk -F: '/model name|Model/ {print $2; exit}' /proc/cpuinfo").strip()
+ram = run("free -h | awk '/Mem:/ {print $3 " / " $2}'")
+disk = run("df -h / | awk 'NR==2 {print $3 " / " $2 " (" $5 ")"}'")
+gpu = run("lspci 2>/dev/null | grep -iE 'vga|3d|display' | cut -d: -f3 | head -n1").strip()
+ip = run("ip -4 addr show | awk '/inet / && !/127.0.0.1/ {print $2; exit}'")
+kern = platform.release()
+arch = platform.machine()
+up = run("uptime -p 2>/dev/null || uptime")
+
+info_text = f"""MacroMag OS 3.3.1 — Hardware & System Information
+==================================================
+Architecture:   {arch}
+Linux Kernel:   {kern}
+Processor:      {cpu}
+Graphics (GPU): {gpu}
+Memory (RAM):   {ram}
+Root Storage:   {disk}
+Local IPv4:     {ip}
+System Uptime:  {up}
+"""
+
+w = Gtk.Window(title='MacroMag System Info Manager')
+w.set_default_size(520, 340); w.set_position(Gtk.WindowPosition.CENTER); w.set_icon_name('computer')
+vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+vb.set_margin_top(16); vb.set_margin_bottom(16); vb.set_margin_start(18); vb.set_margin_end(18); w.add(vb)
+tv = Gtk.TextView(); tv.set_editable(False); tv.set_monospace(True); tv.get_buffer().set_text(info_text)
+sw = Gtk.ScrolledWindow(); sw.add(tv); vb.pack_start(sw, True, True, 0)
+btn = Gtk.Button(label='Close'); btn.connect('clicked', Gtk.main_quit); vb.pack_start(btn, False, False, 0)
+w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
+
+EOSYS
+chmod +x /usr/local/bin/macromag-sysinfo
+for f in /usr/share/applications/system-info-manager.desktop /home/*/Desktop/system-info-manager.desktop /etc/skel/Desktop/system-info-manager.desktop; do [ -f "$f" ] && printf '[Desktop Entry]\nName=System Info Manager\nComment=Hardware & System Diagnostics\nExec=/usr/local/bin/macromag-sysinfo\nIcon=computer\nType=Application\nCategories=System;\n' > "$f"; done
+printf '[Desktop Entry]\nName=Policy Editor (GPO)\nComment=Administrator System Restrictions\nExec=/usr/local/bin/macromag-policy-gui\nIcon=dialog-password\nType=Application\nCategories=System;Settings;\n' > /usr/share/applications/macromag-policy.desktop
+update-desktop-database /usr/share/applications 2>/dev/null || true
+
+mkdir -p /var/lib/macromag && echo 3.3.1 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
