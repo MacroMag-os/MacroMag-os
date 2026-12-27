@@ -4150,7 +4150,6 @@ for p in code-oss nss at-spi2-core cups-libs libdrm mesa-gbm libxkbcommon pango 
 printf '#!/bin/sh\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\nexec /usr/bin/code-oss --no-sandbox --no-zygote --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage "$@"\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code
 for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' "$f"; done
 for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' "$f"; done
-for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p "$d" && printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfce4-panel" version="1.0">\n  <property name="panels" type="array">\n    <value type="int" value="1"/>\n    <property name="dark-mode" type="bool" value="true"/>\n    <property name="panel-1" type="empty">\n      <property name="position" type="string" value="p=6;x=0;y=0"/>\n      <property name="length" type="uint" value="100"/>\n      <property name="position-locked" type="bool" value="true"/>\n      <property name="size" type="uint" value="28"/>\n      <property name="background-style" type="uint" value="1"/>\n      <property name="background-rgba" type="array">\n        <value type="double" value="0.12"/>\n        <value type="double" value="0.14"/>\n        <value type="double" value="0.18"/>\n        <value type="double" value="0.78"/>\n      </property>\n    </property>\n  </property>\n</channel>\n' > "$d/xfce4-panel.xml"; done
 update-desktop-database /usr/share/applications 2>/dev/null || true
 
 
@@ -4178,7 +4177,7 @@ exec xfce4-terminal -e "sh -c 'sudo -E distrobox enter --root dev || (sudo -E di
 EODEV328
 chmod +x /usr/local/bin/macromag-dev-sandbox && printf '[Desktop Entry]\nName=Dev Sandbox Container\nComment=Isolated Development Container Shell\nExec=/usr/local/bin/macromag-dev-sandbox\nIcon=utilities-terminal\nType=Application\nCategories=Development;\n' > /usr/share/applications/macromag-toolbox.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
 
-mkdir -p /var/lib/macromag && echo 3.2.8 > /var/lib/macromag/update.version
+mkdir -p /var/lib/macromag && echo 3.2.9 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"

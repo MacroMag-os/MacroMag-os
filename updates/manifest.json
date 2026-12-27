@@ -1,6 +1,6 @@
 {
-  "version": "3.2.8",
-  "title": "MacroMag OS 3.2.8 — Fixed Top Panel White Text, GPO, System Info & Rootful Dev Sandbox",
+  "version": "3.2.9",
+  "title": "MacroMag OS 3.2.9 — Preserve Original Top Bar & Bottom Dock",
   "notes": "Adds MacroMag Quick Control Center (Night Light eye comfort, CPU Power Mode switcher, RAM Cleaner), the MacroSearch Desktop App with Purple Globe icon, and double-click support for standalone .mmup offline update packages.",
   "commands": [
     "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop /usr/share/mime/packages /etc/sudoers.d",
@@ -88,7 +88,6 @@
     "printf '#!/bin/sh\\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\\nexec /usr/bin/code-oss --no-sandbox --no-zygote --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage \"$@\"\\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code",
     "for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' \"$f\"; done",
     "for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' \"$f\"; done",
-    "for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p \"$d\" && printf '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<channel name=\"xfce4-panel\" version=\"1.0\">\\n  <property name=\"panels\" type=\"array\">\\n    <value type=\"int\" value=\"1\"/>\\n    <property name=\"dark-mode\" type=\"bool\" value=\"true\"/>\\n    <property name=\"panel-1\" type=\"empty\">\\n      <property name=\"position\" type=\"string\" value=\"p=6;x=0;y=0\"/>\\n      <property name=\"length\" type=\"uint\" value=\"100\"/>\\n      <property name=\"position-locked\" type=\"bool\" value=\"true\"/>\\n      <property name=\"size\" type=\"uint\" value=\"28\"/>\\n      <property name=\"background-style\" type=\"uint\" value=\"1\"/>\\n      <property name=\"background-rgba\" type=\"array\">\\n        <value type=\"double\" value=\"0.12\"/>\\n        <value type=\"double\" value=\"0.14\"/>\\n        <value type=\"double\" value=\"0.18\"/>\\n        <value type=\"double\" value=\"0.78\"/>\\n      </property>\\n    </property>\\n  </property>\\n</channel>\\n' > \"$d/xfce4-panel.xml\"; done",
     "update-desktop-database /usr/share/applications 2>/dev/null || true",
     "mkdir -p /etc/sudoers.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0 /var/lib/macromag",
     "printf 'Defaults !env_reset\\n%%wheel ALL=(ALL) NOPASSWD: ALL\\n' > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel",
