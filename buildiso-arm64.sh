@@ -4128,7 +4128,23 @@ printf '.xfce4-panel, .xfce4-panel label, .xfce4-panel button { color: #ffffff; 
 for u in /home/*; do [ -d "$u" ] && mkdir -p "$u/.config/gtk-3.0" && cp -f /etc/gtk-3.0/gtk.css "$u/.config/gtk-3.0/gtk.css" && chown -R $(id -u $(basename "$u")):$(id -g $(basename "$u")) "$u/.config/gtk-3.0"; done
 for f in /usr/local/bin/*updater* /usr/local/bin/*mmup*; do [ -f "$f" ] && sed -i 's|sudo -n |sudo -E |g; s|"sudo",|"sudo","-E",|g; s|\x27sudo\x27,|\x27sudo\x27,\x27-E\x27,|g; s|pkexec|macromag-pkexec|g' "$f"; done
 
-mkdir -p /var/lib/macromag && echo 3.2.7 > /var/lib/macromag/update.version
+
+# Fix 3.2.8: white panel text, GPO, System Info & rootful Dev Sandbox
+mkdir -p /etc/sudoers.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0
+printf 'Defaults !env_reset\n%%wheel ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel
+printf '#!/bin/sh\nexec sudo -E "$@"\n' > /usr/local/bin/macromag-pkexec && chmod +x /usr/local/bin/macromag-pkexec
+printf '#XfcePanelWindow, #XfcePanelWindow *, .xfce4-panel, .xfce4-panel * { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.85); }\n#XfcePanelWindow menu, #XfcePanelWindow menu *, .xfce4-panel menu, .xfce4-panel menu * { color: #111827; text-shadow: none; }\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null
+for u in /home/*; do [ -d "$u" ] && mkdir -p "$u/.config/gtk-3.0" && cp -f /etc/gtk-3.0/gtk.css "$u/.config/gtk-3.0/gtk.css" && chown -R $(id -u $(basename "$u")):$(id -g $(basename "$u")) "$u/.config/gtk-3.0"; done
+for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' "$f"; done
+for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' "$f"; done
+cat << 'EODEV328' > /usr/local/bin/macromag-dev-sandbox
+#!/bin/sh
+sudo -E mount --make-rshared / 2>/dev/null || true
+exec xfce4-terminal -e "sh -c 'sudo -E distrobox enter --root dev || (sudo -E distrobox create --root -n dev -i alpine:latest -Y && sudo -E distrobox enter --root dev); read -p \"Press Enter to close...\" _'"
+EODEV328
+chmod +x /usr/local/bin/macromag-dev-sandbox && printf '[Desktop Entry]\nName=Dev Sandbox Container\nComment=Isolated Development Container Shell\nExec=/usr/local/bin/macromag-dev-sandbox\nIcon=utilities-terminal\nType=Application\nCategories=Development;\n' > /usr/share/applications/macromag-toolbox.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
+
+mkdir -p /var/lib/macromag && echo 3.2.8 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"

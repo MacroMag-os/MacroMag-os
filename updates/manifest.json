@@ -1,6 +1,6 @@
 {
-  "version": "3.2.7",
-  "title": "MacroMag OS 3.2.7 — Fix OTA & .mmup Root Execution, Crisp White Panel Text & Seamless Auth",
+  "version": "3.2.8",
+  "title": "MacroMag OS 3.2.8 — Fixed Top Panel White Text, GPO, System Info & Rootful Dev Sandbox",
   "notes": "Adds MacroMag Quick Control Center (Night Light eye comfort, CPU Power Mode switcher, RAM Cleaner), the MacroSearch Desktop App with Purple Globe icon, and double-click support for standalone .mmup offline update packages.",
   "commands": [
     "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop /usr/share/mime/packages /etc/sudoers.d",
@@ -95,6 +95,14 @@
     "printf '#!/bin/sh\\nexec sudo -E \"$@\"\\n' > /usr/local/bin/macromag-pkexec && chmod +x /usr/local/bin/macromag-pkexec",
     "printf '.xfce4-panel, .xfce4-panel label, .xfce4-panel button { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }\\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null",
     "for u in /home/*; do [ -d \"$u\" ] && mkdir -p \"$u/.config/gtk-3.0\" && cp -f /etc/gtk-3.0/gtk.css \"$u/.config/gtk-3.0/gtk.css\" && chown -R $(id -u $(basename \"$u\")):$(id -g $(basename \"$u\")) \"$u/.config/gtk-3.0\"; done",
-    "for f in /usr/local/bin/*updater* /usr/local/bin/*mmup*; do [ -f \"$f\" ] && sed -i 's|sudo -n |sudo -E |g; s|\"sudo\",|\"sudo\",\"-E\",|g; s|\\x27sudo\\x27,|\\x27sudo\\x27,\\x27-E\\x27,|g; s|pkexec|macromag-pkexec|g' \"$f\"; done"
+    "for f in /usr/local/bin/*updater* /usr/local/bin/*mmup*; do [ -f \"$f\" ] && sed -i 's|sudo -n |sudo -E |g; s|\"sudo\",|\"sudo\",\"-E\",|g; s|\\x27sudo\\x27,|\\x27sudo\\x27,\\x27-E\\x27,|g; s|pkexec|macromag-pkexec|g' \"$f\"; done",
+    "mkdir -p /etc/sudoers.d /etc/gtk-3.0 /etc/skel/.config/gtk-3.0",
+    "printf 'Defaults !env_reset\\n%%wheel ALL=(ALL) NOPASSWD: ALL\\n' > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel",
+    "printf '#!/bin/sh\\nexec sudo -E \"$@\"\\n' > /usr/local/bin/macromag-pkexec && chmod +x /usr/local/bin/macromag-pkexec",
+    "printf '#XfcePanelWindow, #XfcePanelWindow *, .xfce4-panel, .xfce4-panel * { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.85); }\\n#XfcePanelWindow menu, #XfcePanelWindow menu *, .xfce4-panel menu, .xfce4-panel menu * { color: #111827; text-shadow: none; }\\n' | tee /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css >/dev/null",
+    "for u in /home/*; do [ -d \"$u\" ] && mkdir -p \"$u/.config/gtk-3.0\" && cp -f /etc/gtk-3.0/gtk.css \"$u/.config/gtk-3.0/gtk.css\" && chown -R $(id -u $(basename \"$u\")):$(id -g $(basename \"$u\")) \"$u/.config/gtk-3.0\"; done",
+    "for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' \"$f\"; done",
+    "for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' \"$f\"; done",
+    "cat << 'EODEV328' > /usr/local/bin/macromag-dev-sandbox\n#!/bin/sh\nsudo -E mount --make-rshared / 2>/dev/null || true\nexec xfce4-terminal -e \"sh -c 'sudo -E distrobox enter --root dev || (sudo -E distrobox create --root -n dev -i alpine:latest -Y && sudo -E distrobox enter --root dev); read -p \\\"Press Enter to close...\\\" _'\"\nEODEV328\nchmod +x /usr/local/bin/macromag-dev-sandbox && printf '[Desktop Entry]\\nName=Dev Sandbox Container\\nComment=Isolated Development Container Shell\\nExec=/usr/local/bin/macromag-dev-sandbox\\nIcon=utilities-terminal\\nType=Application\\nCategories=Development;\\n' > /usr/share/applications/macromag-toolbox.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true"
   ]
 }
