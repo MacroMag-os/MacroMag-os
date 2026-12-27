@@ -1,6 +1,6 @@
 {
   "version": "3.2.12",
-  "title": "MacroMag OS 3.2.12 — Fix sudo-rs Compatibility (Remove -E Flag)",
+  "title": "MacroMag OS 3.2.12 — Enable sudoers.d & Remove Unsupported -E Flag for sudo-rs",
   "notes": "Adds MacroMag Quick Control Center (Night Light eye comfort, CPU Power Mode switcher, RAM Cleaner), the MacroSearch Desktop App with Purple Globe icon, and double-click support for standalone .mmup offline update packages.",
   "commands": [
     "mkdir -p /usr/share/icons/hicolor/scalable/apps /usr/share/applications /etc/skel/Desktop /usr/share/mime/packages /etc/sudoers.d",
@@ -98,6 +98,7 @@
     "rm -f /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css /home/*/.config/gtk-3.0/gtk.css 2>/dev/null || true",
     "for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p \"$d\" && printf \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<channel name=\\\"xsettings\\\" version=\\\"1.0\\\">\\n  <property name=\\\"Net\\\" type=\\\"empty\\\">\\n    <property name=\\\"ThemeName\\\" type=\\\"string\\\" value=\\\"Adwaita-dark\\\"/>\\n  </property>\\n</channel>\\n\" > \"$d/xsettings.xml\"; done",
     "apk add --no-cache adw-gtk3 2>/dev/null || true; for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p \"$d\" && printf \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<channel name=\\\"xsettings\\\" version=\\\"1.0\\\">\\n  <property name=\\\"Net\\\" type=\\\"empty\\\">\\n    <property name=\\\"ThemeName\\\" type=\\\"string\\\" value=\\\"adw-gtk3-dark\\\"/>\\n  </property>\\n</channel>\\n\" > \"$d/xsettings.xml\"; done",
-    "for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f \"$f\" ] && sed -i \"s|sudo -E |sudo |g\" \"$f\" 2>/dev/null || true; done"
+    "for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f \"$f\" ] && sed -i \"s|sudo -E |sudo |g\" \"$f\" 2>/dev/null || true; done",
+    "grep -q \"^#includedir /etc/sudoers.d\" /etc/sudoers || echo \"#includedir /etc/sudoers.d\" >> /etc/sudoers; printf \"%%wheel ALL=(ALL) NOPASSWD: ALL\\n\" > /etc/sudoers.d/macromag-wheel && chmod 0440 /etc/sudoers.d/macromag-wheel; for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f \"$f\" ] && sed -i \"s|sudo -E |sudo |g\" \"$f\" 2>/dev/null || true; done"
   ]
 }
