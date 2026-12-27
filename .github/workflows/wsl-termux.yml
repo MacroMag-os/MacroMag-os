@@ -1,0 +1,47 @@
+name: Build WSL & Termux Packages from Release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack-wsl-termux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install squashfs-tools & xz
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools p7zip-full xz-utils
+
+      - name: Download Latest Release ISOs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(gh release list --repo "${{ github.repository }}" --limit 1 --json tagName -q '.[0].tagName')
+          echo "RELEASE_TAG=$TAG" >> $GITHUB_ENV
+          gh release download "$TAG" --repo "${{ github.repository }}" --pattern "*.iso"
+
+      - name: Pack MacroMag-OS-x86_64.wsl & macromag-rootfs-aarch64.tar.xz
+        run: |
+          for iso in *x86_64*.iso; do
+            [ -f "$iso" ] || continue
+            mkdir -p iso_x86 root_x86
+            7z x "$iso" -oiso_x86 -y >/dev/null
+            SQ=$(find iso_x86 -name "*.squashfs" | head -n1)
+            sudo unsquashfs -f -d root_x86 "$SQ" >/dev/null
+            sudo tar -czf MacroMag-OS-x86_64.wsl -C root_x86 .
+          done
+          for iso in *aarch64*.iso; do
+            [ -f "$iso" ] || continue
+            mkdir -p iso_arm root_arm
+            7z x "$iso" -oiso_arm -y >/dev/null
+            SQ=$(find iso_arm -name "*.squashfs" | head -n1)
+            sudo unsquashfs -f -d root_arm "$SQ" >/dev/null
+            sudo tar -cJf macromag-rootfs-aarch64.tar.xz -C root_arm .
+          done
+          ls -lh *.wsl *.tar.xz 2>/dev/null || true
+
+      - name: Upload to Latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$RELEASE_TAG" MacroMag-OS-x86_64.wsl macromag-rootfs-aarch64.tar.xz --repo "${{ github.repository }}" --clobber
