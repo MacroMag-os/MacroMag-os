@@ -4261,8 +4261,8 @@ CATS = [
         ("Linux Kernel", platform.release()),
         ("Hostname", platform.node()),
         ("Processor", run("awk -F: '/model name|Model/ {print $2; exit}' /proc/cpuinfo").strip()),
-        ("Installed RAM", run("free -h | awk '/Mem:/ {print $2 " (Used: " $3 ")"}'")),
-        ("Root Storage", run("df -h / | awk 'NR==2 {print $2 " (Used: " $3 ", " $5 ")"}'")),
+        ("Installed RAM", run("free -h | awk '/Mem:/ {print $2}'")),
+        ("Root Storage", run("df -h / | awk 'NR==2 {print $2 " (" $5 ")"}'")),
         ("System Uptime", run("uptime -p 2>/dev/null || uptime"))
     ]),
     ("Display Adapters (GPU)", lambda: [(f"GPU {i+1}", l.strip()) for i, l in enumerate(run("lspci 2>/dev/null | grep -iE 'vga|3d|display'").splitlines())] or [("GPU", "Integrated / Framebuffer")]),
@@ -4314,7 +4314,7 @@ w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
 
 EOSYS332
 chmod +x /usr/local/bin/macromag-sysinfo
-mkdir -p /var/lib/macromag && echo 3.3.2 > /var/lib/macromag/update.version
+mkdir -p /var/lib/macromag && echo 3.3.3 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
