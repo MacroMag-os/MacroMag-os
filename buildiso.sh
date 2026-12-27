@@ -4314,7 +4314,8 @@ w.connect('destroy', Gtk.main_quit); w.show_all(); Gtk.main()
 
 EOSYS332
 chmod +x /usr/local/bin/macromag-sysinfo
-mkdir -p /var/lib/macromag && echo 3.3.4 > /var/lib/macromag/update.version
+sed -i "s|^#\(.*community\)|\1|" /etc/apk/repositories 2>/dev/null || true; apk update 2>/dev/null || true; apk add --no-cache geany geany-plugins zenity pciutils 2>/dev/null || true; printf "#!/bin/sh\nexec /usr/bin/geany \"\$@\"\n" > /usr/local/bin/code && chmod +x /usr/local/bin/code
+mkdir -p /var/lib/macromag && echo 3.3.5 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
