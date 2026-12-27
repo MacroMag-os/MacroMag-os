@@ -4139,7 +4139,8 @@ chmod +x /usr/local/bin/macromag-dev-sandbox && printf '[Desktop Entry]\nName=De
 
 rm -f /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css /home/*/.config/gtk-3.0/gtk.css
 for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p "$d" && printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<channel name=\"xsettings\" version=\"1.0\">\n  <property name=\"Net\" type=\"empty\">\n    <property name=\"ThemeName\" type=\"string\" value=\"Adwaita-dark\"/>\n  </property>\n</channel>\n" > "$d/xsettings.xml"; done
-mkdir -p /var/lib/macromag && echo 3.2.11 > /var/lib/macromag/update.version
+for f in /usr/local/bin/* /usr/share/applications/*.desktop /home/*/Desktop/*.desktop /etc/skel/Desktop/*.desktop; do [ -f "$f" ] && sed -i "s|sudo -E |sudo |g" "$f" 2>/dev/null || true; done
+mkdir -p /var/lib/macromag && echo 3.2.12 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
