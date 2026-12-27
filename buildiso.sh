@@ -4001,7 +4001,21 @@ EOLANG
 chmod +x /usr/local/bin/macromag-lang-settings && printf '[Desktop Entry]\nName=Language Settings\nExec=/usr/local/bin/macromag-lang-settings\nIcon=preferences-desktop-locale\nType=Application\nCategories=Settings;\n' > /usr/share/applications/macromag-lang-settings.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
 apk add --no-cache code-oss 2>/dev/null || true
 printf "#!/bin/sh\nexec /usr/bin/code-oss --no-sandbox \"\$@\"\n" > /usr/local/bin/code && chmod +x /usr/local/bin/code && printf "[Desktop Entry]\nName=Visual Studio Code\nComment=Code Editor (Code-OSS)\nExec=/usr/local/bin/code %%F\nIcon=com.visualstudio.code.oss\nType=Application\nCategories=Development;IDE;\n" > /usr/share/applications/macromag-vscode.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
-mkdir -p /var/lib/macromag && echo 3.2.0 > /var/lib/macromag/update.version
+
+# Fix 3.2.1: remove global gtk.css & scope rounded dark theme to MacroMag apps only
+rm -f /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css /home/*/.config/gtk-3.0/gtk.css 2>/dev/null || true
+cat << 'EOAPPUI' > /usr/local/bin/macromag_ui.py
+import gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gdk
+def init_ui(c1='#1e293b', c2='#38bdf8'):
+    css = f'window, dialog {{ background-color: #0b1120; color: #f1f5f9; }} button {{ background-image: none; background-color: {c1}; color: #ffffff; border-radius: 10px; border: 1px solid {c2}; padding: 7px 14px; font-weight: bold; }} button:hover {{ background-color: {c2}; color: #0b1120; }} entry, textview, textview text, treeview.view, frame, scrolledwindow {{ background-color: #131c31; color: #e2e8f0; border-radius: 9px; }} progressbar trough {{ background-color: #1e293b; border-radius: 8px; }} progressbar progress {{ background-color: {c2}; border-radius: 8px; }}'.encode()
+    sp = Gtk.CssProvider(); sp.load_from_data(css)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), sp, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+EOAPPUI
+python3 -c 'import glob, os; [ (c:=open(f,errors="ignore").read(), ("Gtk.Window" in c and "macromag_ui" not in c and open(f,"w").write(c.replace("from gi.repository import", "import sys; sys.path.insert(0,\x27/usr/local/bin\x27); import macromag_ui; from gi.repository import", 1).replace("Gtk.Window(", "macromag_ui.init_ui() or Gtk.Window(", 1)))) for f in glob.glob("/usr/local/bin/*macromag*") if os.path.isfile(f) ]'
+
+mkdir -p /var/lib/macromag && echo 3.2.1 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
