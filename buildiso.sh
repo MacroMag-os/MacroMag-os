@@ -4076,7 +4076,84 @@ python3 -c 'import os; p="/usr/local/bin/macromag_i18n.py"; c=open(p).read() if 
 for p in code-oss libsecret ttf-dejavu mesa-dri-gallium; do apk add --no-cache $p 2>/dev/null || true; done
 printf '#!/bin/sh\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\nexec /usr/bin/code-oss --no-sandbox --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage --disable-features=Vulkan "$@"\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code
 
-mkdir -p /var/lib/macromag && echo 3.2.3 > /var/lib/macromag/update.version
+
+# Bake 3.2.3 - 3.2.6 fixes
+apk add --no-cache code-oss 2>/dev/null || true
+printf "#!/bin/sh\nexec /usr/bin/code-oss --no-sandbox \"\$@\"\n" > /usr/local/bin/code && chmod +x /usr/local/bin/code && printf "[Desktop Entry]\nName=Visual Studio Code\nComment=Code Editor (Code-OSS)\nExec=/usr/local/bin/code %%F\nIcon=com.visualstudio.code.oss\nType=Application\nCategories=Development;IDE;\n" > /usr/share/applications/macromag-vscode.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true
+rm -f /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css /home/*/.config/gtk-3.0/gtk.css 2>/dev/null || true
+cat << 'EOAPPUI' > /usr/local/bin/macromag_ui.py
+import gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gdk
+def init_ui(c1='#1e293b', c2='#38bdf8'):
+    css = f'window, dialog {{ background-color: #0b1120; color: #f1f5f9; }} button {{ background-image: none; background-color: {c1}; color: #ffffff; border-radius: 10px; border: 1px solid {c2}; padding: 7px 14px; font-weight: bold; }} button:hover {{ background-color: {c2}; color: #0b1120; }} entry, textview, textview text, treeview.view, frame, scrolledwindow {{ background-color: #131c31; color: #e2e8f0; border-radius: 9px; }} progressbar trough {{ background-color: #1e293b; border-radius: 8px; }} progressbar progress {{ background-color: {c2}; border-radius: 8px; }}'.encode()
+    sp = Gtk.CssProvider(); sp.load_from_data(css)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), sp, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+EOAPPUI
+python3 -c 'import glob, os; [ (c:=open(f,errors="ignore").read(), ("Gtk.Window" in c and "macromag_ui" not in c and open(f,"w").write(c.replace("from gi.repository import", "import sys; sys.path.insert(0,\x27/usr/local/bin\x27); import macromag_ui; from gi.repository import", 1).replace("Gtk.Window(", "macromag_ui.init_ui() or Gtk.Window(", 1)))) for f in glob.glob("/usr/local/bin/*macromag*") if os.path.isfile(f) ]'
+cat << 'EOUIPY' > /usr/local/bin/macromag_ui.py
+import gi, sys, os
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gdk
+
+PALETTES = {
+    'cleaner': ('#047857', '#34d399'),
+    'cleanup': ('#047857', '#34d399'),
+    'lang':    ('#6d28d9', '#38bdf8'),
+    'log':     ('#b45309', '#fbbf24'),
+    'writer':  ('#be123c', '#fb7185'),
+    'image':   ('#be123c', '#fb7185'),
+    'recov':   ('#1d4ed8', '#60a5fa'),
+    'policy':  ('#4338ca', '#a78bfa'),
+    'gpo':     ('#4338ca', '#a78bfa'),
+    'sysinfo': ('#0f766e', '#2dd4bf'),
+    'info':    ('#0f766e', '#2dd4bf'),
+    'valid':   ('#0369a1', '#38bdf8'),
+    'update':  ('#7e22ce', '#e879f9'),
+    'wifi':    ('#0e7490', '#22d3ee'),
+    'rtos':    ('#b91c1c', '#f87171'),
+}
+
+def init_ui(c1=None, c2=None):
+    prog = os.path.basename(sys.argv[0]).lower()
+    if not c1 or not c2:
+        c1, c2 = ('#1e40af', '#38bdf8')
+        for k, pair in PALETTES.items():
+            if k in prog:
+                c1, c2 = pair
+                break
+    css = f'''
+    window, dialog {{ background-color: #0b1120; color: #f8fafc; }}
+    label {{ color: #f8fafc; }}
+    button {{ background-image: none; background-color: {c1}; color: #ffffff; border-radius: 11px; border: 2px solid {c2}; padding: 8px 14px; font-weight: bold; }}
+    button:hover {{ background-color: {c2}; color: #0b1120; }}
+    button label {{ color: inherit; }}
+    entry, textview, textview text, treeview.view, frame, scrolledwindow {{ background-color: #131c31; color: #f8fafc; border-radius: 10px; border: 1px solid {c1}; }}
+    combobox button, combobox window menu, menuitem {{ background-color: #1e293b; color: #f8fafc; border-radius: 9px; border: 1px solid {c2}; }}
+    menuitem:hover {{ background-color: {c1}; color: #ffffff; }}
+    radiobutton label, checkbutton label {{ color: #f8fafc; font-weight: bold; }}
+    notebook tab {{ background-color: #1e293b; color: #cbd5e1; border-radius: 8px; padding: 6px 12px; }}
+    notebook tab:checked {{ background-color: {c1}; color: #ffffff; border: 1px solid {c2}; }}
+    progressbar trough {{ background-color: #1e293b; border-radius: 8px; }}
+    progressbar progress {{ background-color: {c2}; border-radius: 8px; }}
+    '''.encode()
+    sp = Gtk.CssProvider()
+    sp.load_from_data(css)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), sp, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+EOUIPY
+python3 -c 'import glob, os; [ (c:=open(f,errors="ignore").read(), ("apply_style(" in c and open(f,"w").write(c.replace("apply_style(", "apply_style(None, None) # ")))) for f in glob.glob("/usr/local/bin/*macromag*") if os.path.isfile(f) ]'
+python3 -c 'import os; p="/usr/local/bin/macromag_i18n.py"; c=open(p).read() if os.path.exists(p) else ""; c and open(p,"w").write(c.replace("def apply_style(c1, c2):", "def apply_style(c1=None, c2=None):\n    import macromag_ui; return macromag_ui.init_ui(c1, c2)\ndef _old_style(c1, c2):"))'
+for p in code-oss libsecret ttf-dejavu mesa-dri-gallium; do apk add --no-cache $p 2>/dev/null || true; done
+printf '#!/bin/sh\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\nexec /usr/bin/code-oss --no-sandbox --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage --disable-features=Vulkan "$@"\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code
+for p in code-oss nss at-spi2-core cups-libs libdrm mesa-gbm libxkbcommon pango cairo gdk-pixbuf gtk+3.0 alsa-lib; do apk add --no-cache $p 2>/dev/null || true; done
+printf '#!/bin/sh\nexport ELECTRON_OZONE_PLATFORM_HINT=x11\nexec /usr/bin/code-oss --no-sandbox --no-zygote --disable-gpu --disable-gpu-compositing --disable-dev-shm-usage "$@"\n' > /usr/local/bin/code && chmod +x /usr/local/bin/code
+for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' "$f"; done
+for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f "$f" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' "$f"; done
+for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p "$d" && printf '<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfce4-panel" version="1.0">\n  <property name="panels" type="array">\n    <value type="int" value="1"/>\n    <property name="dark-mode" type="bool" value="true"/>\n    <property name="panel-1" type="empty">\n      <property name="position" type="string" value="p=6;x=0;y=0"/>\n      <property name="length" type="uint" value="100"/>\n      <property name="position-locked" type="bool" value="true"/>\n      <property name="size" type="uint" value="28"/>\n      <property name="background-style" type="uint" value="1"/>\n      <property name="background-rgba" type="array">\n        <value type="double" value="0.12"/>\n        <value type="double" value="0.14"/>\n        <value type="double" value="0.18"/>\n        <value type="double" value="0.78"/>\n      </property>\n    </property>\n  </property>\n</channel>\n' > "$d/xfce4-panel.xml"; done
+update-desktop-database /usr/share/applications 2>/dev/null || true
+
+mkdir -p /var/lib/macromag && echo 3.2.6 > /var/lib/macromag/update.version
 EO320
 chmod +x "$ROOTFS/tmp/ota320.sh" && chroot "$ROOTFS" /tmp/ota320.sh || true
 rm -f "$ROOTFS/tmp/ota320.sh"
