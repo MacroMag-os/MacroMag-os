@@ -1,5 +1,5 @@
 {
-  "version": "3.2.10",
+  "version": "3.2.11",
   "title": "MacroMag OS 3.2.10 — Clean Native XFCE Panel & Menus",
   "notes": "Adds MacroMag Quick Control Center (Night Light eye comfort, CPU Power Mode switcher, RAM Cleaner), the MacroSearch Desktop App with Purple Globe icon, and double-click support for standalone .mmup offline update packages.",
   "commands": [
@@ -95,6 +95,7 @@
     "for f in /usr/share/applications/*policy*.desktop /usr/share/applications/*gpo*.desktop /home/*/Desktop/*policy*.desktop /etc/skel/Desktop/*policy*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-policy-gui|' \"$f\"; done",
     "for f in /usr/share/applications/*sysinfo*.desktop /usr/share/applications/*info*.desktop /home/*/Desktop/*info*.desktop /etc/skel/Desktop/*info*.desktop; do [ -f \"$f\" ] && sed -i 's|^Exec=.*|Exec=sudo -E /usr/local/bin/macromag-sysinfo|' \"$f\"; done",
     "cat << 'EODEV328' > /usr/local/bin/macromag-dev-sandbox\n#!/bin/sh\nsudo -E mount --make-rshared / 2>/dev/null || true\nexec xfce4-terminal -e \"sh -c 'sudo -E distrobox enter --root dev || (sudo -E distrobox create --root -n dev -i alpine:latest -Y && sudo -E distrobox enter --root dev); read -p \\\"Press Enter to close...\\\" _'\"\nEODEV328\nchmod +x /usr/local/bin/macromag-dev-sandbox && printf '[Desktop Entry]\\nName=Dev Sandbox Container\\nComment=Isolated Development Container Shell\\nExec=/usr/local/bin/macromag-dev-sandbox\\nIcon=utilities-terminal\\nType=Application\\nCategories=Development;\\n' > /usr/share/applications/macromag-toolbox.desktop && update-desktop-database /usr/share/applications 2>/dev/null || true",
-    "rm -f /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css /home/*/.config/gtk-3.0/gtk.css 2>/dev/null || true"
+    "rm -f /etc/gtk-3.0/gtk.css /etc/skel/.config/gtk-3.0/gtk.css /home/*/.config/gtk-3.0/gtk.css 2>/dev/null || true",
+    "for d in /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /home/*/.config/xfce4/xfconf/xfce-perchannel-xml; do mkdir -p \"$d\" && printf \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<channel name=\\\"xsettings\\\" version=\\\"1.0\\\">\\n  <property name=\\\"Net\\\" type=\\\"empty\\\">\\n    <property name=\\\"ThemeName\\\" type=\\\"string\\\" value=\\\"Adwaita-dark\\\"/>\\n  </property>\\n</channel>\\n\" > \"$d/xsettings.xml\"; done"
   ]
 }
